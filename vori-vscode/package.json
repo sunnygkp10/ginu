@@ -1,0 +1,149 @@
+{
+  "name": "vori",
+  "displayName": "Ginu",
+  "description": "Talk to the Ginu running on this machine about the folder open in this window.",
+  "version": "0.1.0",
+  "publisher": "vori-dev",
+  "license": "FSL-1.1-ALv2",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "icon": "media/icon.png",
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "vori",
+          "title": "Ginu",
+          "icon": "media/vori.svg"
+        }
+      ],
+      "secondarySidebar": [
+        {
+          "id": "voriChat",
+          "title": "Ginu",
+          "icon": "media/vori.svg"
+        }
+      ]
+    },
+    "views": {
+      "vori": [
+        {
+          "type": "webview",
+          "id": "vori.launcher",
+          "name": "Chat"
+        }
+      ],
+      "voriChat": [
+        {
+          "type": "webview",
+          "id": "vori.chat",
+          "name": "Chat"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "vori.openChat",
+        "title": "Open Chat",
+        "category": "Ginu"
+      },
+      {
+        "command": "vori.start",
+        "title": "Start Ginu",
+        "category": "Ginu"
+      },
+      {
+        "command": "vori.focus",
+        "title": "Show Ginu",
+        "category": "Ginu"
+      },
+      {
+        "command": "vori.askAboutThis",
+        "title": "Ask Ginu about this",
+        "category": "Ginu"
+      },
+      {
+        "command": "vori.openInBrowser",
+        "title": "Open this chat in the browser",
+        "category": "Ginu"
+      },
+      {
+        "command": "vori.showLog",
+        "title": "Show Ginu's log",
+        "category": "Ginu"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "vori.askAboutThis",
+          "when": "editorHasSelection",
+          "group": "vori@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "vori.openChat",
+        "key": "ctrl+alt+g",
+        "mac": "alt+cmd+g"
+      },
+      {
+        "command": "vori.askAboutThis",
+        "key": "ctrl+alt+k",
+        "mac": "alt+cmd+k",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Ginu",
+      "properties": {
+        "vori.launchCommand": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Run this command in a terminal to start Ginu instead of launching the Ginu app, for example `/path/to/ginu/vm`. For running Ginu from a source checkout. User settings only: a folder's settings can't set it."
+        },
+        "vori.autoStart": {
+          "type": "boolean",
+          "default": false,
+          "scope": "machine",
+          "description": "Start Ginu when the panel first opens and Ginu isn't running."
+        },
+        "vori.port": {
+          "type": "number",
+          "default": 8765,
+          "scope": "machine",
+          "description": "The local port Ginu listens on. Change it only if you changed Ginu's."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "package": "node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^4.0.0",
+    "esbuild": "^0.27.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.0"
+  }
+}

@@ -1,0 +1,12 @@
+# vori-vscode is its own pnpm root, deliberately outside the repo's
+# workspace: its devDependencies (vsce, @types/vscode) are nothing vori-web
+# needs, and keeping it apart means installing here never touches the root
+# lockfile or the main checkout's node_modules.
+packages: []
+
+allowBuilds:
+  # esbuild's postinstall fetches its platform binary (same as the root).
+  esbuild: true
+  # Only `vsce sign`/publish uses it; packaging doesn't, and publishing is
+  # a separate, manual step (design T25).
+  '@vscode/vsce-sign': false

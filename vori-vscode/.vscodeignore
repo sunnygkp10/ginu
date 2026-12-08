@@ -1,0 +1,7 @@
+# Everything is excluded except what the extension runs: the bundle,
+# the manifest, the README and the icons. scripts/package.mjs asserts it.
+**
+!package.json
+!README.md
+!out/extension.js
+!media/**
