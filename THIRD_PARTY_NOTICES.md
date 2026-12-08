@@ -6,9 +6,14 @@ what those are, under what licence, and how each one was checked — the
 same discipline `build/licence-exceptions.toml` holds Python dependencies
 to, extended to native code that never appears in a `pip`/`uv` manifest.
 
-**No GPL-licensed code is bundled anywhere in vori.** Every bundled entry
-below is permissive (ISC, BSD, or MIT/X11-style). One entry, NVIDIA cuBLAS,
-is not bundled: it is fetched on demand on Linux x64 under NVIDIA's EULA.
+**No GPL- or AGPL-licensed code is bundled anywhere in Ginu, and none is
+installed by a source checkout.** Every native entry below is permissive
+(ISC, BSD, or MIT/X11-style). One entry, NVIDIA cuBLAS, is not bundled: it
+is fetched on demand on Linux x64 under NVIDIA's EULA. The package
+dependencies of every part of the repository (Python, JavaScript, Rust,
+Android, iOS) are summarised in
+[Dependency licence audit](#dependency-licence-audit) at the end of this
+file, including the two LGPL Python packages the runtime does carry.
 
 ## tmux — bundled on macOS (`Contents/Resources/bin/tmux`)
 
@@ -620,12 +625,80 @@ this file, and it is not part of any installer.
 
 `vori-site/licenses/` holds the notices for the marketing site's bundled
 fonts and icon sets (Bootstrap Icons, Bricolage Grotesque, IBM Plex,
-Instrument Sans, Lexend, Lucide, Platform icons) — a separate build from
-the app this file describes.
+Instrument Sans, Lexend, Lucide, Platform icons, Syncopate) — a separate
+build from the app this file describes.
 
-The app's own web bundle (`vori-web/public/fonts/`) self-hosts the font
-families, all under the SIL Open Font License 1.1, with the licence text and
-upstream copyright line beside the font files as `OFL-*.txt`:
+The app's own web bundle (`vori-web/public/fonts/`) self-hosts three font
+families, with the licence text and upstream copyright line beside the font
+files:
 
-- Lexend — Copyright 2018 The Lexend Project Authors
-- IBM Plex Mono — Copyright © 2017 IBM Corp.
+- Lexend — Copyright 2018 The Lexend Project Authors. SIL Open Font
+  License 1.1 (`OFL-Lexend.txt`).
+- IBM Plex Mono — Copyright © 2017 IBM Corp. SIL Open Font License 1.1
+  (`OFL-IBM-Plex-Mono.txt`).
+- Syncopate — Copyright (c) 2010 Brian J. Bonislawsky DBA Astigmatic
+  (AOETI). Apache License 2.0 (`LICENSE-Syncopate.txt`).
+
+## Dependency licence audit
+
+Read on 2026-12-08 from the lockfiles in this repository. The question each
+row answers is whether anything conflicts with distributing Ginu under
+FSL-1.1-ALv2. FSL is not compatible with the GPL or AGPL, so those are what
+the audit looks for. Weak copyleft (LGPL, MPL) is compatible as long as the
+library stays a separate, replaceable component and its own notices travel
+with it.
+
+| Part | Source of truth | Packages | Copyleft or non-permissive | Conflict? |
+|---|---|---|---|---|
+| Python runtime | `requirements-<target>.txt` (from `uv.lock`) | 128 across the five targets | `soxr` (LGPL-2.1-or-later), `num2words` (LGPL); `certifi`, `tqdm` (MPL-2.0) | No |
+| Python, source install | `uv.lock` | 130 | the same four | No |
+| Web UI and site | `pnpm-lock.yaml` | 474 production, 615 in all | `dompurify` (MPL-2.0 OR Apache-2.0, used under Apache-2.0); `@img/sharp-libvips-*` (LGPL-3.0-or-later) | No |
+| VS Code extension | `vori-vscode/pnpm-lock.yaml` | 0 production, 153 in all | build tools only | No |
+| Desktop shell | `vori-desktop/src-tauri/Cargo.lock` | 538 crates | MPL-2.0: `cssparser`, `cssparser-macros`, `dtoa-short`, `option-ext`, `selectors` | No |
+| Android app | `vori-android/gradle/libs.versions.toml` | 66 runtime artifacts | 8 Google artifacts under the Android SDK License or the ML Kit Terms | No |
+| iPhone app | `vori-ios/project.yml` | none, system frameworks only | none | No |
+
+Notes on the rows:
+
+- **GPL kept out of Python.** `misaki[en]`, which Kokoro needs, declares
+  `phonemizer-fork` and `espeakng-loader`. Both are GPL-3.0-or-later and
+  serve only misaki's espeak-ng fallback for words outside its dictionary.
+  `build/licence-exceptions.toml` refuses them for release bundles, and
+  `pyproject.toml` overrides misaki's metadata so `uv sync` does not install
+  them either. Kokoro still loads through
+  `tts_kokoro_torch._stub_espeak_if_absent()`. Words outside misaki's
+  dictionary are skipped rather than spelled out by espeak-ng. Removing them
+  also removed 18 of their own dependencies from the lock. One of those,
+  `attrs` (MIT), is imported by Kokoro without being declared, so
+  `pyproject.toml` now lists it directly.
+- **LGPL in Python.** `soxr` (on every target except Windows ARM64) and
+  `num2words` ship as ordinary site-packages in the runtime, each with its
+  licence in its `dist-info`. A user can replace either one.
+- **LGPL in JavaScript.** `@img/sharp-libvips-*` is the native image library
+  behind `sharp`, which only `vori-site` uses, at build time, to resize
+  images. Nothing of it reaches the app or the built website.
+- **Other JavaScript.** `khroma` (a `mermaid` dependency) reports no licence
+  field, and its `license` file is MIT. `argparse` is under the Python-2.0
+  licence, which is permissive. Dev-only: `axe-core` (MPL-2.0),
+  `caniuse-lite` (CC-BY-4.0), and in the VS Code project `vsce`'s
+  Artistic-2.0 helpers, `lightningcss` (MPL-2.0) and Microsoft's
+  `@vscode/vsce-sign`, which is a packaging tool and is not shipped.
+- **Rust.** `r-efi` is offered as MIT OR Apache-2.0 OR LGPL-2.1-or-later and
+  is used under MIT or Apache-2.0. The Rust count covers every target in the
+  lockfile, so it overstates what one platform's build links.
+- **Android.** 58 of the 66 artifacts are Apache-2.0 (AndroidX, Kotlin,
+  Guava's `listenablefuture`, `javax.inject`). The other 8 are Google Play
+  services and ML Kit, pulled in by the QR code scanner:
+  `play-services-base`, `play-services-basement`, `play-services-tasks` and
+  `com.google.android.odml:image` (Android Software Development Kit
+  License), and `play-services-code-scanner`, `mlkit:common`,
+  `mlkit:vision-common` and `mlkit:barcode-scanning-common` (ML Kit Terms
+  of Service). These are proprietary but redistributable inside an app.
+  They are not in this repository: Gradle fetches them when the app is
+  built. Tests use JUnit 4.13.2 (EPL-1.0), which is not shipped. The Gradle
+  wrapper jar is Apache-2.0.
+
+To re-run the audit: `pnpm licenses list --prod --json` (in the root and in
+`vori-vscode/`), `cargo metadata --format-version 1` in
+`vori-desktop/src-tauri/`, and the installed distributions' metadata for the
+packages in `requirements-<target>.txt`.
