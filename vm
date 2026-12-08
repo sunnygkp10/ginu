@@ -1,0 +1,198 @@
+#!/bin/zsh
+# Launcher. Run from anywhere:  <checkout>/vm [project-dir] [flags]
+#
+#   vm                      talk about the current directory
+#   vm ~/code/some-project  talk about that project
+#   vm --text               type instead of talking (same voice out)
+#
+#   vm --link               point the vori app at this checkout (design §3.1)
+#   vm --restart            ask the running session to restart
+#   vm --log                follow the session log the app writes
+#
+# Anything else is passed straight through to `python -m vori`.
+
+set -e
+HERE="${0:A:h}"
+PY="$HERE/.venv/bin/python"
+
+# `python -m vori` only finds the package if its directory is importable.
+# Without this it works from inside the repo and nowhere else — which is the
+# opposite of what a launcher is for. Set it here rather than cd-ing, so any
+# relative path you pass still resolves against the directory you're standing in.
+export PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}"
+
+# The three flags below run before this, because none of them needs a
+# virtualenv to be useful and two of them are most useful when this checkout
+# is not the thing running.
+need_venv() {
+  if [[ ! -x "$PY" ]]; then
+    echo "no virtualenv at $HERE/.venv — run:  cd $HERE && uv venv --python 3.12 && uv pip install -e ."
+    exit 1
+  fi
+}
+
+VORI_HOME_DIR="${VORI_HOME:-$HOME/.vori}"
+SESSION_SOCK="$VORI_HOME_DIR/run/session.sock"
+SESSION_LOG="$VORI_HOME_DIR/logs/session.log"
+
+# `vm --link` — tell the vori app to start this checkout (onboarding design
+# §3.1). An alias for `python -m vori dev link`; handled before anything else
+# because it is the one flag that is useful when nothing is running.
+if [[ "$1" == "--link" || "$1" == "--unlink" ]]; then
+  need_venv
+  exec "$PY" -m vori dev "${1#--}"
+fi
+
+# `vm --log` — follow the session's log. Under the app there is no terminal to
+# read, so this is the developer's window onto a session the app owns.
+if [[ "$1" == "--log" ]]; then
+  if [[ ! -f "$SESSION_LOG" ]]; then
+    echo "no $SESSION_LOG yet — the app writes it when it starts a session"
+    exit 1
+  fi
+  exec tail -f "$SESSION_LOG"
+fi
+
+# Does a session already answer on 8765?  `--connect-timeout` rather than
+# `-m`: the question is whether anything is listening, not how fast it replies.
+# `VORI_VM_TEST_PORT` overrides the port, for the same reason the reap
+# block further down has `VORI_VM_PROC_PATTERN`: so a test can run this
+# script on a machine that already has a real vori answering on 8765,
+# without that short-circuiting straight past the code under test. Never
+# set it by hand.
+vori_session_answers() {
+  [[ "$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 1 --max-time 2 \
+        "http://127.0.0.1:${VORI_VM_TEST_PORT:-8765}/" 2>/dev/null)" == "200" ]]
+}
+
+# `vm --restart` — ask the running session to end so its supervisor starts a
+# fresh one (design §3.5). Over the socket, not with a signal: the session
+# writes `run/restart-requested` first so the app's crash-loop guard knows this
+# exit was asked for and does not count it toward "vori keeps stopping".
+if [[ "$1" == "--restart" ]]; then
+  if [[ ! -S "$SESSION_SOCK" ]]; then
+    echo "no session socket at $SESSION_SOCK — nothing is running"
+    exit 1
+  fi
+  need_venv
+  exec "$PY" - "$SESSION_SOCK" <<'PYEOF'
+import json, sys
+from vori import ipc
+s = ipc.connect(sys.argv[1], timeout=5)
+s.sendall(json.dumps({"verb": "restart"}).encode() + b"\n")
+raw = s.makefile("r").readline().strip()
+try:
+    reply = json.loads(raw)
+except ValueError:
+    print(raw or "no reply from the session")
+    sys.exit(1)
+if reply.get("ok"):
+    print("restarting — whatever supervises it brings it back")
+    sys.exit(0)
+print(reply.get("error", raw))
+sys.exit(1)
+PYEOF
+fi
+
+# The app owns the session now (onboarding design §3.5, app-owns D17a).
+#
+# This script used to kill every `-m vori` process before starting. That was
+# right when a terminal was the only way to run one, and it is a foot-gun now:
+# the app spawns the session as its own child, so `vm` in a terminal would kill
+# the session the user is looking at and leave the app staring at a dead port.
+#
+# So ask first. If something answers on 8765, say who owns it and stop — the
+# stale-session problem this reaping exists for cannot be happening, because a
+# stale session does not answer.
+if vori_session_answers; then
+  echo "a vori session is already running — the app owns it."
+  echo "  vm --restart   ask the app for a restart"
+  echo "  vm --log       follow $SESSION_LOG"
+  exit 0
+fi
+
+need_venv
+
+# A headless engine (VS Code design §2.1) writes `run/engine.json` as its
+# first boot act, before it can answer on 8765 — so the `vori_session_answers`
+# check above can say no while a real boot is a second old. `vm` used to reap
+# every `-m vori` process on that signal alone (T4). Read the pid it names,
+# and only trust it if that pid is actually alive: a crash leaves the file
+# behind with a dead pid, and a dead pid must be reaped exactly as before.
+LIVE_ENGINE_PID=""
+ENGINE_JSON="$VORI_HOME_DIR/run/engine.json"
+if [[ -f "$ENGINE_JSON" ]]; then
+  CANDIDATE="$("$PY" -c '
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8") as f:
+        print(int(json.load(f).get("pid", 0)))
+except Exception:
+    print(0)
+' "$ENGINE_JSON" 2>/dev/null)"
+  if [[ "$CANDIDATE" == <1-> ]] && kill -0 "$CANDIDATE" 2>/dev/null; then
+    LIVE_ENGINE_PID="$CANDIDATE"
+  fi
+fi
+
+# A previous session that was suspended (ctrl-Z) or half-killed still owns the
+# mic and the AEC helper, so a new one starts up to silence: "no audio frame
+# arrived from the helper". Reap them before we go anywhere near a device.
+# SIGCONT first — a stopped process can't act on SIGTERM until it's running.
+# `VORI_KEEP_STALE` keeps exactly its old meaning: skip the reaping in the
+# no-app case, where nothing answered above.
+#
+# `VORI_VM_PROC_PATTERN` overrides the pgrep pattern below (default `-m
+# vori`). It exists only so `scripts/test_vm_engine_skip.sh` can drive this
+# exact block against a couple of dummy `sleep` processes it tags with a
+# throwaway marker, instead of matching (and reaping) every real vori
+# process on the machine. Never set it by hand.
+PROC_PATTERN="${VORI_VM_PROC_PATTERN:--m vori}"
+if [[ -z "$VORI_KEEP_STALE" ]]; then
+  # `|| true` on both: pgrep exits 1 when nothing matches, and under `set -e` an
+  # assignment inherits its command substitution's status — so the common case
+  # (no stale session) would kill the launcher before it printed anything.
+  STALE=(${(f)"$(pgrep -f -- "$PROC_PATTERN" 2>/dev/null || true)"})
+  if [[ -n "$LIVE_ENGINE_PID" ]]; then
+    STALE=(${STALE:#$LIVE_ENGINE_PID})
+  fi
+  if (( ${#STALE} )); then
+    KIDS=(${(f)"$(pgrep -P ${(j:,:)STALE} 2>/dev/null || true)"})
+    if [[ -n "$LIVE_ENGINE_PID" ]]; then
+      KIDS=(${KIDS:#$LIVE_ENGINE_PID})
+    fi
+    echo "\033[2m(killing ${#STALE} stale vori session(s) still holding the mic)\033[0m"
+    kill -CONT $STALE $KIDS 2>/dev/null || true
+    kill -TERM $STALE $KIDS 2>/dev/null || true
+    for _ in {1..20}; do
+      pgrep -f -- "$PROC_PATTERN" >/dev/null 2>&1 || break
+      sleep 0.1
+    done
+    kill -KILL $STALE $KIDS 2>/dev/null || true
+  fi
+fi
+
+# `VORI_VM_TEST_STOP_AFTER_REAP` — the fourth and last test-only seam
+# (alongside `VORI_VM_PROC_PATTERN` and `VORI_VM_TEST_PORT` above): lets
+# `scripts/test_vm_engine_skip.sh` observe the reap decision above without
+# this script going on to probe real audio devices and exec a real engine.
+# Never set it by hand.
+if [[ -n "${VORI_VM_TEST_STOP_AFTER_REAP:-}" ]]; then
+  exit 0
+fi
+
+# First bare argument, if it's a directory, is the project to talk about.
+# Resolved to an absolute path, since the CLI is spawned with its own cwd.
+ARGS=()
+if [[ -n "$1" && -d "${~1}" ]]; then
+  ARGS+=(-C "${~1:A}")
+  shift
+elif [[ -z "$1" || "$1" == -* ]]; then
+  ARGS+=(-C "$PWD")
+else
+  echo "vm: no such directory: $1" >&2
+  echo "usage: vm [project-dir] [flags]   (run 'vm --help' for flags)" >&2
+  exit 1
+fi
+
+exec "$PY" -m vori "${ARGS[@]}" "$@"

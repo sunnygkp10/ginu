@@ -1,0 +1,14 @@
+packages:
+  - vori-types
+  - vori-web
+  - vori-desktop
+  - vori-site
+
+# esbuild's postinstall fetches its platform binary; vite and tsx need it.
+# pnpm 11+ turns an unapproved build script into a hard error rather than a
+# warning, which is how the server pipeline's Checks stage fails
+# (ERR_PNPM_IGNORED_BUILDS). Same spelling vori-server uses.
+allowBuilds:
+  esbuild: true
+  # vori-site's Astro image pipeline; its postinstall fetches libvips.
+  sharp: true

@@ -1,0 +1,54 @@
+
+__pycache__/
+.cargo/
+.venv/
+*.pyc
+# Compiled on first use from native/aec_io.swift — a build artefact, not source.
+# Produced by codesign when the helper is signed for mic entitlement.
+native/_CodeSignature/
+native/aec_io
+# Built by scripts/build_tmux.py from fetched, pinned tmux/utf8proc source —
+# a build artefact, never source. See THIRD_PARTY_NOTICES.md.
+native/tmux/tmux
+# Dependency directories may be symlinked into isolated worktrees.
+node_modules
+recordings/
+vori-desktop/src-tauri/gen/schemas/
+vori-desktop/src-tauri/target/
+# Staged by the browser-audio rig — soak.html/leak.html
+# are the source, this is just where tauri build's frontendDist points.
+vori-desktop/src-tauri/rig-frontend/
+vori-web/dist/
+
+# Throwaway build/tooling caches — never worth a diff.
+*.tsbuildinfo
+.playwright-mcp/
+
+# Everything scripts/release.py produces: a 1.5 GB runtime tree, the app,
+# the DMG, the update artefact and the release state. Never a diff.
+# (/build/* rather than /build/ so the negation below can still reach in —
+# git does not descend into a wholesale-ignored directory to test negations.)
+/build/*
+# Except licence-exceptions.toml: a hand-authored source file the
+# release gate reads, not a build artefact — it must be tracked.
+!/build/licence-exceptions.toml
+
+# Video and recordings never get committed.
+# (scripts/fixtures/audio is deliberately not covered here.)
+marketing/
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+*.m4a
+!scripts/fixtures/audio/*.wav
+# Runtime data the package loads (inference warm-up and probe clips) is source.
+!vori/**/*.wav
+
+# Generated from vori-site's guide by vori-web/scripts/sync-help-source.mjs
+# (vite, vitest, pnpm build/lint, vori/help.py and runtime_tree.py run it).
+# Never committed, so it can never merge-conflict.
+vori-web/src/help/help.generated.json
+vori-web/src/help/help.meta.generated.json
+vori/help_seed/help.json
