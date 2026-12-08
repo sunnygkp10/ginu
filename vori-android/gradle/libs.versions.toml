@@ -1,0 +1,13 @@
+[versions]
+androidx-core-ktx = "1.13.1"
+androidx-activity-ktx = "1.9.3"
+androidx-webkit = "1.12.1"
+junit = "4.13.2"
+play-services-code-scanner = "16.1.0"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidx-core-ktx" }
+androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "androidx-activity-ktx" }
+androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "androidx-webkit" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+play-services-code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version.ref = "play-services-code-scanner" }

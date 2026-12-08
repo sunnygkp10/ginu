@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ginu</string>
+
+    <string name="home_caption_garden">Work from the garden.</string>
+    <string name="home_caption_sea">Keep working on a walk.</string>
+    <string name="home_caption_kitchen">Work while you cook.</string>
+    <string name="home_caption_desk">Your team, hands free.</string>
+    <!-- %1$s caption, %2$d position, %3$d total -->
+    <string name="home_slide_description">%1$s Photo %2$d of %3$d.</string>
+    <string name="home_mark_description">Ginu</string>
+    <string name="home_lede">Pair with Ginu on your computer and keep the conversation going, even with the screen off.</string>
+    <string name="home_pair">Pair this phone</string>
+    <string name="home_about">About Ginu</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pre-Android-12 launch window (API 29-30), and what an Android 12+ window shows once the
+     system splash hands over: the flat launch copper with the Ginu face centred, the same face
+     width (176dp) as the 12+ splash icon. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ginu_launch_copper" />
+    <item android:width="176dp" android:height="59dp" android:gravity="center">
+        <bitmap android:src="@drawable/ginu_launch_face" android:gravity="fill" />
+    </item>
+</layer-list>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vori-web's Button.tsx `primary` variant: solid "fg" CSS var fill,
+     `rounded-sm` (4px, i.e. 4dp here). The disabled state is applied as a
+     plain alpha in code (Button.tsx's own `disabled:opacity-50`), not a
+     second drawable. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/ginu_cream" />
+    <corners android:radius="4dp" />
+</shape>

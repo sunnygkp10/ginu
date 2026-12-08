@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- vori-web's `void` theme tokens (vori-web/src/themes/void.css), so
+         the native screens read as the same product rather than a
+         Material-default guess at one. Kept under their CSS variable
+         names, not generic ones, so the two stay easy to compare. -->
+    <color name="ginu_icon_ink">#FF050505</color>     <!-- the launcher icon artwork's own fill -->
+    <!-- The launch ground (also every unpaired screen's solid background). The glow icon/launch art (vori-web/scripts/phone-brand/glow.py), same values on iOS:
+         radial CORE at the face fading to EDGE. EDGE is also the solid splash/launch ground. -->
+    <color name="ginu_glow_edge">#FF080A09</color>
+    <color name="ginu_glow_core">#FF1B4D38</color>
+    <!-- The brand copper, a flat colour (the launch splash ground and the About loader's
+         accent, unchanged per slide; same as iOS LaunchCopper 176/92/38). -->
+    <color name="ginu_launch_copper">#FFB05C26</color>
+    <color name="ginu_ink">#FF050505</color>          <!-- CSS var "bg" -->
+    <color name="ginu_ink_raised">#FF0E0D0C</color>   <!-- CSS var "bg-raised" -->
+    <color name="ginu_cream">#FFF1EFE9</color>        <!-- CSS var "fg" -->
+    <color name="ginu_cream_muted">#FFA39E93</color>  <!-- CSS var "fg-muted" -->
+    <color name="ginu_cream_faint">#FF5C5850</color>  <!-- CSS var "fg-faint" -->
+    <color name="ginu_border_strong">#FF3A362E</color><!-- CSS var "border-strong" -->
+    <color name="ginu_error">#FFD84A4A</color>        <!-- CSS var "error" -->
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon: the face mark (two eyes and the curve) as flat strokes,
+     laid out on mark-master.png's geometry (2000 x 669 units, scaled 0.011). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="1" android:translateY="8.3" android:scaleX="0.011" android:scaleY="0.011">
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="110"
+            android:pathData="M333,334m-278,0a278,278 0 1,0 556,0a278,278 0 1,0 -556,0" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M333,334m-216,0a216,216 0 1,0 432,0a216,216 0 1,0 -432,0" />
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="110"
+            android:pathData="M1667,334m-278,0a278,278 0 1,0 556,0a278,278 0 1,0 -556,0" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M1667,334m-216,0a216,216 0 1,0 432,0a216,216 0 1,0 -432,0" />
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="85"
+            android:pathData="M707,372C760,560 880,590 999,590C1118,590 1238,560 1291,372" />
+    </group>
+</vector>

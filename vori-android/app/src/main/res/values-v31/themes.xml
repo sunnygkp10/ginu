@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Android 12 SplashScreen API, matching iOS's own launch screen —
+         Info.plist's `UILaunchScreen` is a deliberately empty dict, "a
+         plain system-background screen" (its own comment), which on this
+         app's dark theme means a plain ink background. `windowBackground`
+         above already gives every API level that; this adds the one thing
+         iOS's empty dict can't, because Android's cold start always shows
+         SOME icon: the Ginu lockup (face + wordmark), on the glow's near-black edge colour (the splash API allows only a solid colour plus an icon, so the radial glow lives in the icon), so what used to be
+         a grey Material flash is now indistinguishable from the ink
+         `MainActivity` hands off into. -->
+    <style name="Theme.GinuAndroid" parent="Theme.GinuAndroid.Base">
+        <item name="android:windowSplashScreenBackground">@color/ginu_glow_edge</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ginu_splash</item>
+    </style>
+
+    <!-- MainActivity's launch theme: the system splash is the flat launch copper with the Ginu
+         face (drawable-nodpi/ginu_splash.png: a 288dp canvas with the face 176dp wide, inside
+         the 192dp circle the splash icon is masked to), the same face and ground as iOS. -->
+    <style name="Theme.GinuAndroid.Launch" parent="Theme.GinuAndroid.Base">
+        <item name="android:windowBackground">@drawable/launch_window</item>
+        <item name="android:statusBarColor">@color/ginu_launch_copper</item>
+        <item name="android:navigationBarColor">@color/ginu_launch_copper</item>
+        <item name="android:windowSplashScreenBackground">@color/ginu_launch_copper</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ginu_splash</item>
+    </style>
+</resources>

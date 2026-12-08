@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared across API levels; `values-v31/themes.xml` redeclares
+         `Theme.GinuAndroid` itself (a themes.xml with the same style name
+         REPLACES rather than merges) to add the splash-screen items the
+         platform only understands from API 31. Everything below is common
+         to both, which is why it lives in its own parent instead of being
+         duplicated into the v31 copy. -->
+    <style name="Theme.GinuAndroid.Base" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ginu_glow_edge</item>
+        <item name="android:colorBackground">@color/ginu_ink</item>
+        <item name="android:textColorPrimary">@color/ginu_cream</item>
+        <item name="android:textColorSecondary">@color/ginu_cream_muted</item>
+        <item name="android:statusBarColor">@color/ginu_ink</item>
+        <item name="android:navigationBarColor">@color/ginu_ink</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- API 29–30: no splash-screen attributes exist yet, so the OS falls
+         back to its own pre-12 cold-start treatment (an icon on
+         windowBackground) — this app's windowBackground is already the
+         brand ink above, so that fallback is dark rather than the grey
+         flash a default Material theme would give it. -->
+    <style name="Theme.GinuAndroid" parent="Theme.GinuAndroid.Base" />
+
+    <!-- MainActivity only: the launch window is flat copper with the Ginu face (API 29-30 show
+         it as the window background; 12+ replace the splash via values-v31). -->
+    <style name="Theme.GinuAndroid.Launch" parent="Theme.GinuAndroid.Base">
+        <item name="android:windowBackground">@drawable/launch_window</item>
+        <item name="android:statusBarColor">@color/ginu_launch_copper</item>
+        <item name="android:navigationBarColor">@color/ginu_launch_copper</item>
+    </style>
+</resources>

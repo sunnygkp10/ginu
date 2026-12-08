@@ -1,0 +1,70 @@
+name: Ginu
+options:
+  bundleIdPrefix: ai.ginu
+  deploymentTarget:
+    iOS: "16.4"
+  createIntermediateGroups: true
+  # The generated project is a build artefact, not source. `xcodegen
+  # generate` from this directory is the only supported way to get one.
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.3.2"
+    CURRENT_PROJECT_VERSION: "4"
+    # No team here on purpose: a free personal team is picked in Xcode's
+    # Signing & Capabilities tab on the machine that builds it, and a team
+    # id baked into the file would only have to be deleted again.
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  Ginu:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.ginu.ios
+        PRODUCT_NAME: Ginu
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # iPhone only. The viewport is meant to hold still; an iPad idiom
+        # and a rotating layout are both things that make it move.
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        SWIFT_EMIT_LOC_STRINGS: NO
+        # One Objective-C file: the @try/@catch that turns an AVAudioEngine
+        # NSException into a logged failure instead of an abort. Swift has
+        # no way to catch one. See Sources/ObjC/ObjCExceptionCatcher.h.
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/ObjC/Ginu-Bridging-Header.h
+  # Simulator-only. `Tests/run.sh` covers everything that can be checked
+  # without Xcode; this target exists for the handful of things that
+  # genuinely need the iOS AVFoundation runtime to mean anything — see
+  # Tests/XCTest/MicBridgeAttachmentTests.swift.
+  GinuTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/XCTest
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.ginu.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Ginu
+
+schemes:
+  Ginu:
+    build:
+      targets:
+        Ginu: all
+        GinuTests: [test]
+    test:
+      targets:
+        - GinuTests
+    run:
+      config: Debug
