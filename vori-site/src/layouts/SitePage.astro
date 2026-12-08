@@ -1,0 +1,19 @@
+---
+import BaseLayout from './BaseLayout.astro'
+import '../styles/site.css'
+import '../styles/body.css'
+import '../styles/pages.css'
+import '../styles/light.css'
+// documentTitle replaces the '<title> · Ginu' default where the H1 already names Ginu.
+const { title, description, eyebrow = 'Ginu', art, showDescription = true, documentTitle, subhead } = Astro.props
+---
+<BaseLayout title={documentTitle ?? `${title} · Ginu`} description={description}>
+  <div class="marketing-body inner-page">
+    <div class:list={['page-intro wrap', { 'page-intro-art': art, 'page-intro-scene': Astro.slots.has('artwork') }]}>
+      <div><span class="eyebrow">{eyebrow}</span><h1 class="t-hero">{title}</h1>{subhead && <p class="page-subhead t-lede">{subhead}</p>}{description && showDescription && <p class="t-lede">{description}</p>}</div>
+      {art && <img class="page-art" src={art.src} alt="" width={art.width} height={art.height} />}
+      <slot name="artwork"/>
+    </div>
+    <div class="page-content wrap"><slot /></div>
+  </div>
+</BaseLayout>

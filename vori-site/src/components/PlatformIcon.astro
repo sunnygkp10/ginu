@@ -1,0 +1,14 @@
+---
+// The platform marks, inlined so they take the surrounding text colour. They
+// are the same Simple Icons files PlatformLogo uses as images.
+import apple from '../assets/platforms/apple.svg?raw'
+import android from '../assets/platforms/android.svg?raw'
+import linux from '../assets/platforms/linux.svg?raw'
+import windows from '../assets/platforms/windows.svg?raw'
+const {name}=Astro.props
+const marks={apple,android,linux,windows}
+if(!(name in marks))throw new Error(`PlatformIcon: no mark for "${name}"`)
+const svg=marks[name].replace(/<!--[\s\S]*?-->/g,'').replace(/<title>[\s\S]*?<\/title>/,'').replace(/\srole="img"/,'').replace('<svg','<svg class="platform-icon" aria-hidden="true" focusable="false" fill="currentColor"').trim()
+---
+<Fragment set:html={svg}/>
+<style is:global>.platform-icon { width:1.15em; height:1.15em; flex:none; }</style>

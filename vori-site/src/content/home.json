@@ -1,0 +1,126 @@
+{
+  "hero": {
+    "description": "Free, with no new subscription. Ginu gives Claude Code and Codex a voice and a team, even from your phone. Speech runs on your computer, and you can cut in mid-sentence."
+  },
+  "measurements": {
+    "heading": "Built so you never wait on it.",
+    "columns": {
+      "method": "What was measured",
+      "value": "Measured"
+    },
+    "rows": [
+      {
+        "method": "Transcription speed compared with the length of the audio: warm, timed in a real session on an M-series Mac. Long turns are transcribed in pieces while you talk. This is not a comparison with typing.",
+        "value": "about 18× real time"
+      },
+      {
+        "method": "Speech synthesis speed compared with the length of the audio: warm, timed in a real session on an M-series Mac. Replies are spoken a sentence at a time.",
+        "value": "about 4× real time",
+        "benefit": "It answers out loud, right away.",
+        "caption": "Keeps replies flowing."
+      },
+      {
+        "method": "Playback block size, 43 ms; a cut-in stops playback at the next block. This does not measure recognition or end-to-end interruption latency.",
+        "value": "43 ms",
+        "benefit": "Talk over it and it stops.",
+        "caption": "Interrupting is just talking.",
+        "caveat": "Playback block size, not end-to-end interruption latency."
+      },
+      {
+        "method": "Time to the first agent response in per-turn timing logs, measured with Claude Code. Includes provider latency; it is not a local speech-processing figure.",
+        "value": "about 3 s"
+      },
+      {
+        "method": "Cloud round trips for speech, by architecture",
+        "value": "none",
+        "benefit": "Your voice stays on your computer."
+      }
+    ],
+    "provenance": "Measured on an M-series Mac. Yours will differ with hardware; the same timing line is written to your transcript on every turn.",
+    "eyebrow": "WHAT YOU FEEL",
+    "lead": {
+      "benefit": "Speak about four times faster than you type.",
+      "caption": "150 words a minute spoken, 40 typed."
+    }
+  },
+  "whyVoice": {
+    "eyebrow": "Why voice",
+    "paragraphs": [
+      "Agents got autonomous. I didn’t get faster at typing.",
+      "When several agents are working at once, the scarce resource is not compute, it is your attention. Every time you stop to read a terminal you pay a context switch, and the agents wait for you at exactly the point where you are slowest.",
+      "Saying “spawn someone to chase that flaky test, and show me the auth diff when it’s ready” takes three seconds and no context switch. Ginu runs both. The harder half is the other direction, and it is the part I actually built: it stops interrupting you while you are thinking. A routine completion waits for a gap in the conversation. A worker that has been blocked on you for three minutes earns the right to interrupt. Something irreversible does the opposite of shouting — it waits for a genuine break and is framed slowly, because a decision you cannot undo must never arrive as a yes-or-no that a reflexive “yeah” could approve.",
+      "You can believe that because none of it is a notification setting. Every piece of news is scored against the room — whether a turn is in flight, whether Ginu is already speaking, whether you are mid-sentence, how long it has been quiet — by a policy that is a file you can read. An agent cannot mark its own news urgent: it reports facts, and the policy turns facts into a number, which is the only reason everything here isn’t P1. And every decision it made is a line in a log with the evidence it had."
+    ]
+  },
+  "claims": [
+    {
+      "id": "attention",
+      "number": "01",
+      "heading": "Interrupt it mid-sentence.",
+      "proofLabel": "One session, microphone open throughout.",
+      "body": "Ginu keeps listening while it speaks, so cutting in is just talking. It stops, hears you, and answers the new thing.",
+      "detail": "A short “mm” or “yeah” is read as backchannel and does not stop it. Words do.",
+      "example": "Wait—check the audio test first.",
+      "guide": "conversation"
+    },
+    {
+      "id": "delegation",
+      "number": "02",
+      "heading": "Send the work somewhere else.",
+      "proofLabel": "Each agent in its own copy of the code.",
+      "body": "A delegated task is a separate process on its own git branch and worktree. Nothing it does reaches your working tree until you accept it.",
+      "detail": "Open its live terminal to watch the real process, and type into it to redirect the work mid-run.",
+      "example": "Look into that failing audio test while I work on the design.",
+      "guide": "agents"
+    },
+    {
+      "id": "overnight",
+      "number": "03",
+      "heading": "File the work, then leave.",
+      "proofLabel": "A queue that outlives the session.",
+      "body": "Queued tasks are records on disk, not lines in a chat. They survive a restart, each with its result and whether its branch merged.",
+      "detail": "A high-priority agent task starts the moment it is filed. Nothing already running is paused for it.",
+      "example": "Work through these tasks and tell me what needs my attention.",
+      "guide": "tasks"
+    },
+    {
+      "id": "consent",
+      "number": "04",
+      "heading": "Nothing irreversible happens quietly.",
+      "proofLabel": "Every ask in one place, waiting.",
+      "body": "Permission asks and irreversible actions collect behind the bell instead of scrolling past. They wait: nothing here times out.",
+      "detail": "An agent cannot mark its own news urgent. It reports facts; a policy you can read turns them into a priority.",
+      "example": "Show me the changes before publishing anything.",
+      "guide": "attention"
+    },
+    {
+      "id": "ownership",
+      "number": "05",
+      "heading": "It remembers, in files you can read.",
+      "proofLabel": "Memory you inspect and correct.",
+      "body": "What Ginu learns about your work is a tree of notes on your own disk, each one keeping the belief it replaced.",
+      "detail": "A guess is labelled assumed until you confirm it, and correcting one is a sentence: “that’s wrong, it’s pnpm”.",
+      "example": "What did we decide about this project last time?",
+      "guide": "memory"
+    },
+    {
+      "id": "remote",
+      "number": "06",
+      "heading": "Take the session with you.",
+      "proofLabel": "A paired phone, for as long as you set.",
+      "body": "Open a pairing window on your computer, scan it with any phone, and the same conversation and tasks appear in its browser. Your computer still does the work.",
+      "example": "How are the tasks going? Is anything waiting for me?",
+      "guide": "phone"
+    }
+  ],
+  "download": {
+    "prerequisites": {
+      "items": [
+        "One coding CLI, installed and signed in: Claude Code, Codex or Gemini. Ginu drives the one you pick and has no model access of its own.",
+        "git, which memory, projects and Work are stored in. tmux 3.0 or newer, which Shell and the in-app CLI sign-in run on. Without tmux the rest still works and Shell says why it cannot open.",
+        "Room for the speech models: the first run downloads a few gigabytes, and the prerequisites screen states the figure before it starts.",
+        "Earphones, and separate devices for input and output. A wireless headset used as both drops macOS into call quality for the whole session, because Ginu holds the microphone open the entire time."
+      ]
+    }
+  }
+}

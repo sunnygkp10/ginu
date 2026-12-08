@@ -1,0 +1,20 @@
+/* The home page on the light system. Colour and framing only; no copy, type
+   size or timing changes. Everything here is ink, grey and porcelain — the
+   accent appears on the home page only on Download and on the one task card
+   that is waiting for an answer. */
+body:has(.hero-stage) main { overflow-x:clip; }
+
+/* Local story: the desk photo is a framed picture on the page, not a dark
+   backdrop the copy melts into. The frame sits inside the column grid; the
+   copy follows below it on porcelain. */
+.local-story.wrap { --local-photo:none; --photo-h:clamp(15rem,30vw,26rem); position:relative; isolation:isolate; border-top:0; padding-top:calc(var(--photo-h) + 4rem); }
+.local-story::before { content:''; position:absolute; z-index:-1; top:1.5rem; left:var(--gutter); right:var(--gutter); height:var(--photo-h); border-radius:20px; background:var(--raised) var(--local-photo) 50% 34%/cover no-repeat; box-shadow:var(--shadow-soft); pointer-events:none; }
+/* The photo sits far below the fold. It is requested once the page has loaded
+   and home.ts's loadMemoryPhoto marks the section data-near. */
+.local-story[data-near] { --local-photo:image-set(url(../assets/hero-built/local-desk-wide-2560.avif) type('image/avif'),url(../assets/hero-built/local-desk-wide-2560.webp) type('image/webp'),url(../assets/hero-built/local-desk-wide-1920.jpg) type('image/jpeg')) }
+
+@media(max-width:700px) {
+ .local-story[data-near] { --local-photo:image-set(url(../assets/hero-built/local-desk-portrait-1000.avif) type('image/avif'),url(../assets/hero-built/local-desk-portrait-1000.webp) type('image/webp'),url(../assets/hero-built/local-desk-portrait-1000.jpg) type('image/jpeg')) }
+ .local-story.wrap { --photo-h:clamp(16rem,80vw,22rem); padding-top:calc(var(--photo-h) + 3rem); }
+ .local-story::before { border-radius:16px; background-position:55% 20%; }
+}

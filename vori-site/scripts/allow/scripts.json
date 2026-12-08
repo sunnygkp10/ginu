@@ -1,0 +1,7 @@
+{
+  "_comment": "Visual rework amendment: one self-hosted module entry on every site page provides the shared mobile menu; page behaviours are imported only where needed. No inline handlers, scripts or third-party runtime. Content and native forms remain available without JS. The separate apex holding build still has no scripts. Prefetch amendment: Astro's own hover-prefetch runtime (astro:prefetch, config in astro.config.mjs) registers as a second self-hosted external module, so the site allowance is now two; the apex build still has none.",
+  "site": {
+    "*": { "max": 2 }
+  },
+  "apex": {}
+}

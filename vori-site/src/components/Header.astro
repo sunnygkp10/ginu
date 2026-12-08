@@ -1,0 +1,15 @@
+---
+import Brand from './Brand.astro'
+import Icon from './Icon.astro'
+const links=[['Product','/','audio-lines'],['Guide','/guide','book-open'],['Beta','/beta','radio'],['Releases','/releases','git-branch']]
+const current=(href:string)=>href==='/'?Astro.url.pathname==='/':Astro.url.pathname.startsWith(href)
+---
+<header class="site-header" data-site-header>
+ <div class="header-inner wrap">
+  <div class="site-signature"><Brand /></div>
+  <nav class="site-nav t-small" aria-label="Main">{links.map(([label,href,icon])=><a href={href} aria-current={current(href)?'page':undefined}><Icon name={icon}/>{label}</a>)}<a class="nav-download" href="/download" aria-current={current('/download')?'page':undefined}>Download <Icon name="download"/></a></nav>
+  <button class="menu-toggle t-small" type="button" popovertarget="mobile-navigation" aria-label="Open menu" aria-controls="mobile-navigation"><span>Menu</span><span class="menu-lines" aria-hidden="true"><i></i><i></i></span></button>
+ </div>
+ <nav id="mobile-navigation" class="mobile-navigation" popover="auto" aria-label="Mobile main">{links.map(([label,href,icon],i)=><a href={href} aria-current={current(href)?'page':undefined}><Icon name={icon}/>{label}<Icon name="arrow-right" /></a>)}<a href="/download" aria-current={current('/download')?'page':undefined}><Icon name="download"/>Download<Icon name="mail"/></a><a href="/contact" aria-current={current('/contact')?'page':undefined}><Icon name="mail"/>Contact<Icon name="arrow-right" /></a></nav>
+</header>
+<script>import {initSite} from '../scripts/site';initSite()</script>

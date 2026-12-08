@@ -1,0 +1,25 @@
+{
+  "name": "vori-site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "license": "FSL-1.1-ALv2",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "astro dev",
+    "preview": "astro preview",
+    "lint": "node scripts/lint.mjs",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.mjs\"",
+    "verify:home": "node scripts/verify-rework.mjs",
+    "check": "pnpm run lint && pnpm run test && pnpm run build",
+    "verify:rework": "node scripts/verify-rework.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.14.1",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "playwright": "1.62.1"
+  }
+}

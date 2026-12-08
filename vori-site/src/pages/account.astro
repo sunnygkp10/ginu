@@ -1,0 +1,89 @@
+---
+import SitePage from '../layouts/SitePage.astro'
+import { entity } from '../lib/entity.mjs'
+---
+<SitePage title="Your account, in the app." eyebrow="Account">
+  <div class="account-content">
+    <section class="account-section">
+      <h2 class="t-section">Delete your account</h2>
+      <p>If you can reach the Ginu app, open <strong>Settings</strong> on your computer and follow the account deletion flow there. This is the primary way.</p>
+
+      <h3 class="t-subsection">Can't reach the app?</h3>
+      <p>Email <a href={`mailto:${entity.supportEmail}`} class="text-link">{entity.supportEmail}</a> from the email address you signed in with. Include "delete my Ginu account" in the subject or message. We delete within 30 days and confirm by email.</p>
+    </section>
+
+    <section class="account-section">
+      <h2 class="t-section">What gets deleted</h2>
+      <ul class="account-list">
+        <li>Your account and all sign-in methods (Google, Apple, GitHub, or email)</li>
+        <li>Your sessions with Ginu</li>
+        <li>Any bug reports, feedback, or attached session logs you sent us</li>
+      </ul>
+    </section>
+
+    <section class="account-section">
+      <h2 class="t-section">What stays</h2>
+      <p>Nothing is kept that is tied to you. Anonymous usage statistics use a random install identifier that was never linked to your account or email, so they can't be matched to you; per-install records expire after 90 days and only aggregated counts remain. Website access logs, if you visited the Ginu website, expire automatically after 30 days.</p>
+    </section>
+
+    <section class="account-section account-other">
+      <h3 class="t-subsection">Other account actions</h3>
+      <p>Sign in with Google, Apple, GitHub or email, or add a second sign-in method — all from Settings on your computer. Signing in is optional; Ginu works fully without it.</p>
+    </section>
+  </div>
+</SitePage>
+
+<style>
+.account-content {
+  max-width: 52ch;
+}
+
+.account-section {
+  margin-bottom: 2.5rem;
+}
+
+.account-section h2 {
+  margin-bottom: 1rem;
+}
+
+.account-section h3 {
+  margin: 1.5rem 0 0.75rem 0;
+  font-weight: 500;
+}
+
+.account-section h3:first-child {
+  margin-top: 0;
+}
+
+.account-section p {
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 0.75rem;
+}
+
+.account-section p + p {
+  margin-top: 1rem;
+}
+
+.account-list {
+  color: var(--muted);
+  list-style: disc;
+  padding-left: 1.3rem;
+  line-height: 1.6;
+  margin-top: 0.75rem;
+}
+
+.account-list li + li {
+  margin-top: 0.5rem;
+}
+
+.account-other {
+  border-top: 1px solid var(--soft-rule);
+  padding-top: 2rem;
+  margin-bottom: 0;
+}
+
+.account-other p {
+  color: var(--muted);
+}
+</style>

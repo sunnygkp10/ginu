@@ -1,0 +1,20 @@
+# Lines under src/ that may carry something the source-hygiene lint otherwise
+# refuses: a version string, a corporate suffix, a postal address, a date or a
+# platform-availability flag (task 1.8).
+#
+# The legal documents' own version and effective-date lines are already exempt
+# by rule and do not belong here. Anything else is an exception that has to be
+# argued for, on one line, with the reason beside it.
+#
+# Format:  path/relative/to/vori-site:line   # why
+#
+src/assets/platforms/github.svg:1 # Official Simple Icons SVG path coordinates, not release numbers.
+src/assets/platforms/x.svg:1 # Official Simple Icons SVG path coordinates, not release numbers.
+src/assets/platforms/instagram.svg:1 # Official Simple Icons SVG path coordinates, not release numbers.
+src/assets/platforms/linkedin.svg:1 # Official Simple Icons SVG path coordinates, not release numbers.
+src/assets/platforms/discord.svg:1 # Official Simple Icons SVG path coordinates, not release numbers.
+src/assets/platforms/tiktok.svg:1 # Official Simple Icons SVG path coordinates, not release numbers.
+src/assets/platforms/youtube.svg:1 # Official Simple Icons SVG path coordinates, not release numbers.
+src/assets/platforms/facebook.svg:1 # Official Simple Icons SVG path coordinates, not release numbers.
+src/assets/platforms/threads.svg:1 # Official Simple Icons SVG path coordinates, not release numbers.
+src/components/Footer.astro:20 # "Coming soon" labels an absent social account (Discord, GitHub), not a manifest-driven platform-availability flag.

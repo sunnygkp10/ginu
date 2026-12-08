@@ -1,0 +1,43 @@
+.showcase { padding-block:0; }
+.showcase-heading { display:flex; justify-content:space-between; align-items:end; gap:2rem; margin-bottom:2rem; }
+.showcase-heading h2 { margin-top:.75rem; }.showcase-hint { color:var(--muted); }
+.showcase-layout { display:grid; grid-template-columns:260px minmax(0,1fr); gap:1rem; align-items:stretch; }
+.showcase-choices { display:grid; grid-template-rows:repeat(6,1fr); gap:6px; }
+.showcase-choice { position:relative; display:flex; align-items:center; gap:1rem; min-width:0; padding:1.15rem; border:1px solid var(--soft-rule); border-radius:10px; background:var(--panel); transition:background var(--dur-reveal),border-color var(--dur-reveal),transform var(--dur-reveal) var(--ease-out); }
+.choice-symbol { flex-shrink:0; display:grid; justify-items:center; gap:.45rem; color:var(--muted); }.choice-symbol svg { width:24px; height:24px; }.choice-number { color:var(--muted); font-family:var(--mono); }
+.choice-copy { display:grid; gap:.35rem; }.choice-label { color:var(--ink); text-decoration:none; font-size:var(--text-feature); line-height:1.25; }.choice-benefit { color:var(--muted); font-size:var(--text-fine); line-height:1.5; }
+.choice-label::after { content:''; position:absolute; inset:0; border-radius:10px; }.choice-arrow { margin-left:auto; color:var(--ink); opacity:0; transform:translateX(-5px); transition:opacity var(--dur-reveal),transform var(--dur-reveal); }
+.showcase-choice:has(:focus-visible) { outline:2px solid var(--ink); outline-offset:3px; }.choice-label:focus-visible { outline:none; }
+.showcase-choice:hover { border-color:var(--rule); transform:translateX(3px); }.showcase-choice:hover .choice-arrow,.showcase-choice:has([aria-selected=true]) .choice-arrow { opacity:1; transform:none; }
+.showcase-choice:has([aria-selected=true]) { background:var(--panel); border-color:var(--ink); box-shadow:inset 3px 0 var(--ink),var(--shadow-soft); }
+.showcase-choice:has([aria-selected=true]) .choice-symbol { color:var(--ink); }
+.showcase-exhibit { position:relative; display:grid; min-width:0; }
+.showcase-proof { display:grid; grid-template-rows:auto 1fr; min-width:0; border:1px solid var(--soft-rule); border-radius:16px; overflow:hidden; background:var(--panel); box-shadow:var(--shadow-soft); }
+.showcase-proof+.showcase-proof { margin-top:1.5rem; }
+.showcase-ready .showcase-proof { grid-area:1/1; margin:0; opacity:1; visibility:visible; transition:opacity var(--dur-arrival) var(--ease-out),visibility var(--dur-arrival); }
+.showcase-ready .showcase-proof[hidden] { display:grid; opacity:0; visibility:hidden; pointer-events:none; }
+.showcase-ready .showcase-proof[hidden] * { animation-play-state:paused !important; }
+.proof-copy { display:grid; grid-template-columns:1.2fr 1fr; align-content:start; column-gap:2rem; min-width:0; padding:1.6rem 2rem; border-top:1px solid var(--soft-rule); }
+.proof-copy>* { grid-column:1; }.proof-count { grid-column:1/-1; font-family:var(--mono); color:var(--muted); margin-bottom:.75rem; }
+.proof-copy h3 { font-size:var(--text-claim); line-height:1.25; }.showcase-benefit { margin-top:.7rem; color:var(--muted); }
+.showcase-example { grid-column:2; grid-row:2/span 4; align-self:start; margin:0; padding:1.2rem; border:1px solid var(--soft-rule); border-radius:9px; background:var(--raised); }.showcase-example .eyebrow { color:var(--muted); }.showcase-example p { margin-top:.65rem; line-height:1.5; }
+.showcase-details { margin-top:.3rem; }.showcase-details summary { display:flex; align-items:center; gap:1rem; min-height:44px; color:var(--muted); cursor:pointer; list-style:none; }.showcase-details summary::-webkit-details-marker { display:none; }.showcase-details summary span { margin-left:auto; transition:transform var(--dur-reveal); }.showcase-details[open] summary span { transform:rotate(45deg); }.showcase-details p { color:var(--muted); padding-bottom:.8rem; }
+.proof-copy .text-link { margin-top:.7rem; }
+@media(max-width:1000px) { .showcase-layout { grid-template-columns:210px minmax(0,1fr); }.choice-benefit { display:none; }.proof-copy { grid-template-columns:1fr; padding:1.5rem; }.showcase-example { grid-column:1; grid-row:auto; margin-top:1rem; } }
+@media(max-width:700px) {
+ .showcase-heading { flex-direction:column; align-items:start; gap:.8rem; }.showcase-heading h2 br { display:none; }
+ .showcase-layout { grid-template-columns:1fr; gap:0; }.showcase-choices { grid-area:1/1; width:82px; height:330px; z-index:2; gap:4px; }
+ .showcase-choices { grid-template-rows:repeat(6,minmax(0,1fr)); }
+ .showcase-choice { padding:2px; flex-direction:column; justify-content:center; gap:2px; border-radius:7px; text-align:center; }.choice-symbol svg { width:14px; height:14px; }.choice-number,.choice-arrow { display:none; }.choice-label { font-size:var(--text-fine); line-height:1.2; }.choice-copy { gap:0; }
+ .showcase-exhibit { grid-area:1/1; }.showcase-proof { border:0; border-radius:0; background:transparent; }.showcase-proof> :first-child { margin-left:90px; border-radius:10px; }
+ .proof-copy { margin-top:1rem; padding:1.2rem; border:1px solid var(--soft-rule); border-radius:12px; background:var(--panel); }
+ .showcase-choice:hover { transform:none; }
+}
+/* The carousel does not rotate by itself under reduced motion — showcase.ts
+   never arms the timer — but a click still changes panels, and that swap
+   should be a cut rather than a crossfade. Nothing here is allowed to fade. */
+@media(prefers-reduced-motion:reduce) {
+ .showcase-choice,.showcase-choice:hover { transform:none; transition:none; }
+ .showcase-ready .showcase-proof,.showcase-ready .showcase-proof[hidden] { transition:none; }
+ .choice-arrow,.showcase-details summary span { transition:none; }
+}

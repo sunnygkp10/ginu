@@ -1,0 +1,81 @@
+---
+/**
+ * The shell every page renders inside.
+ *
+ * What it settles, so no page has to:
+ *  - the canonical link, the social URLs and the feed's alternate, all derived
+ *    from {origin} — never typed (§10.7 rule 1);
+ *  - the robots meta tag, which appears on every page of a non-apex build and
+ *    on none of an apex build (§10.7 rule 2);
+ *  - the skip link, the single <main>, and the provider block in the footer.
+ *
+ * Props: title (required), description, path (defaults to this page's own
+ * path), image (a root-relative path; it is made absolute here).
+ */
+import '../styles/global.css'
+import '../styles/site.css'
+import '../styles/body.css'
+import '../styles/shell.css'
+import '../styles/entrance.css'
+import '../styles/light.css'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+
+import ProviderBlock from '../components/ProviderBlock.astro'
+import icon from '../assets/product/vori-icon.png'
+import { entity, isIndexable, target } from '../lib/entity.mjs'
+import { absoluteUrl, canonicalUrl, feedUrl } from '../lib/urls.mjs'
+
+const { title, description, path, image } = Astro.props
+
+const canonical = canonicalUrl(path ?? Astro.url.pathname)
+const socialImage = image ? absoluteUrl(image) : null
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="icon" type="image/png" href={icon.src} />
+    <link rel="apple-touch-icon" href={icon.src} />
+    <slot name="head" />
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+
+    {
+      /* Rule 2: the beta host is noindex from the first deploy, and the tag
+         falls away with the origin token at promotion. */
+      !isIndexable && <meta name="robots" content="noindex, nofollow" />
+    }
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={entity.name} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    {socialImage && <meta property="og:image" content={socialImage} />}
+    <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    {description && <meta name="twitter:description" content={description} />}
+    {socialImage && <meta name="twitter:image" content={socialImage} />}
+
+    {
+      /* The holding page has no release page behind it, so it does not point
+         at a feed that is not there (§9.5: one screen, and nothing else). */
+      target !== 'apex' && (
+        <link rel="alternate" type="application/atom+xml" title="Releases" href={feedUrl()} />
+      )
+    }
+  </head>
+
+  <body class="marketing-body">
+    <a class="skip-link" href="#content">Skip to content</a>
+    {target !== 'apex' && <Header />}
+    <main id="content">
+      <slot />
+    </main>
+    {target !== 'apex' ? <Footer /> : <footer><ProviderBlock /></footer>}
+  </body>
+</html>

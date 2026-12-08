@@ -1,0 +1,27 @@
+{
+  "_comment": "The service facts the privacy notice cites, in one place, so a change in the deployment is one edit and not a hunt through prose. Every value is a statement about a running system. An EMPTY string means the fact is NOT established: the notice omits that line entirely rather than filling it with a plausible number or a name nobody has confirmed (website design §5.2 item 5). Nothing here may be typed into src/.",
+
+  "site_log_fields": "Your IP address and basic connection details, the browser or program that made the request, the page you asked for and the page that linked to it.",
+
+  "site_log_processor": "Amazon Web Services, as processor, which hosts the website and keeps its access log. The log is stored in the United States; the request itself is answered from whichever AWS location is nearest to you.",
+
+  "site_log_retention": "Access-log entries are deleted automatically 30 days after they are written; AWS completes the deletion on its own schedule, so it may take slightly longer.",
+
+  "site_transfer_note": "",
+
+  "relay_processor": "Amazon Web Services, as processor, runs the relay on a server in London.",
+
+  "relay_session_retention": "Details of a connection are held only in the relay’s memory while it runs. Nothing about a connection is written to the relay’s storage, and no record of one is kept once the relay stops.",
+
+  "relay_log_retention": "",
+
+  "email_routing_processor": "Cloudflare Email Routing, as processor: it receives the message and passes it on without keeping a mailbox of its own.",
+
+  "email_routing_retention": "",
+
+  "mailbox_processor": "",
+
+  "mailbox_retention": "Until the enquiry is answered and for 12 months after the final reply, then deleted.",
+
+  "mail_transfer_note": ""
+}

@@ -1,0 +1,11 @@
+---
+const { class: className = '', ...attributes } = Astro.props
+// Closely spaced ribs make two interleaving volumes without a bitmap or animation.
+const ribs = Array.from({ length: 32 }, (_, i) => i)
+---
+<svg {...attributes} class:list={['breath', className]} viewBox="0 0 600 600" fill="none" aria-hidden="true">
+  <g transform="translate(300 300) rotate(-32)">
+    {ribs.map(i => <ellipse cx={-88 + i * 3.1} cy={-37 + i * 2.4} rx={68 + i * 3.1} ry={208 - i * 2.9} stroke="currentColor" stroke-width="1.15" />)}
+    {ribs.map(i => <ellipse cx={88 - i * 3.1} cy={37 - i * 2.4} rx={68 + i * 3.1} ry={208 - i * 2.9} stroke="currentColor" stroke-width="1.15" />)}
+  </g>
+</svg>

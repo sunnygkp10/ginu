@@ -1,0 +1,5 @@
+{
+  "_comment": "A published manifest with no released version. The honest empty state (task 8.5) is built against this: /releases says so in a sentence and the feed is valid with no entries.",
+  "schema": 1,
+  "versions": []
+}

@@ -1,0 +1,17 @@
+{
+  "_comment": "The only file that carries the host and the provider. Nothing here may be typed into src/. Promotion to the apex is one edit: origin := apex_origin. An empty string means the token does not resolve; see README.md 'Tokens'.",
+
+  "origin": "https://ginu.ai",
+  "apex_origin": "https://ginu.ai",
+
+  "entity_name": "Ginu",
+  "entity_status": "",
+  "registered_address": "United Kingdom",
+  "support_email": "support@ginu.ai",
+
+  "company_number": "",
+  "registered_in": "",
+  "vat_number": "",
+
+  "manifest_url": "https://ginu.ai/releases/manifest.json"
+}

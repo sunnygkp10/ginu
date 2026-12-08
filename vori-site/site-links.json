@@ -1,0 +1,40 @@
+{
+  "_comment": "Only verified, owned public profiles belong here, recorded in ginu-marketing/PUBLISHED.md (the ~/code/ginu-marketing repo). Each entry needs label, url and icon (a mark in SocialMark.astro). GitHub has no Ginu account yet and Discord is coming soon; both render inert in the footer.",
+  "social": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/ginu.ai/",
+      "icon": "instagram"
+    },
+    {
+      "label": "TikTok",
+      "url": "https://www.tiktok.com/@ginu.ai",
+      "icon": "tiktok"
+    },
+    {
+      "label": "X",
+      "url": "https://x.com/Ginuai",
+      "icon": "x"
+    },
+    {
+      "label": "YouTube",
+      "url": "https://www.youtube.com/@ginu-ai",
+      "icon": "youtube"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/profile.php?id=61594862356791",
+      "icon": "facebook"
+    },
+    {
+      "label": "Threads",
+      "url": "https://www.threads.com/@ginu.ai",
+      "icon": "threads"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/company/ginu-ai",
+      "icon": "linkedin"
+    }
+  ]
+}

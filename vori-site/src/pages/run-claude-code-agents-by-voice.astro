@@ -1,0 +1,55 @@
+---
+import SitePage from '../layouts/SitePage.astro'
+import ReadingArticle from '../components/ReadingArticle.astro'
+import Icon from '../components/Icon.astro'
+// The search-facing page for running several agents at once. It is built on
+// the Agents, Tasks and Attention guides; keep it in step with them.
+const contents = [
+  { id:'what-an-agent-is', title:'What an agent is' },
+  { id:'worked-example', title:'A worked example' },
+  { id:'watching', title:'Watching and steering' },
+  { id:'news', title:'When it tells you things' },
+  { id:'limits', title:'Limits worth knowing' },
+]
+---
+<SitePage title="Run several Claude Code agents by voice" documentTitle="Run several Claude Code agents by voice · Ginu" eyebrow="Agents" description="Brief Claude Code or Codex agents out loud while you keep working. Each runs in its own git worktree and branch, with a live terminal you can redirect.">
+ <ReadingArticle contents={contents}>
+  <p>When several agents are working at once, the scarce thing isn’t compute, it’s your attention. Every stop to read a terminal is a context switch. Ginu lets you hand out work by talking, keeps the agents out of your way while they run, and decides when their news is worth interrupting you for.</p>
+
+  <h2 id="what-an-agent-is" class="t-claim">What an agent is</h2>
+  <p>In Ginu, an agent is a separate CLI process, Claude Code or Codex, working in its own copy of your code: its own git worktree and its own branch. Its output never floods the conversation, and nothing it does reaches your working tree until you accept it.</p>
+  <p>You start one by asking. “Spawn someone to chase that flaky test” is a whole brief, though a better one says what done looks like and what should come back to you first. Four agents can run at once by default. You can raise that in Settings, or with <code>/workercap</code>, up to twenty.</p>
+
+  <h2 id="worked-example" class="t-claim">A worked example</h2>
+  <p>You’re working on a design change and two other jobs are waiting. You say:</p>
+  <blockquote>“Look into the failing audio test. Keep the change small, run that test and explain the result.”</blockquote>
+  <p>An agent starts on a branch of its own. You carry on and add a second:</p>
+  <blockquote>“Another one: update the install section of the README for the new command. Ask me before publishing anything.”</blockquote>
+  <p>Both run while you keep talking to Ginu about the design. Partway through, you open the first agent’s terminal and see it heading for a rewrite you don’t want. You type into its input box, “don’t touch the mixer, only the test fixture”, and it changes course without being restarted.</p>
+  <p>When the README agent wants to publish, it asks. The ask doesn’t scroll past in a log. It waits in one place, and it keeps waiting until you answer; nothing there times out. When the test agent finishes, Ginu holds the news until there’s a gap in what you’re saying, then tells you.</p>
+  <p>Last, you read the work. The handover each agent writes is a short summary of itself, so when the change matters you read the branch. The task board shows each finished task as merged or unmerged.</p>
+
+  <h2 id="watching" class="t-claim">Watching and steering</h2>
+  <p>The Agents screen shows every running agent’s real terminal, live, with the engine and model on its top line and a run timer. Choose how many terminals to show at once and drag the seam between two cards to give one more room.</p>
+  <p>A finished run moves to the Archive after 72 hours, keeping its handover. Tasks you file are records on disk, so they survive a restart. If Ginu stops while an agent is mid-task, the task shows as orphaned, and you can resume it from its branch.</p>
+  <p>On a <a href="/guide/phone">paired phone</a>, each running agent gets its own pane, so you can check on them away from your desk.</p>
+
+  <h2 id="news" class="t-claim">When it tells you things</h2>
+  <p>A team of agents is only useful if it doesn’t talk over you. Ginu scores every piece of news against what is happening in the room: whether you are mid-sentence, whether it is already speaking, how long it has been quiet.</p>
+  <ul>
+   <li>A routine finish waits for a gap in the conversation.</li>
+   <li>An agent that has been blocked on you for a few minutes earns the right to interrupt.</li>
+   <li>Something irreversible waits for a real break and is put to you slowly, so a reflexive “yeah” can’t approve it.</li>
+  </ul>
+  <p>An agent can’t mark its own news urgent. It reports facts, and a policy you can read turns them into a priority.</p>
+
+  <h2 id="limits" class="t-claim">Limits worth knowing</h2>
+  <ul>
+   <li>Past the limit, Ginu refuses a new agent and says so until something finishes or you cancel one. Filing a high-priority task never pauses one that is already running.</li>
+   <li>Each agent uses your own CLI account, so four agents use roughly four times the usage of one.</li>
+   <li>A stopped agent isn’t proof its task succeeded. Read the result and the branch.</li>
+  </ul>
+  <p>The <a href="/guide/agents">Agents guide</a> and the <a href="/guide/tasks">Tasks guide</a> go into each screen. For the conversation itself, see <a href="/talk-to-claude-code-and-codex">a real conversation with Claude Code and Codex</a>.</p>
+  <p><a class="button" href="/download">Download Ginu <Icon name="arrow-right"/></a></p>
+ </ReadingArticle>
+</SitePage>

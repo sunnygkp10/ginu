@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro'
+const { id, title, label = title, class: className = '' } = Astro.props
+---
+<div class:list={['popover-trigger', className]}><button type="button" class="text-link t-small" popovertarget={id}>{label}<Icon name="arrow-right" /></button></div>
+<section id={id} popover="auto" class="info-popover marketing-body" role="dialog" aria-labelledby={`${id}-title`}>
+  <div class="popover-heading"><h2 id={`${id}-title`} class="t-section">{title}</h2><button type="button" class="popover-close" popovertarget={id} popovertargetaction="hide" aria-label="Close" autofocus><Icon name="plus" /></button></div>
+  <div class="popover-content"><slot /></div>
+</section>
+<style>
+.popover-trigger > button { border:0; background:transparent; padding:0; cursor:pointer; text-align:left; }
+.popover-trigger :global(svg) { width:17px; height:17px; }
+.info-popover { width:min(680px,calc(100vw - 2rem)); max-height:calc(100dvh - 3rem); margin:auto; padding:1.5rem; border:1px solid var(--rule); border-radius:14px; color:var(--ink); background:var(--panel); box-shadow:0 24px 80px -20px #16151359; overflow:auto; }
+.info-popover::backdrop { background:#16151340; backdrop-filter:blur(5px); }
+.popover-heading { display:flex; align-items:start; justify-content:space-between; gap:1rem; margin-bottom:1.5rem; }
+.popover-close { display:grid; place-items:center; width:44px; height:44px; flex-shrink:0; border:1px solid var(--rule); border-radius:50%; color:var(--ink); background:transparent; cursor:pointer; }
+.popover-close :global(svg) { transform:rotate(45deg); width:20px; height:20px; }
+.popover-content :global(p + p) { margin-top:1rem; }
+.popover-content :global(li + li) { margin-top:1rem; }
+@keyframes popover-arrival { from { transform:translateY(10px) scale(.99); } to { transform:translateY(0) scale(1); } }
+@media(prefers-reduced-motion:no-preference) { .info-popover:popover-open { animation:popover-arrival var(--dur-reveal) var(--ease-out); } }
+@media(max-width:700px) { .info-popover { padding:1.1rem; } }
+</style>

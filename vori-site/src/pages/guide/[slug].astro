@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { guideIcon } from '../../lib/guide-icons.mjs'
+import Icon from '../../components/Icon.astro'
+import { articles, guideGroups } from '../../content/guide.mjs'
+import { inline } from '../../lib/copy.mjs'
+import GuideReference from '../../components/GuideReference.astro'
+import GuideVisual from '../../components/GuideVisual.astro'
+import MemoryDream from '../../components/MemoryDream.astro'
+import SceneArtwork from '../../components/SceneArtwork.astro'
+import '../../styles/tutorial.css'
+export function getStaticPaths() { return articles.map(article => ({ params: { slug: article.slug }, props: { article } })) }
+const { article } = Astro.props
+const group = guideGroups.find(item => item.id === article.group.id)
+const groupIndex = group.articles.findIndex(item => item.slug === article.slug)
+const previous = group.articles[groupIndex - 1], next = group.articles[groupIndex + 1]
+// A page aimed at a search phrase carries its own title, H1, lede and description.
+const page = article.page ?? {}
+---
+<BaseLayout title={`${page.title ?? article.title} — Ginu guide`} description={page.description ?? article.summary}>
+  <div class="tutorial-frame" data-tutorial={article.slug}>
+    <aside class="course-rail" aria-label="Guide topics">
+      <a class="course-home t-small" href="/guide"><Icon name="arrow-left"/> User guide</a>
+      <nav aria-label="Guide topics">{guideGroups.map(itemGroup => <div class="course-group"><p class="t-fine">{itemGroup.title}</p>{itemGroup.articles.map(item => <a href={`/guide/${item.slug}`} aria-current={item.slug === article.slug ? 'page' : undefined}>{item.startOrder && <span class="lesson-indicator t-fine" aria-hidden="true">{item.startOrder}</span>}<span>{item.title}</span></a>)}</div>)}</nav>
+    </aside>
+    <div class="course-mobile"><a href="/guide" class="t-small">User guide</a><button popovertarget="lesson-menu" class="t-small">Topics <Icon name="chevron-down"/></button></div>
+    <nav id="lesson-menu" class="lesson-menu" popover aria-label="Choose a guide topic">{guideGroups.map(itemGroup => <div><p class="eyebrow">{itemGroup.title}</p>{itemGroup.articles.map(item=><a href={`/guide/${item.slug}`} aria-current={item.slug===article.slug?'page':undefined}>{item.startOrder && <span class="t-fine">{item.startOrder}</span>}{item.title}</a>)}</div>)}</nav>
+    <div class="guide-reader" tabindex="0" aria-label={`${article.title} guide content`}>
+      <article class="lesson-body">
+        <header class="lesson-header"><div class="lesson-header-layout"><div class="lesson-header-copy"><span class="eyebrow">{article.startOrder ? `Getting started · ${article.startOrder} of 3` : article.group.title}</span><h1 class="t-section"><Icon name={guideIcon(article.slug)}/>{page.title ?? article.title}</h1><p class="t-lede">{page.intro ?? article.summary}</p></div><SceneArtwork kind={article.slug}/></div><details class="lesson-context" open><summary class="t-small">What this page covers</summary><div><p><strong>Outcome</strong>{article.outcome}</p><p><strong>Before you begin</strong>{article.before}</p></div></details></header>
+        <section id="steps" class="lesson-section" data-lesson-section><h2 class="t-claim">Follow these steps</h2><ol class="reading-steps">{article.steps.map((step,i)=><li id={`step-${i+1}`}><span class="step-number t-small" aria-hidden="true">{i+1}</span><p set:html={inline(step)}/></li>)}</ol></section>
+        <section id="try-it" class="lesson-example" data-lesson-section><div class="lesson-example-heading"><Icon name={guideIcon(article.slug)}/><h2 class="t-claim">Example</h2></div><blockquote>{article.example.prompt}</blockquote><p>{article.example.result}</p></section>
+        {article.visual?.position === 'before-sections' && <GuideVisual visual={article.visual} steps={article.diagram}/>}
+        {article.sections.map(section=><section id={section.id} class="lesson-section lesson-explanation" data-lesson-section><h2 class="t-claim"><Icon name={guideIcon(article.slug)}/>{section.title}</h2>{section.body.map(paragraph=><p set:html={inline(paragraph)}/>)}{section.link && <p><a href={section.link.href}>{section.link.label}</a></p>}{section.visual === 'memory-dream' && <MemoryDream/>}</section>)}
+        {article.visual?.position === 'after-sections' && <GuideVisual visual={article.visual} steps={article.diagram}/>}
+        {article.issues && <section id="symptoms" class="lesson-section troubleshooting-list" data-lesson-section><h2 class="t-claim">Find your symptom</h2>{article.issues.map(issue=><section class="lesson-issue"><h3 class="t-feature">{issue.symptom}</h3><p><strong>Cause:</strong> {issue.cause}</p><p><strong>Fix:</strong> {issue.fix}</p></section>)}</section>}
+        {article.lookup && <section id="lookup" class="lesson-section" data-lesson-section><GuideReference/></section>}
+        <section id="notes" class="lesson-section lesson-note" data-lesson-section><Icon name="circle-help"/><div><h2 class="t-claim">Notes</h2><ul>{article.notes.map(note=><li set:html={inline(note)}/>)}</ul></div></section>
+        <section id="before-next" class="lesson-section lesson-check" data-lesson-section><Icon name="list-checks"/><div><h2 class="t-claim">Check</h2><p>{article.check}</p></div></section>
+        <nav class="lesson-navigation" aria-label={`More in ${group.title}`}>{previous?<a href={`/guide/${previous.slug}`}><span class="eyebrow">Previous topic</span><strong>{previous.title}</strong></a>:<a href="/guide"><span class="eyebrow">Guide</span><strong>All topics</strong></a>}{next?<a href={`/guide/${next.slug}`}><span class="eyebrow">Next topic</span><strong>{next.title}<Icon name="arrow-right"/></strong></a>:<a href="/guide"><span class="eyebrow">Guide</span><strong>All topics<Icon name="arrow-right"/></strong></a>}</nav>
+      </article>
+    </div>
+    <aside class="lesson-contents" aria-label="Page sections"><p class="eyebrow">On this page</p><nav>{article.contents.map(item=><a href={`#${item.id}`} data-section-link={item.id}>{item.title}</a>)}</nav><a class="lesson-support t-small" href="/contact">Need a hand? <Icon name="arrow-right"/></a></aside>
+  </div>
+</BaseLayout>

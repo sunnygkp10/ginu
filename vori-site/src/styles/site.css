@@ -1,0 +1,48 @@
+:root {
+  --paper: #fbfaf8;
+  --ink: #161513;
+  --muted: #5f5c55;
+  --accent: #b3561a;
+  --wash: #f3f1ec;
+  --rule: #d6d2c9;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --space-section: clamp(5rem, 10vw, 10rem);
+}
+body { color: var(--ink); background: var(--paper); }
+::selection { color: var(--ink); background: #f0d9c4; }
+a { color: inherit; text-underline-offset: .22em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+button { font: inherit; }
+h1, h2, h3, p, figure { margin: 0; }
+h1, h2, h3 { font-weight: 500; }
+h1, h2 { line-height: 1.06; letter-spacing: -.045em; text-wrap: balance; }
+h3 { line-height: 1.15; letter-spacing: -.03em; }
+p { text-wrap: pretty; }
+.wrap { width: min(100%, 1296px); padding-inline: var(--gutter); margin-inline: auto; }
+.site-header { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: 1.4rem; }
+.brand { display: inline-flex; align-items: center; gap: .7rem; text-decoration: none; line-height: 1; min-height: 44px; }
+.brand-mark { width: 2.7rem; height: 1.5rem; }
+.site-nav { display: flex; align-items: center; gap: 2.3rem; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.site-nav a:hover { color: var(--ink); }
+.site-nav .nav-download { gap: 1.5rem; border-bottom: 1px solid var(--ink); }
+/* A label and its arrow are one object. `space-between` pushed them to
+   opposite ends of the button, which at the hero's 220px min-width left a
+   hole in the middle and read as two unrelated things. */
+.button { display: inline-flex; align-items: center; justify-content: center; gap: .7rem; padding: 1rem 1.4rem; min-height: 52px; background: var(--ink); color: var(--paper); text-decoration: none; border: 1px solid var(--ink); border-radius: 2px; transition: background var(--dur-control) var(--ease-out); }
+.button:hover { background: var(--accent); border-color: var(--accent); }
+.text-link { display: inline-flex; align-items: center; gap: 1rem; min-height: 44px; }
+.site-footer { padding-block: 3rem 2rem; border-top: 1px solid var(--rule); }
+.footer-top { display: flex; justify-content: space-between; gap: 2rem; align-items: flex-start; margin-bottom: 3rem; }
+.footer-nav { display: flex; flex-wrap: wrap; gap: .3rem 1.7rem; }
+.footer-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-bottom { display: flex; justify-content: space-between; gap: 2rem; color: var(--muted); }
+.footer-bottom p { max-width: 28rem; }
+.skip-link { background: var(--ink); color: var(--paper); }
+@media (max-width: 600px) {
+  .site-header { flex-wrap: wrap; gap: .4rem; padding-block: 1rem; }
+  .site-nav { width: 100%; gap: 0; justify-content: space-between; }
+  .site-nav .nav-download { gap: 1rem; }
+  .footer-top, .footer-bottom { flex-direction: column; gap: 1.5rem; }
+}

@@ -1,0 +1,149 @@
+---
+import Icon from './Icon.astro'
+import MotionControl from './MotionControl.astro'
+import ProductFilm from './ProductFilm.astro'
+// The phone screenshot: Ginu Light at 390x844, example data only
+// (scripts/capture-hero-phone.mjs), laddered by scripts/poster-images.mjs.
+const built = import.meta.glob<string>('../assets/hero-built/hero-phone-*', { eager: true, query: '?url', import: 'default' })
+const phoneSet = (format: string) => [300, 600, 900].map(w => `${built[`../assets/hero-built/hero-phone-${w}.${format}`]} ${w}w`).join(', ')
+const phoneSizes = '(max-width: 860px) 240px, 300px'
+
+/*
+ * The home hero, straight on the light page — no panel of its own. On the left
+ * a rotating headline (three taglines, one accent phrase each), the subline and
+ * the actions; on the right a real screenshot of Ginu on a phone, in a drawn
+ * frame with true proportions. Below it the product film in a window frame,
+ * the film's own caption, and a row of links down the page.
+ *
+ * The taglines are plain data here: swap a string and nothing else changes. All
+ * three are in the page, so a screen reader and a no-script visitor can reach
+ * them; hero-rotator.ts only decides which one is showing.
+ */
+const taglines = [
+  { plain: 'The work runs.', accent: 'The decisions wait for you.' },
+  { plain: 'Your memory is yours.', accent: 'Switch engines any time.' },
+  { plain: 'Step away from the desk.', accent: 'The work comes with you.' },
+]
+const subline = 'One conversation that remembers. A team of agents working behind it for hours. A question when the call is yours.'
+const jumps = [
+  { href: '#why-voice', label: 'Why voice' },
+  { href: '#measurements', label: 'Measurements' },
+  { href: '#tasks', label: 'Tasks' },
+  { href: '#features', label: 'What it does' },
+  { href: '#privacy', label: 'Privacy' },
+  { href: '#start', label: 'Get started' },
+]
+---
+<section class="hero-panel-section wrap" aria-labelledby="hero-heading" data-home-story data-home-stage data-step-section data-home-section="hero">
+  <canvas class="hero-wave" data-hero-wave aria-hidden="true"></canvas>
+  <div class="hero-stage hero-panel">
+    <div class="hero-text">
+      <p class="hero-kicker t-fine">Your AI team, on your computer</p>
+      <div class="hero-rotator" data-hero-rotator role="group" aria-roledescription="carousel" aria-label="Ginu, in three lines">
+        <h1 id="hero-heading" class="hero-headline">{taglines.map((t, i) => <Fragment><span class="hero-slide" data-hero-line data-current={i === 0 ? '' : undefined}><span class="hero-line">{t.plain}</span> <span class="hero-line hero-accent">{t.accent}</span></span>{' '}</Fragment>)}</h1>
+        <div class="hero-rotator-tools" data-rotator-tools>
+          <div class="hero-dots">{taglines.map((_, i) => <button type="button" class="hero-dot" data-hero-dot aria-label={`Show line ${i + 1} of ${taglines.length}`} aria-current={i === 0 ? 'true' : undefined}><span aria-hidden="true"></span></button>)}</div>
+          <MotionControl class="hero-rotator-pause" data-rotator-pause label="Pause the rotating headline"/>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-rotator-status></p>
+      </div>
+      <p class="hero-sub t-prose">{subline}</p>
+      <div class="hero-actions">
+        <a class="hero-btn hero-btn-solid t-small" href="/download">Download <Icon name="arrow-right"/></a>
+        <a class="hero-btn hero-btn-line t-small" href="/beta">What's in the beta</a>
+        <a class="hero-btn hero-btn-line t-small" href="/guide">How it works</a>
+      </div>
+      <p class="hero-note t-fine">It's an open beta, and it's free.</p>
+    </div>
+    <figure class="hero-phone">
+      <div class="phone-crop"><div class="phone-body">
+        <div class="phone-screen"><picture><source type="image/avif" srcset={phoneSet('avif')} sizes={phoneSizes}/><img src={built['../assets/hero-built/hero-phone-600.webp']} srcset={phoneSet('webp')} sizes={phoneSizes} width="390" height="844" alt="Ginu on a phone, in the light theme. An example conversation: asked what happened overnight, Ginu reports two finished tasks and one waiting for review, then splits a new request into two tasks and starts running the signup test. The Home, Live, Library and More tabs sit below." decoding="async" fetchpriority="high"/></picture></div>
+        <span class="phone-island" aria-hidden="true"></span>
+      </div></div>
+      <figcaption class="t-fine">A screenshot of the app, with an example conversation</figcaption>
+    </figure>
+  </div>
+  <div class="hero-frame" data-arrival>
+    <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="t-fine">Ginu</span></div>
+    <ProductFilm/>
+  </div>
+  <nav class="hero-jumps" aria-label="On this page">
+    {jumps.map(j => <a class="t-fine" href={j.href}>{j.label}</a>)}
+  </nav>
+</section>
+<style>
+.hero-panel-section { position:relative; isolation:isolate; padding-top:clamp(2.5rem,6vw,5.5rem); }
+/* The wave grid: the full window width, from the top of the hero, fading out before the product film. Decoration only: it takes no pointer events and sits under everything. */
+.hero-wave { position:absolute; z-index:-1; top:0; left:50%; width:100vw; height:70vh; transform:translateX(-50%); pointer-events:none; -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 48px,#000 55%,transparent 100%); mask-image:linear-gradient(to bottom,transparent 0,#000 48px,#000 55%,transparent 100%); }
+.hero-stage { position:relative; isolation:isolate; }
+/* Straight on the page: no panel, no glow. Ink on porcelain, and the only
+   colour is the Download button. The headline carries its emphasis in tone,
+   not hue: the lead-in in warm grey (3.6:1, display size), the accent phrase
+   in full ink. */
+.hero-panel { --headline-quiet:#8a867e; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); align-items:center; gap:clamp(2rem,5vw,5rem); color:var(--ink); }
+.hero-kicker { margin:0 0 1.25rem; font-family:var(--mono); text-transform:uppercase; letter-spacing:.14em; color:var(--muted); }
+.hero-rotator { margin:0 0 1.5rem; }
+.hero-headline { display:grid; margin:0; font-family:var(--display); font-size:var(--text-price); font-weight:600; line-height:1.04; letter-spacing:-.045em; color:var(--ink); }
+/* One grid cell holds every line, so the headline is as tall as the tallest and nothing below it moves when the line changes. */
+.hero-slide { grid-area:1 / 1; opacity:0; transform:translateY(10px); pointer-events:none; transition:opacity var(--dur-exit) var(--ease-in),transform var(--dur-exit) var(--ease-in); }
+.hero-slide[data-current] { opacity:1; transform:none; pointer-events:auto; transition:opacity var(--dur-reveal) var(--ease-out) var(--dur-exit),transform var(--dur-reveal) var(--ease-out) var(--dur-exit); }
+.hero-line { display:block; color:var(--headline-quiet); }
+.hero-line.hero-accent { color:var(--ink); }
+.hero-rotator-tools { display:flex; align-items:center; gap:0; margin-top:.6rem; }
+.hero-rotator-tools[hidden] { display:none; }
+.hero-dots { display:flex; align-items:center; }
+.hero-dot { display:grid; place-items:center; width:32px; height:44px; padding:0; border:0; background:none; cursor:pointer; }
+.hero-dot span { display:block; width:8px; height:8px; border-radius:999px; background:var(--rule); transition:width var(--dur-control) var(--ease-out),background var(--dur-control) var(--ease-out); }
+.hero-dot:hover span { background:var(--muted); }
+.hero-dot[aria-current] span { width:24px; background:var(--ink); }
+.hero-rotator-tools :global(.hero-rotator-pause.motion-control) { width:28px; height:44px; border:0; border-radius:4px; background:none; color:color-mix(in srgb,var(--muted) 55%,var(--ground)); }
+.hero-rotator-tools :global(.hero-rotator-pause.motion-control:hover) { color:var(--ink); }
+.hero-rotator-tools :global(.hero-rotator-pause.motion-control:focus-visible) { outline:2px solid var(--ink); outline-offset:-2px; color:var(--ink); }
+.hero-rotator-tools :global(.hero-rotator-pause svg) { width:10px; height:10px; stroke-width:2.6; }
+.hero-sub { margin:0 0 2rem; max-width:50ch; color:var(--muted); }
+.hero-actions { display:flex; flex-wrap:wrap; gap:.75rem; }
+.hero-btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; min-height:48px; padding:.65rem 1.4rem; border-radius:999px; border:1px solid transparent; font-weight:600; text-decoration:none; }
+.hero-btn-solid { background:var(--accent); color:var(--on-accent); }
+.hero-btn-solid:hover,.hero-btn-solid:focus-visible { background:var(--accent-hover); }
+.hero-btn-line { color:var(--ink); border-color:var(--rule); background:var(--panel); }
+.hero-btn-line:hover,.hero-btn-line:focus-visible { border-color:var(--ink); }
+.hero-note { margin:1rem 0 0; color:var(--muted); }
+
+/* Only the top of the handset shows (status bar, island, app header, the start of the conversation); the crop fades into the page, so the phone takes about
+   60% of its height. The body inside keeps its true proportions and radius. */
+/* The phone: a generic modern handset drawn to true proportions. The screen is
+   the screenshot's own 390:844 (19.5:9); the body adds a thin, even bezel.
+   Corner radii are a share of the body's width (container units), as on a real
+   phone — about 13% outside, the bezel less inside — never a pill. */
+.hero-phone { container-type:inline-size; justify-self:center; width:min(100%,clamp(220px,21vw,300px)); margin:0; }
+.phone-crop { height:128cqw; margin-inline:-12cqw; padding-inline:12cqw; overflow:hidden; -webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 100%); mask-image:linear-gradient(to bottom,#000 80%,transparent 100%); }
+.phone-body { --bezel:3.2cqw; position:relative; padding:var(--bezel); border-radius:13cqw; background:#1c1c1e; box-shadow:inset 0 0 0 1px #48484a,inset 0 0 0 2px #0a0a0a,0 0 0 1px #16151314,0 2px 4px #16151314,0 24px 48px -16px #16151340,0 60px 90px -50px #16151359; }
+.phone-screen { overflow:hidden; border-radius:calc(13cqw - var(--bezel)); background:#f7f7f4; aspect-ratio:390 / 844; }
+.phone-screen img { display:block; width:100%; height:100%; object-fit:cover; }
+/* A Dynamic-Island-style cutout: a short capsule centred near the top edge of the screen. */
+.phone-island { position:absolute; top:calc(var(--bezel) + 2.6cqw); left:50%; width:30cqw; height:8.8cqw; border-radius:999px; background:#0a0a0a; transform:translateX(-50%); }
+.hero-phone figcaption { margin-top:.5rem; color:var(--muted); text-align:center; text-wrap:balance; }
+
+.hero-frame { position:relative; z-index:2; width:min(100%,1060px); margin:clamp(2rem,4vw,3rem) auto 0; }
+/* The film is the app in its near-white Porcelain theme, framed as a light app
+   window on the light page: a quiet title bar, one soft shadow. */
+.frame-bar { display:flex; align-items:center; gap:.45rem; padding:.65rem .9rem; border:1px solid var(--rule); border-bottom:0; border-radius:12px 12px 0 0; background:var(--raised); }
+.frame-bar i { width:10px; height:10px; border-radius:50%; background:var(--rule); }
+.frame-bar span { margin-inline:auto; color:var(--muted); transform:translateX(-1.1rem); }
+.hero-frame :global(.film-window) { border-color:var(--rule); border-radius:0 0 12px 12px; box-shadow:0 2px 4px #16151314,0 40px 80px -36px #16151366; }
+.hero-frame :global(.product-film figcaption) { margin-top:.6rem; }
+.hero-jumps { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin-top:2rem; }
+.hero-jumps a { padding:.4rem .9rem; border-radius:999px; border:1px solid var(--rule); color:var(--muted); text-decoration:none; transition:border-color var(--dur-control) var(--ease-out),color var(--dur-control) var(--ease-out); }
+.hero-jumps a:hover,.hero-jumps a:focus-visible { border-color:var(--ink); color:var(--ink); }
+/* Reduced motion: the first line, still, and no controls for a rotation that is not happening. */
+@media(prefers-reduced-motion:reduce) { .hero-rotator-tools { display:none; } }
+@media(max-width:860px) {
+  .hero-panel { grid-template-columns:minmax(0,1fr); }
+  .hero-headline { font-size:var(--text-section); }
+  .hero-sub { max-width:none; }
+  .hero-btn { flex:1 1 auto; }
+  .hero-phone { width:min(100%,240px); }
+}
+/* Phone widths (the film's own phone breakpoint): the phone shot above is the product picture. The desktop film at phone size is unreadable and reads as a second phone screenshot, so it is not shown; display:none also keeps its video from loading or playing. */
+@media(max-width:600px) { .hero-frame { display:none; } }
+</style>

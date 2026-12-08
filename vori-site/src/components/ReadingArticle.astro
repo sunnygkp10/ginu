@@ -1,0 +1,9 @@
+---
+/**
+ * A long-form page in the legal pages' reading layout: the article, with an
+ * "on this page" list beside it. Each entry in `contents` is {id, title} and
+ * matches an h2 id inside the slot.
+ */
+const { contents, label = 'On this page' } = Astro.props
+---
+<div class="reading-layout"><nav class="contents t-small" aria-label={label}>{contents.map(item=><a href={`#${item.id}`}>{item.title}</a>)}</nav><article class="guide-prose"><slot /></article></div>

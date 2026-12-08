@@ -1,0 +1,16 @@
+---
+import github from '../assets/platforms/github.svg?raw'
+import x from '../assets/platforms/x.svg?raw'
+import instagram from '../assets/platforms/instagram.svg?raw'
+import linkedin from '../assets/platforms/linkedin.svg?raw'
+import discord from '../assets/platforms/discord.svg?raw'
+import tiktok from '../assets/platforms/tiktok.svg?raw'
+import youtube from '../assets/platforms/youtube.svg?raw'
+import facebook from '../assets/platforms/facebook.svg?raw'
+import threads from '../assets/platforms/threads.svg?raw'
+const { name } = Astro.props
+const marks: Record<string,string> = { github, x, instagram, linkedin, discord, tiktok, youtube, facebook, threads }
+if (!marks[name]) throw new Error(`Unknown social mark: ${name}`)
+---
+<span class="social-mark" aria-hidden="true" set:html={marks[name]}/>
+<style>.social-mark { display:block; width:18px; height:18px; }.social-mark :global(svg) { display:block; width:100%; height:100%; fill:currentColor; }</style>

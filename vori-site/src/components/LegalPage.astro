@@ -1,0 +1,24 @@
+---
+/**
+ * One legal document, at `/{policy}` for the version in force and at
+ * `/{policy}/v{n}` for every version (§2.1, §10.1).
+ *
+ * The version line above the document answers three questions in order: which
+ * version this is, whether it is the one in force, and how a change is
+ * notified. A version that is not the one in force carries that as its leading
+ * line rather than as a footnote, and links to the version that is — the page
+ * is otherwise the version's own text, unchanged.
+ */
+import SitePage from '../layouts/SitePage.astro'
+import { legalDocuments, legalHtml, CHANGE_NOTICE } from '../lib/legal.mjs'
+const { document: doc, versioned = false } = Astro.props
+const versions = legalDocuments.filter(item => item.kind === doc.kind)
+const noun = doc.kind === 'privacy' ? 'privacy notice' : 'terms'
+const notInForce = doc.legalStatus === 'superseded' || doc.legalStatus === 'proposed'
+const historyMark = item => item.legalStatus === 'current' ? 'Current' : item.legalStatus === 'superseded' ? `Superseded by version ${item.inForce.version}` : 'Not in force'
+---
+<SitePage title={doc.title} eyebrow="Your agreement with Ginu" description={doc.kind === 'privacy' ? 'What stays on your computer, what reaches another service and how to stay in control of your data.' : 'The licence and the terms for using Ginu.'}>
+  <div class="page-note legal-status t-small" data-legal-status={doc.legalStatus}><strong>{doc.statusLine}</strong><p>{doc.statusNote}</p>{notInForce ? <p><a href={`/${doc.kind}`}>Read the current {noun}, version {doc.inForce.version} →</a></p> : <p>{CHANGE_NOTICE} {doc.changesClause && <a href={`#${doc.changesClause.id}`}>See {doc.changesClause.label}.</a>}</p>}</div>
+  <div class="reading-layout"><nav class="contents t-small" aria-label={`${doc.title} contents`}>{doc.headings.map(heading=><a href={`#${heading.id}`}>{heading.label}</a>)}</nav><article class="guide-prose legal-copy"><div set:html={legalHtml(doc)} /><section class="legal-versions"><h2 class="t-claim">Version history</h2><ul class="legal-version-list">{versions.map(item=><li data-legal-status={item.legalStatus}><a href={item.url} aria-current={versioned && item.url === doc.url ? 'page' : undefined}>Version {item.version}</a> · {item.effective || 'Draft, not yet effective'} · {historyMark(item)}<br /><span class="t-small">{item.change}</span></li>)}</ul><a class="text-link t-small" href={`${doc.url}.txt`}>Read version {doc.version} as plain text →</a>{versioned && doc.isCurrent && <a class="text-link t-small" href={`/${doc.kind}`}>Current {noun} page →</a>}</section></article></div>
+</SitePage>
+<style>.legal-copy :global(h2) { scroll-margin-top:1rem; }.legal-copy :global(h2:first-child) { margin-top:0; }.legal-versions { margin-top:2.5rem; border-top:1px solid var(--soft-rule); padding-top:1rem; }.legal-status p + p { margin-top:.7rem; }.legal-status[data-legal-status="superseded"], .legal-status[data-legal-status="proposed"] { border-left-color:var(--rule); background:var(--wash); }.legal-version-list { margin:1rem 0; padding-left:1.3rem; }.legal-version-list li + li { margin-top:.9rem; }.legal-version-list li[data-legal-status="superseded"], .legal-version-list li[data-legal-status="proposed"] { color:var(--muted); }</style>

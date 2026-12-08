@@ -1,0 +1,49 @@
+---
+import SitePage from '../layouts/SitePage.astro'
+import ReadingArticle from '../components/ReadingArticle.astro'
+import Icon from '../components/Icon.astro'
+// The search-facing page for "talk to Claude Code / Codex by voice". Home stays
+// the brand page; every claim here also appears on home, the FAQ or the guide.
+const contents = [
+  { id:'how-it-works', title:'How a conversation works' },
+  { id:'engines', title:'Claude Code, Codex or Gemini' },
+  { id:'agents', title:'Hand work off and keep talking' },
+  { id:'local-speech', title:'Your voice stays on your computer' },
+  { id:'what-you-need', title:'What you need' },
+]
+---
+<SitePage title="A real conversation with Claude Code and Codex" documentTitle="A real conversation with Claude Code and Codex, by voice · Ginu" subhead="No push-to-talk. Interrupt it the way you would a person." eyebrow="Voice for coding agents" description="Ginu gives the Claude Code and Codex you already have a voice. Speak and it answers out loud; cut in and it stops. Speech runs on your computer, and Ginu is free.">
+ <ReadingArticle contents={contents}>
+  <p>Ginu is a desktop app that sits between you and the coding CLI you already use. You talk, it passes what you said to Claude Code or Codex, and it speaks the answer back. There is no new AI behind it and no new subscription: the thinking is done by your own CLI, on your own account.</p>
+
+  <h2 id="how-it-works" class="t-claim">How a conversation works</h2>
+  <p>A session is one long conversation with the microphone open. There is no key to hold. Ginu waits for you to finish a thought, turns your speech into text on your computer, and hands the text to your CLI. The reply comes back as speech, a sentence at a time, with the transcript on screen beside it.</p>
+  <p>Because Ginu keeps listening while it talks, you interrupt it by talking. Say “wait, check the audio test first” and it stops, hears you and answers the new thing. A short “mm” or “yeah” is treated as you listening and doesn’t stop it.</p>
+  <p>You don’t have to speak at all. Type into the same conversation whenever that’s easier. Mute the speaker and replies come as text; mute the microphone and Ginu stops hearing you. Pause holds everything while work carries on behind it.</p>
+
+  <h2 id="engines" class="t-claim">Claude Code, Codex or Gemini</h2>
+  <p>Ginu drives Claude Code, Codex and the Gemini CLI. You pick one in Settings, and only the ones Ginu can actually drive on your machine are offered. Background agents can run on a different CLI from the conversation, chosen per tier in Settings, so you can talk through Claude Code while some of the work runs on Codex.</p>
+  <p>Ginu has no model access of its own. It uses the account your CLI is already signed in to, and your provider bills that account as it always has. Ginu doesn’t resell it, mark it up or add a charge for voice; speech runs on your computer, so there are no minutes to bill. Ginu is free.</p>
+
+  <h2 id="agents" class="t-claim">Hand work off and keep talking</h2>
+  <p>Talking is quicker than typing, and the bigger gain is what you can ask for. “Look into that failing test while I work on the design” sends the task to a background agent. Each one is a separate process in its own git worktree and branch, so nothing it does reaches your working tree until you accept it.</p>
+  <p>You can watch any agent’s live terminal and type into it to change direction mid-run. Permission asks and anything irreversible wait in one place until you answer; nothing there times out. Queued tasks are records on disk, so they survive a restart.</p>
+  <p>Ginu also decides when to tell you things. A routine finish waits for a gap in the conversation; an agent that has been stuck on you for a while gets to interrupt.</p>
+
+  <h2 id="local-speech" class="t-claim">Your voice stays on your computer</h2>
+  <p>Speech recognition and speech synthesis both run on your machine. No audio leaves it. What reaches the provider is the transcribed text and the context your CLI sends, the same as if you had typed it. Raw recordings aren’t kept unless you switch that on.</p>
+  <p>The voice half works without an internet connection; the thinking half needs one, because your CLI talks to its provider.</p>
+  <p>You can also take the conversation with you. Pair a phone for a set time and talk to the same session from its browser while your computer does the work. See <a href="/guide/phone">using Claude Code from your phone</a>.</p>
+
+  <h2 id="what-you-need" class="t-claim">What you need</h2>
+  <ul>
+   <li>A Mac, a Windows PC or a Linux machine (x86_64).</li>
+   <li>One of Claude Code, Codex or the Gemini CLI, installed and signed in.</li>
+   <li>git. tmux 3.0 or newer is needed only for Shell and the in-app CLI sign-in; everything else works without it.</li>
+   <li>Room for the speech models. The first run downloads a few gigabytes.</li>
+   <li>Earphones, and a separate microphone. One wireless headset used for both drops macOS into call quality for the whole session.</li>
+  </ul>
+  <p>Ginu listens and speaks in English. If you only want to dictate prompts to Claude Code and read the replies, its built-in <code>/voice</code> may be all you need; <a href="/compare/claude-code-voice">here is how the two compare</a>.</p>
+  <p><a class="button" href="/download">Download Ginu <Icon name="arrow-right"/></a></p>
+ </ReadingArticle>
+</SitePage>

@@ -1,0 +1,12 @@
+# Lines under src/ that may contain the site's own host, by line, never by
+# pattern (§10.7 rule 1). The design permits exactly one kind of entry: the
+# legal documents' own body text, where the notice names the site as the
+# provider's property. Everything else derives its URL from {origin}.
+#
+# Format:  path/relative/to/vori-site:line   # why
+#
+# Adding an entry here is a decision, not a convenience. Gate row W7 re-runs
+# the grep against the build being promoted and expects to find only what is
+# listed below.
+#
+# Empty today.

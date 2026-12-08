@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro'
+const { class: className = '', label = 'Pause animation', ...attributes } = Astro.props
+---
+<button type="button" class:list={['motion-control', className]} aria-label={label} title={label} aria-pressed="false" hidden {...attributes}><span class="motion-pause"><Icon name="pause" /></span><span class="motion-play"><Icon name="play" /></span></button>
+<style>
+.motion-control { display:inline-grid; place-items:center; width:44px; height:44px; flex-shrink:0; border:1px solid var(--rule); border-radius:50%; color:var(--ink); background:var(--panel); cursor:pointer; padding:0; }
+.motion-control:hover { border-color:var(--ink); color:var(--ink); }
+.motion-control[hidden],.motion-play,.motion-control[aria-pressed="true"] .motion-pause { display:none; }
+.motion-control[aria-pressed="true"] .motion-play { display:block; }
+.motion-control :global(svg) { width:18px; height:18px; }
+</style>

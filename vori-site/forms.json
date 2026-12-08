@@ -1,0 +1,26 @@
+{
+  "endpoint": "/api/website/enquiries",
+  "method": "POST",
+  "timeoutMs": 12000,
+  "betaTiming": "Invitations go out in small batches. We will email you when a place is ready.",
+  "contactTiming": "We will reply to the address you gave us.",
+  "betaConsentVersion": "beta-email-v1",
+  "installConsentVersion": "install-email-v1",
+  "installEmail": false,
+  "betaPlatforms": [
+    {
+      "name": "desktop",
+      "label": "Desktop platform",
+      "options": [
+        { "value": "mac", "label": "Mac" },
+        { "value": "windows", "label": "Windows" },
+        { "value": "linux", "label": "Linux" }
+      ]
+    },
+    {
+      "name": "mobile",
+      "label": "Mobile platform",
+      "options": [{ "value": "iphone", "label": "iOS · Native app" }, { "value": "android", "label": "Android · Native app" }]
+    }
+  ]
+}

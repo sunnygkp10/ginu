@@ -1,0 +1,12 @@
+---
+import mark from '../assets/product/vori-mark.webp'
+// 360 px wide, 2x the largest size it is shown at (the 160 px holding-page mark); the 5036 px original is vori-mark-source.png.
+const { class: className = '' } = Astro.props
+---
+<span class:list={['identity-mark', className]} aria-hidden="true">
+  <img src={mark.src} width="360" height={Math.round(360 * mark.height / mark.width)} alt="" />
+</span>
+<style>
+.identity-mark { display:block; width:100%; }
+.identity-mark img { width:100%; height:auto; display:block; }
+</style>

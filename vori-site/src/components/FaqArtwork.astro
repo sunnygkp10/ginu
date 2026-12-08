@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro'
+---
+<div class="faq-artwork" role="img" aria-label="A question and its answer, with local files and privacy represented by a folder and a lock.">
+ <div class="faq-art-orbit" aria-hidden="true"></div>
+ <div class="answer-object" aria-hidden="true"><span></span><span></span><span></span><i><Icon name="check"/></i></div>
+ <div class="question-object" aria-hidden="true"><svg viewBox="0 0 100 120" fill="none"><path d="M23 34c0-31 56-31 56 0 0 19-29 17-29 39" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><circle cx="50" cy="101" r="7" fill="currentColor"/></svg></div>
+ <div class="faq-art-token token-files" aria-hidden="true"><Icon name="layers"/></div>
+ <div class="faq-art-token token-lock" aria-hidden="true"><Icon name="lock"/></div>
+</div>
+<style>
+.faq-artwork { position:relative; isolation:isolate; height:275px; width:100%; perspective:900px; }
+.faq-art-orbit { position:absolute; inset:12% 5%; border-radius:50%; border:1px solid #78936c33; transform:rotate(-20deg); box-shadow:0 0 0 25px #758b5708,0 0 0 50px #758b5705; background:radial-gradient(ellipse,#8aab6640,transparent 70%); }
+.question-object { position:absolute; z-index:2; left:17%; top:24px; display:grid; place-items:center; width:154px; height:177px; border:1px solid #b6c496; border-radius:32px 32px 32px 4px; color:#e7eacb; background:linear-gradient(130deg,#59734c,#2c4937); box-shadow:7px 10px 0 #15291d,15px 25px 35px #0005,inset 0 1px #e2edc577; transform:rotate(-12deg) rotateY(12deg); }.question-object>svg { width:65px; height:89px; filter:drop-shadow(2px 4px 1px #142e20); }
+.answer-object { position:absolute; right:8%; bottom:28px; width:210px; height:139px; padding:36px 28px; border:1px solid #c0caa1; border-radius:24px 24px 3px 24px; background:linear-gradient(140deg,#f1efd5,#b8c798); box-shadow:6px 9px 0 #7b936a,15px 25px 35px #0005,inset 0 1px #fff9; transform:rotate(9deg) rotateY(-10deg); }.answer-object>span { display:block; height:5px; width:70%; border-radius:8px; margin:9px 0; background:#809666; }.answer-object>span:nth-child(2) { width:90%; }.answer-object>span:nth-child(3) { width:45%; }.answer-object>i { position:absolute; right:18px; bottom:19px; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; color:#577748; border:1px solid #78945b; }.answer-object :global(svg) { width:16px; height:16px; }
+.faq-art-token { position:absolute; display:grid; place-items:center; width:49px; height:49px; border:1px solid #aab58677; border-radius:15px; background:linear-gradient(130deg,#71865a,#354c35); color:#dbe7b5; box-shadow:3px 5px 0 #1b3020,0 12px 20px #0004,inset 0 1px #d2df9d55; }.faq-art-token :global(svg) { width:22px; height:22px; }.token-files { bottom:12px; left:17%; transform:rotate(-10deg); }.token-lock { top:9px; right:17%; transform:rotate(13deg); }
+@media(prefers-reduced-motion:no-preference) { .question-object { animation:question-float var(--loop-settle) var(--ease-in-out) infinite; }.answer-object { animation:question-float var(--loop-settle) var(--ease-in-out) infinite; animation-delay:-3.5s; }.faq-art-token { animation:question-float var(--loop-look) var(--ease-in-out) infinite; animation-delay:-2s; } }
+@keyframes question-float { 0%,100% { translate:0 0; } 50% { translate:0 -7px; } }
+@media(max-width:700px) { .faq-artwork { height:220px; max-width:370px; margin:auto; }.question-object { width:130px; height:147px; top:10px; left:14%; }.question-object>svg { width:55px; height:75px; }.answer-object { width:171px; height:118px; padding:26px; right:7%; bottom:23px; }.token-lock { right:10%; top:0; }.token-files { left:8%; bottom:9px; } }
+</style>

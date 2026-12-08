@@ -1,0 +1,5 @@
+---
+import LegalPage from '../components/LegalPage.astro'
+import { currentLegal } from '../lib/legal.mjs'
+---
+<LegalPage document={currentLegal('terms')} />

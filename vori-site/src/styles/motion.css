@@ -1,0 +1,47 @@
+/*
+ * The site's motion tokens. This is the ONE file that may carry a literal
+ * duration for a transition or animation; `scripts/lint-motion.mjs` fails the
+ * build on a literal anywhere else under src/ or src-apex/. Delays are phase
+ * offsets and may be literal.
+ *
+ * The rule of thumb: exits are faster than entrances, controls answer inside a
+ * frame or two, and anything that loops is slow enough to be ignored.
+ */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --dur-exit: 120ms;     /* leaving: menus closing, panels hiding             */
+  --dur-control: 180ms;  /* answering: hover colour, a pressed button          */
+  --dur-reveal: 280ms;   /* arriving: a tab panel, a menu, a card lifting      */
+  --dur-arrival: 640ms;  /* a section coming into view as the page is scrolled */
+  --dur-settle: 900ms;   /* the scroll-to-section step and a diagram's beat    */
+  --dur-complete: 3600ms; /* time to read a fully lit route before the next turn */
+  --dur-slide: 1600ms;   /* a hero photo dissolving into the next               */
+  --loop-showcase: 2000ms; /* a new illustrated benefit; pauses for the reader */
+
+  --loop-breath: 2.4s;   /* a pulse: voice bars, a link blinking              */
+  --loop-settle: 7s;     /* a slow drift: a page settling, a sweep             */
+  --loop-story: 8s;      /* an illustrated story that repeats                  */
+  --loop-story-mid: -4s; /* the opposite half of that same illustrated story   */
+  --loop-look: 9s;       /* the mark glancing                                  */
+  --loop-orbit: 18s;     /* the sculpture's own turn                           */
+  --loop-turn: 24s;      /* a ring completing one revolution                   */
+}
+
+/*
+ * Reduced motion is not a degraded experience: the page arrives at the state
+ * the animation was travelling towards, immediately. Scripts that drive their
+ * own frames check the same media query and freeze.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,16 @@
+---
+import SitePage from '../../layouts/SitePage.astro'
+import Release from '../../components/Release.astro'
+import SceneArtwork from '../../components/SceneArtwork.astro'
+import { publishedReleases } from '../../lib/published-releases.mjs'
+const entries = await publishedReleases()
+---
+<SitePage title="What’s new in Ginu." eyebrow="Releases" description="Every published version, what changed in it, and anything worth knowing before you update.">
+  {entries.length ? <div class="release-list">{entries.map((entry, index) => <Release entry={entry} collapsed={index > 0} />)}</div> : <section class="release-empty"><div><span class="eyebrow">Releases</span><h2 class="t-section">Nothing published yet.</h2><p>Once versions are published, each one appears here with its notes, and Ginu tells you in the app when a new one exists.</p><a class="text-link" href="/download">Go to Download →</a></div><SceneArtwork kind="releases"/></section>}
+  {entries.length ? <><a class="text-link" href="/releases/vori-update.pub">Update signing key →</a> · </> : null}
+  <a class="text-link" href="/releases/feed.xml">Release feed →</a>
+</SitePage>
+<style>
+.release-empty { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr); gap:3rem; align-items:center; padding-block:2rem 3rem; border-block:1px solid var(--soft-rule); }.release-empty h2 { margin:1rem 0; }.release-empty p { max-width:50ch; color:var(--muted); }.release-empty .text-link { margin-top:1.5rem; }
+@media(max-width:700px) { .release-empty { grid-template-columns:1fr; gap:1.25rem; padding-block:1.5rem; } }
+</style>

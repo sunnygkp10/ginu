@@ -1,0 +1,8 @@
+
+@media(prefers-reduced-motion:no-preference) {
+ .reveal-pending { opacity:0; transform:translateY(20px); }
+ .reveal-arrived { animation:section-arrival var(--dur-arrival) var(--ease-out) both; }
+ .plan.reveal-arrived,.guide-card.reveal-arrived { animation-fill-mode:backwards; }
+}
+@keyframes section-arrival { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .reveal-pending { opacity:1; transform:none; } }

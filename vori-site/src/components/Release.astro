@@ -1,0 +1,39 @@
+---
+import { platformRelease } from '../lib/manifest.mjs'
+import { releaseNotes, notesHtml } from '../lib/published-releases.mjs'
+import PlatformLogo from './PlatformLogo.astro'
+import Icon from './Icon.astro'
+const { entry, collapsed = false } = Astro.props
+const notes = await releaseNotes(entry)
+const builds = await Promise.all(Object.keys(entry.platforms).map(id => platformRelease(entry, id)))
+const Wrap = collapsed ? 'details' : 'div'
+---
+<article class="release-entry">
+  {entry.designFixture&&<p class="release-preview t-small">Local design fixture — not a published release.</p>}
+  <Wrap class:list={['release-wrap', { 'release-fold': collapsed }]}>
+  {collapsed ? <summary><span class="t-claim">{entry.version}</span><span class="eyebrow">{entry.released}</span></summary> : <header class="release-heading"><div><span class="eyebrow">{entry.released}</span><h2 class="t-claim"><a href={`/releases/${entry.version}`}>{entry.version}</a></h2></div><span class="release-symbol" aria-hidden="true"><Icon name="git-branch"/></span></header>}
+  <div class="release-body"><div class="release-builds">
+   <ul class="release-chips">{builds.map(build => <li class="release-chip t-small"><PlatformLogo platform={build.family}/><span class="release-chip-text"><span class="release-chip-name">{build.label}</span><span class="release-chip-meta t-fine">{[build.hardware, build.minOs && `${build.minOs}+`, build.size].filter(Boolean).join(' · ')}</span></span></li>)}</ul>
+   <a class="text-link t-small" href="/download">Download <Icon name="arrow-right"/></a>
+   <details class="release-verify"><summary class="t-small">Verify download</summary>
+    <p class="t-fine">Each checksum is a fingerprint of the file. Compare it with your download to confirm the file is genuine.</p>
+    {builds.map(build => <div class="release-checksum"><div><span class="eyebrow">{build.label}</span><button type="button" class="t-small" data-copy-checksum hidden aria-label={`Copy ${build.label} checksum`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 8V4H4v11h4"/></svg><span>Copy checksum</span></button></div><code class="t-small" tabindex="0">{build.sha256}</code><span class="copy-status t-fine" role="status" aria-live="polite"></span></div>)}
+   </details>
+  </div>
+  <div class="guide-prose release-notes" set:html={notesHtml(notes)} /></div>
+  </Wrap>
+</article>
+<style>
+.release-checksum button[hidden] { display:none; }
+.release-body { display:grid; grid-template-columns:minmax(0,1fr); gap:2rem; }.release-notes { max-width:none; column-count:2; column-gap:4rem; }.release-notes :global(h3) { break-after:avoid; }.release-notes :global(li) { break-inside:avoid; }.release-notes :global(h3:first-child) { margin-top:0; }
+@media(max-width:1000px) { .release-notes { column-count:1; } }
+.release-entry { padding:2rem 0 3rem; border-top:1px solid var(--rule); }.release-heading { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; margin-bottom:1.5rem; }.release-heading h2 { margin-top:.6rem; }.release-heading a { text-decoration:none; }.release-heading a:hover { text-decoration:underline; }.release-symbol { display:grid; place-items:center; width:52px; height:52px; border:1px solid #8a9e6755; border-radius:14px; background:linear-gradient(130deg,#3c5234,#1c3023); color:#c1d4a0; box-shadow:3px 4px 0 #15291d; }.release-notes { margin-bottom:2rem; }.release-notes :global(h3) { color:var(--ink); font-weight:650; margin-block:1.5rem .75rem; }.release-notes :global(p),.release-notes :global(li) { color:var(--muted); }
+.release-builds { display:grid; gap:1rem; justify-items:start; }.release-chips { display:flex; flex-wrap:wrap; gap:.5rem; list-style:none; margin:0; padding:0; align-items:stretch; }.release-chip { margin:0; display:flex; align-items:center; gap:.5rem; padding:.5rem .75rem; border:1px solid var(--soft-rule); border-radius:10px; background:var(--panel); }.release-chip :global(.platform-logo) { flex:none; width:18px; height:18px; }.release-chip-text { display:flex; flex-direction:column; }.release-chip-name { color:var(--ink); }.release-chip-meta { color:var(--muted); }
+.release-verify { width:100%; }.release-verify>summary,.release-fold>summary { cursor:pointer; color:var(--muted); }.release-verify>p { color:var(--muted); margin:.5rem 0 .75rem; }.release-verify .release-checksum { margin-bottom:.5rem; }
+.release-fold>summary { display:flex; align-items:center; gap:1rem; list-style:none; padding:.5rem 0; min-height:44px; }.release-fold>summary>.eyebrow { flex:1; }.release-fold>summary:hover { color:var(--ink); }
+.release-fold>summary::after,.release-verify>summary::after { content:'+'; margin-left:auto; display:grid; place-items:center; width:28px; height:28px; border:1px solid var(--soft-rule); border-radius:8px; color:var(--ink); line-height:1; transition:background var(--dur-control); }.release-fold[open]>summary::after,.release-verify[open]>summary::after { content:'\2212'; }.release-fold>summary:hover::after,.release-verify>summary:hover::after { background:var(--raised); }
+.release-verify>summary { display:flex; align-items:center; gap:.75rem; list-style:none; min-height:44px; }.release-verify>summary::-webkit-details-marker { display:none; }.release-verify { max-width:28rem; }.release-fold>summary::-webkit-details-marker { display:none; }.release-fold[open]>summary { margin-bottom:1.5rem; }.release-entry:has(>.release-fold) { padding-block:1rem; }
+.release-checksum { padding:1rem 1.2rem; border:1px solid var(--soft-rule); border-radius:8px; background:var(--ground); }.release-checksum>div { display:flex; align-items:center; justify-content:space-between; gap:1rem; }.release-checksum button { display:flex; align-items:center; gap:.5rem; border:0; border-radius:5px; color:var(--ink); background:var(--raised); min-height:44px; padding:.5rem .7rem; cursor:pointer; transition:background var(--dur-control),transform var(--dur-control) var(--ease-out); }.release-checksum button:hover { background:#3b5033; transform:translateY(-2px); }.release-checksum button :global(svg) { width:16px; height:16px; }.release-checksum code { display:block; margin-top:.7rem; color:var(--muted); overflow-wrap:anywhere; user-select:all; }.copy-status { display:block; color:var(--listening); margin-top:.5rem; }.copy-status:empty { display:none; }.release-preview { padding:1rem; margin-bottom:1.5rem; border:1px dashed var(--rule); color:var(--muted); }
+@media(max-width:700px) { .release-checksum { padding:.8rem; } }
+@media(prefers-reduced-motion:reduce) { .release-checksum button:hover { transform:none; } }
+</style>

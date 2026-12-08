@@ -1,0 +1,8 @@
+---
+import SitePage from '../../layouts/SitePage.astro'
+import Release from '../../components/Release.astro'
+import { publishedReleases } from '../../lib/published-releases.mjs'
+export async function getStaticPaths() { return (await publishedReleases()).map(entry => ({params:{version:entry.version},props:{entry}})) }
+const { entry } = Astro.props
+---
+<SitePage title={`Ginu ${entry.version}`} eyebrow="Release notes" description={`Published ${entry.released}`}><Release entry={entry} /><a class="text-link" href="/releases">← All releases</a></SitePage>

@@ -1,0 +1,27 @@
+---
+/**
+ * The provider block (§9.3). Every line is a token; nothing here is typed.
+ *
+ * A line whose token does not resolve is not rendered — no empty slot, no
+ * dash, no "TBC". During the closed beta that means one line: the entity name
+ * with its status suffix, and the support email when it resolves. Do not build
+ * a layout that needs the address line to be there.
+ */
+import { providerLines } from '../lib/entity.mjs'
+
+const lines = providerLines()
+---
+
+<address class="provider t-fine">
+  {lines.map((line) => <span class="provider-line">{line}</span>)}
+</address>
+
+<style>
+  .provider {
+    font-style: normal;
+  }
+
+  .provider-line {
+    display: block;
+  }
+</style>

@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro'
+const { state, icon } = Astro.props
+const labels = { included: 'Included', 'not-included': 'Not included', planned: 'Planned' }
+if (!Object.hasOwn(labels, state)) throw new Error(`Unknown plan state: ${state}`)
+---
+<span class:list={['plan-state', `plan-state-${state}`, { 'capability-state': icon }]}>
+  {state === 'planned' ? <>{icon && <Icon name={icon}/>}<span>Planned</span></> : <><Icon name={icon || (state === 'included' ? 'check' : 'minus')} /><span class="visually-hidden">{labels[state]}</span></>}
+</span>
+<style>
+  .plan-state { display:inline-flex; align-items:center; justify-content:center; min-width:28px; min-height:28px; font-size:var(--text-small); }
+  .plan-state :global(svg) { width:18px; height:18px; stroke-width:2.5; }
+  .plan-state-included { border-radius:50%; background:var(--ink); color:var(--ground); }
+  .plan-state-not-included,.plan-state-planned { color:var(--muted); }
+.capability-state { gap:.6rem; justify-content:flex-start; background:transparent; color:var(--ink); border-radius:0; }.capability-state :global(svg) { width:20px; height:20px; flex:0 0 20px; stroke-width:1.5; }.capability-state>span:not(.visually-hidden) { color:var(--muted); font-size:var(--text-fine); }
+</style>

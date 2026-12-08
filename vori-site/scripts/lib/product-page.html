@@ -1,0 +1,19 @@
+<article>
+<section data-anchor="why">
+<h2>Why the audio test fails one run in five</h2>
+<p>The test starts recording the instant the speaker plays its first tone. On a busy machine the microphone opens about 40 ms late, so the tone is clipped and the check for it fails.</p>
+<div class="kit-callout"><p><strong>Short version.</strong> The code is fine. The test races the microphone. Waiting for the device to report ready fixes it.</p></div>
+</section>
+<section data-anchor="evidence">
+<h2>What the last twenty runs show</h2>
+<table><thead><tr><th>Condition</th><th>Runs</th><th>Failed</th></tr></thead>
+<tbody><tr><td>Quiet machine</td><td>10</td><td>0</td></tr><tr><td>Build running</td><td>10</td><td>4</td></tr></tbody></table>
+<p class="kit-muted">Every failure happened while another job held the CPU.</p>
+</section>
+<section data-anchor="fix">
+<h2>The fix, in three steps</h2>
+<div class="kit-card"><h3>1 · Wait for ready</h3><p>Start the tone only after the microphone reports it is open.</p></div>
+<div class="kit-card"><h3>2 · Keep the timeout</h3><p>If the device never reports ready, fail with a clear message instead of hanging.</p></div>
+<div class="kit-card"><h3>3 · Add a loaded-machine run</h3><p>Run the suite once under load in CI so this cannot come back quietly.</p></div>
+</section>
+</article>

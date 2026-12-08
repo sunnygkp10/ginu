@@ -1,0 +1,57 @@
+---
+import SitePage from '../../layouts/SitePage.astro'
+import ReadingArticle from '../../components/ReadingArticle.astro'
+import Icon from '../../components/Icon.astro'
+// Every statement about /voice is from Anthropic's voice dictation docs, linked
+// below. Re-read them before changing this page; they change faster than it does.
+const contents = [
+  { id:'what-voice-does', title:'What /voice does' },
+  { id:'what-voice-leaves-out', title:'What it leaves out' },
+  { id:'what-ginu-does', title:'What Ginu does differently' },
+  { id:'where-voice-wins', title:'Where /voice is the better pick' },
+  { id:'which-to-use', title:'Which to use' },
+]
+---
+<SitePage title="Claude Code /voice vs Ginu" documentTitle="Claude Code /voice vs Ginu: dictation or a conversation" eyebrow="Comparison" description="What Claude Code’s /voice does well, what it leaves out, and when Ginu fits better: spoken replies, cutting in, Codex, background agents and your phone.">
+ <ReadingArticle contents={contents}>
+  <h2 id="what-voice-does" class="t-claim">What /voice does</h2>
+  <p><code>/voice</code> is Anthropic’s dictation for Claude Code. Turn it on with <code>/voice</code>, then hold Space while you talk, or switch to tap mode and tap once to start and again to send. Your words appear in the prompt as you speak, so you can mix dictation and typing in one message.</p>
+  <p>It does a lot well. It is built in, so there is nothing to install. Transcription is tuned for coding words like <code>OAuth</code> and <code>localhost</code>, and it picks up your project and branch names as hints. It dictates in twenty languages, works in the VS Code extension, and doesn’t count against your Claude usage limits.</p>
+  <p>It has conditions. You have to be signed in with a claude.ai account; an Anthropic API key or a cloud provider such as Amazon Bedrock turns it off. It needs a microphone on the machine Claude Code runs on, so it doesn’t work over SSH or in cloud sessions. And your audio is sent to Anthropic’s servers to be transcribed, not processed on your computer.</p>
+  <p><a href="https://code.claude.com/docs/en/voice-dictation">Anthropic’s /voice docs</a></p>
+
+  <h2 id="what-voice-leaves-out" class="t-claim">What it leaves out</h2>
+  <p><code>/voice</code> is dictation. Speech goes in as prompt text, and Claude’s replies stay as text in your terminal. That is the right shape when you are at the keyboard and reading anyway. It is the wrong shape when you want to look away from the screen.</p>
+  <ul>
+   <li>Claude doesn’t answer out loud. You read every reply.</li>
+   <li>You start and stop each recording yourself, with a key.</li>
+   <li>It covers Claude Code only. If you also use Codex, you type to it.</li>
+   <li>Your voice goes to Anthropic for transcription.</li>
+  </ul>
+
+  <h2 id="what-ginu-does" class="t-claim">What Ginu does differently</h2>
+  <p>Ginu is a desktop app that holds a <a href="/talk-to-claude-code-and-codex">spoken conversation with the coding CLI you already use</a>: Claude Code, Codex or the Gemini CLI, on the account you already have. It adds nothing to what that account costs. Ginu is free.</p>
+  <ul>
+   <li>It talks back. Replies are spoken a sentence at a time, and the transcript stays on screen.</li>
+   <li>The microphone stays open for the whole session, so you cut in by talking. It stops, hears you and answers the new thing. A short “mm” or “yeah” doesn’t stop it; words do.</li>
+   <li>Speech recognition and synthesis both run on your computer. No audio leaves the machine; only the transcribed text goes to your CLI’s provider, the same as if you had typed it.</li>
+   <li>Ask for a piece of work and it goes to a background agent in its own git worktree and branch, with its live terminal on screen.</li>
+   <li>You can pair a phone for a set time and keep talking from its browser.</li>
+  </ul>
+  <p>Ginu runs on macOS, Windows and Linux. See <a href="/guide/conversation">the conversation guide</a> for how talking to it works, and <a href="/guide/phone">using Claude Code from your phone</a> for the phone route.</p>
+
+  <h2 id="where-voice-wins" class="t-claim">Where /voice is the better pick</h2>
+  <p>Ginu has real costs, and some people won’t want to pay them.</p>
+  <ul>
+   <li><code>/voice</code> is already in Claude Code. Ginu is a separate install, and its first run downloads a few gigabytes of speech models.</li>
+   <li>Ginu listens and speaks in English only. <code>/voice</code> dictates in twenty languages.</li>
+   <li>An open microphone wants earphones, so Ginu’s replies don’t come back in through the mic. One wireless headset used for both input and output drops macOS into call quality, so use a separate microphone.</li>
+   <li>If you mostly type and want dictation for the odd long prompt, <code>/voice</code> does that with no setup at all.</li>
+  </ul>
+
+  <h2 id="which-to-use" class="t-claim">Which to use</h2>
+  <p>Use <code>/voice</code> if you live in the terminal, read every reply and want to stop typing long prompts. Use Ginu if you want to talk with your agent rather than dictate to it, if you use Codex as well as Claude Code, or if you want to step away from the desk and keep the work moving.</p>
+  <p>Anthropic makes Claude Code and <code>/voice</code>; Ginu is an independent product. The details of <code>/voice</code> here were checked against Anthropic’s docs in October 2026.</p>
+  <p><a class="button" href="/download">Download Ginu <Icon name="arrow-right"/></a></p>
+ </ReadingArticle>
+</SitePage>

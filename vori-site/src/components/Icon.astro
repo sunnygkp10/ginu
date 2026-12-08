@@ -1,0 +1,15 @@
+---
+import { icons } from '../content/icons.mjs'
+const { name, class: className = '' } = Astro.props
+const nodes = icons[name]
+if (!nodes) throw new Error(`Unknown site icon: ${name}`)
+---
+<svg class:list={['icon', className]} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {nodes.map(([Tag, attributes]) => <Tag {...attributes} />)}
+</svg>
+<!-- `height:auto` matters. Several rules size an icon with `width` alone
+     (`.closing svg`, `.orbit-copy svg`, `.local-story svg`…). Without this the
+     `height="24"` attribute still applies, so an 18px-wide icon renders 24px
+     tall — the arrow in the closing Download button was squashed exactly that
+     way. With it, the viewBox's own 1:1 ratio decides the height. -->
+<style>.icon { display:block; flex-shrink:0; height:auto; }</style>

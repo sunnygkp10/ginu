@@ -1,0 +1,97 @@
+/*
+ * The site's type system. This is the ONE file in the package that may carry a
+ * literal font size; `scripts/lint-type.mjs` fails the build on a literal
+ * anywhere else under src/ or src-apex/, and it also checks the arithmetic
+ * below: every step must equal base × ratio^n, and every role must be built
+ * from steps. The scale is this site's own (design §11, as amended).
+ *
+ * Faces. Bricolage Grotesque carries the display roles; Instrument Sans carries
+ * everything people read; IBM Plex Mono is the eyebrow and code voice; Lexend
+ * is the wordmark only. All four are self-hosted — no runtime font request.
+ */
+@font-face { font-family:'Instrument Sans'; src:url('../assets/fonts/InstrumentSans.woff2') format('woff2'); font-style:normal; font-weight:400 700; font-display:swap; }
+@font-face { font-family:'Instrument Sans'; src:url('../assets/fonts/InstrumentSans-Italic.woff2') format('woff2'); font-style:italic; font-weight:400 700; font-display:swap; }
+@font-face { font-family:'Bricolage Grotesque'; src:url('../assets/fonts/BricolageGrotesque.woff2') format('woff2'); font-style:normal; font-weight:200 800; font-display:swap; }
+@font-face { font-family:'Syncopate'; src:url('../assets/fonts/Syncopate-Bold.woff2') format('woff2'); font-style:normal; font-weight:700; font-display:swap; }
+@font-face { font-family:Lexend; src:url('../assets/fonts/Lexend.woff2') format('woff2'); font-style:normal; font-weight:100 900; font-display:swap; }
+@font-face { font-family:'IBM Plex Mono'; src:url('../assets/fonts/IBMPlexMono-Regular.woff2') format('woff2'); font-style:normal; font-weight:400; font-display:swap; }
+
+/*
+ * One base, one ratio. The base is the reading size; the ratio is a major
+ * second, small enough that neighbouring roles can differ by one step without
+ * a jump. Each step is written out as a number because CSS pow() is still
+ * uneven across browsers; the lint recomputes every value from the base and
+ * ratio, so a step that drifts from the formula fails the build.
+ */
+:root {
+  --type-base: 1rem;
+  --type-ratio: 1.125;
+
+  --step--2: 0.79rem;   /* base / ratio² */
+  --step--1: 0.889rem;  /* base / ratio  */
+  --step-0:  1rem;      /* base          */
+  --step-1:  1.125rem;
+  --step-2:  1.266rem;
+  --step-3:  1.424rem;
+  --step-4:  1.602rem;
+  --step-5:  1.802rem;
+  --step-6:  2.027rem;
+  --step-7:  2.281rem;
+  --step-8:  2.566rem;
+  --step-9:  2.887rem;
+  --step-10: 3.247rem;
+  --step-11: 3.653rem;
+  --step-12: 4.11rem;
+  --step-13: 4.624rem;
+
+  /*
+   * Roles. Reading roles are fixed steps so a narrow screen never means
+   * smaller reading text. Display roles are fluid between two steps; the
+   * viewport term only decides where between them a given width lands.
+   */
+  --text-fine:     var(--step--2);   /* captions, chips, footnotes            */
+  --text-small:    var(--step--1);   /* supporting text, nav, table notes     */
+  --text-prose:    var(--step-0);    /* the reading size                      */
+  --text-feature:  var(--step-1);    /* card and list headings, in-copy leads */
+  --text-lede:     clamp(var(--step-1), 1.5vw, var(--step-3));
+  --text-claim:    clamp(var(--step-2), 2.2vw, var(--step-4));
+  --text-wordmark: var(--step-3);
+  --text-section:  clamp(var(--step-5), 3.3vw, var(--step-9));
+  --text-price:    clamp(var(--step-9), 4vw, var(--step-11));
+  --text-hero:     clamp(var(--step-7), 5.2vw, var(--step-13));
+
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+  --display: 'Bricolage Grotesque', 'Instrument Sans', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+/*
+ * A role is a size and the way that size is set: leading, tracking and — for
+ * display — the face and weight. Name the role and the rest follows, so the
+ * same role reads the same on every page.
+ */
+.t-fine    { font-size: var(--text-fine);    line-height: 1.5;  }
+.t-small   { font-size: var(--text-small);   line-height: 1.55; }
+/* The beta mark. 11.56px is the app's label role (13 / 1.125), set literally because the site ramp has no step there; it must track the app's badge. */
+.t-badge   { font-size: 11.5556px; line-height: 1; }
+/* The beta mark. 11.56px is the app's label role (13 / 1.125), set literally because the site ramp has no step there; it must track the app's badge. */
+.t-badge   { font-size: 11.5556px; line-height: 1; }
+/* Logo artwork, not text: the lockup's BETA tag is 8px, as in the app (GinuLockup.tsx). */
+.t-lockup-beta { font-size: 8px; line-height: 1; }
+.t-prose   { font-size: var(--text-prose);   line-height: 1.65; }
+.t-feature { font-size: var(--text-feature); line-height: 1.4;  letter-spacing: -.01em; }
+.t-lede    { font-size: var(--text-lede);    line-height: 1.5;  letter-spacing: -.01em; }
+.t-claim   { font-size: var(--text-claim);   line-height: 1.25; letter-spacing: -.02em; font-weight: 500; }
+
+.t-section, .t-hero, .t-price {
+  font-family: var(--display);
+  font-optical-sizing: auto;
+  font-weight: 550;
+  letter-spacing: -.045em;
+}
+.t-section { font-size: var(--text-section); line-height: 1.08; }
+.t-hero    { font-size: var(--text-hero);    line-height: 1.02; letter-spacing: -.055em; }
+.t-price   { font-size: var(--text-price);   line-height: 1;    letter-spacing: -.05em; font-weight: 500; }
+
+/* The one wordmark signature, used by Brand in the header and footer. */
+.t-wordmark { font-family: 'Lexend', sans-serif; font-size: var(--text-wordmark); font-weight: 600; letter-spacing: -.065em; line-height: 1; }

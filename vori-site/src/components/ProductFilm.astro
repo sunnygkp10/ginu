@@ -1,0 +1,28 @@
+---
+import MotionControl from './MotionControl.astro'
+import desktopFilm from '../assets/video/product-desktop.webm?url'
+import phoneFilm from '../assets/video/product-phone.webm?url'
+import desktopFilmMp4 from '../assets/video/product-desktop.mp4?url'
+import phoneFilmMp4 from '../assets/video/product-phone.mp4?url'
+import desktopPoster from '../assets/video/product-desktop.png'
+import phonePoster from '../assets/video/product-phone.png'
+
+// AVIF and WebP ladders come from scripts/poster-images.mjs; the PNG is the fallback.
+const built = import.meta.glob<string>('../assets/hero-built/poster-*', { eager: true, query: '?url', import: 'default' })
+const srcset = (name: string, widths: number[], format: string) => widths.map(w => `${built[`../assets/hero-built/${name}-${w}.${format}`]} ${w}w`).join(', ')
+const sources = (['avif', 'webp'] as const).flatMap(format => [
+  { media: '(max-width: 600px)', type: `image/${format}`, srcset: srcset('poster-phone', [390], format), sizes: '390px' },
+  { type: `image/${format}`, srcset: srcset('poster-desktop', [720, 1080, 1440], format), sizes: '(min-width: 1344px) 1296px, 100vw' },
+])
+---
+<figure class="product-film" data-product-film data-desktop-film={desktopFilm} data-phone-film={phoneFilm} data-desktop-film-mp4={desktopFilmMp4} data-phone-film-mp4={phoneFilmMp4}>
+  <div class="film-window">
+    <picture>{sources.map(source => <source {...source} />)}<source media="(max-width: 600px)" srcset={phonePoster.src} /><img src={desktopPoster.src} width="1440" height="800" alt="Ginu running five example tasks beside a conversation. Research, audio tests, release notes and docs continue while a review needs your decision, then an example explainer opens on the scratchpad." loading="lazy" decoding="async"/></picture>
+    <video muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  </div>
+  <figcaption><span class="t-fine">Inside Ginu · recorded in the app with example tasks</span><span class="film-tools"><span class="t-fine">Claude Code / Codex / Gemini</span><MotionControl data-film-pause label="Pause product video"/></span></figcaption>
+</figure>
+<style>
+.product-film { width:100%; }.film-window { position:relative; aspect-ratio:1440/800; overflow:hidden; border:1px solid var(--rule); border-radius:10px; background:#f3f1f8; box-shadow:0 35px 100px -45px #16151366; }.film-window picture,.film-window img,.film-window video { display:block; width:100%; height:100%; object-fit:contain; }.film-window video { position:absolute; inset:0; opacity:0; transition:opacity var(--dur-arrival) var(--ease-out); }.product-film[data-playing] video { opacity:1; }.product-film figcaption { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:.8rem; color:var(--muted); min-height:44px; }.film-tools { display:flex; align-items:center; gap:1rem; }.film-tools :global(.motion-control) { width:36px; height:36px; min-width:44px; min-height:44px; }
+@media(max-width:600px){.film-window{aspect-ratio:390/600;max-width:390px;margin:auto}.product-film figcaption{align-items:start}.film-tools>span{display:none}.product-film figcaption>span{max-width:26ch;padding-top:.5rem}}
+</style>

@@ -1,0 +1,22 @@
+---
+/**
+ * One button that advances the page a whole section at a time. It only ever
+ * moves the page when clicked or activated from the keyboard: the wheel, the
+ * trackpad and the scrollbar are untouched. Pages opt in by rendering it and
+ * marking their stops with data-step-section; the home page's top-level
+ * sections are stops by default. Hidden until scripts/stepper.ts wires it.
+ */
+import Icon from './Icon.astro'
+---
+<button class="section-stepper" type="button" data-section-stepper hidden aria-label="Next section"><span class="stepper-down"><Icon name="arrow-down"/></span><span class="stepper-up"><Icon name="arrow-up"/></span></button>
+<style>
+.section-stepper { position:fixed; z-index:30; right:max(1.25rem,env(safe-area-inset-right)); bottom:max(1.25rem,env(safe-area-inset-bottom)); display:grid; place-items:center; width:48px; height:48px; padding:0; border:1px solid var(--rule); border-radius:50%; color:var(--ink); background:color-mix(in srgb,var(--panel) 78%,transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 12px 30px -14px #000; cursor:pointer; transition:border-color var(--dur-control) var(--ease-out),color var(--dur-control) var(--ease-out); }
+.section-stepper[hidden] { display:none; }
+.section-stepper:hover,.section-stepper:focus-visible { border-color:var(--ink); color:var(--ink); }
+.section-stepper :global(svg) { width:20px; height:20px; }
+.stepper-down,.stepper-up { grid-area:1/1; display:flex; transition:opacity var(--dur-reveal),transform var(--dur-reveal) var(--ease-out); }
+.stepper-up { opacity:0; transform:translateY(4px); }
+.section-stepper[data-direction=up] .stepper-down { opacity:0; transform:translateY(-4px); }
+.section-stepper[data-direction=up] .stepper-up { opacity:1; transform:none; }
+@media(max-width:700px) { .section-stepper { width:44px; height:44px; right:max(1rem,env(safe-area-inset-right)); bottom:max(1rem,env(safe-area-inset-bottom)); } }
+</style>

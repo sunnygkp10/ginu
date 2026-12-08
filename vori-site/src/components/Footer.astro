@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro'
+import Brand from './Brand.astro'
+import links from '../../site-links.json'
+import SocialMark from './SocialMark.astro'
+import { entity } from '../lib/entity.mjs'
+// Live accounts come from site-links.json and are real links. GitHub has no Ginu
+// account yet and Discord is not live, so both render as disabled buttons that
+// only ever name themselves as not live yet — never a link until it is a real <a href>.
+const comingSoon = [['github', 'GitHub'], ['discord', 'Discord']]
+---
+<footer class="site-footer" data-site-footer><div class="footer-inner wrap">
+ <div class="footer-top">
+  <div class="footer-signature"><Brand /><p class="t-small">Your voice. Your work. <br />A little more room to make.</p><p class="footer-signoff"><Icon name="audio-lines"/><span>Good work starts out loud.</span></p></div>
+  <section class="footer-column"><h2 class="t-fine">Product</h2><nav class="t-small" aria-label="Footer product"><a href="/">Meet Ginu</a><a href="/talk-to-claude-code-and-codex">Real conversation</a><a href="/run-claude-code-agents-by-voice">Run agents by voice</a><a href="/compare/claude-code-voice">Compared with /voice</a><a href="/download">Download</a><a href="/beta">Beta</a><a href="/releases">Release notes</a></nav></section>
+  <section class="footer-column"><h2 class="t-fine">Learn</h2><nav class="t-small" aria-label="Footer learn"><a href="/guide/quickstart">Get started</a><a href="/guide/conversation">The conversation</a><a href="/guide/phone">Connect your phone</a><a href="/guide/reference">Reference</a><a href="/faq">FAQ</a></nav></section>
+  <section class="footer-column"><h2 class="t-fine">Connect</h2><nav class="t-small" aria-label="Footer connect"><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></section>
+ </div>
+ <div class="footer-meta t-fine"><p class="footer-independence">Ginu is an independent product. Claude Code is made by Anthropic and Codex by OpenAI; neither company makes or endorses Ginu.</p>{entity.supportEmail && <a class="footer-support" href={`mailto:${entity.supportEmail}`}>{entity.supportEmail}</a>}</div>
+ <div class="footer-bottom"><div class="footer-socials" role="group" aria-label="Ginu elsewhere">{links.social.map(link=><a class="footer-mark" href={link.url} rel="me noopener" target="_blank" aria-label={link.label} data-tooltip={link.label}><SocialMark name={link.icon}/></a>)}{comingSoon.map(([icon,label])=><button type="button" class="footer-mark social-pending" aria-disabled="true" aria-label={`${label} — coming soon`} data-tooltip="Coming soon"><SocialMark name={icon}/></button>)}{entity.supportEmail && <a class="footer-mark footer-mail" href={`mailto:${entity.supportEmail}`} aria-label={`Email ${entity.supportEmail}`}><Icon name="mail"/></a>}</div><div class="footer-colophon t-fine"><p>Made with <b class="made-heart" aria-hidden="true">♥</b><span class="visually-hidden">love</span> in Scotland</p><p>© 2026 Ginu. All rights reserved.</p></div></div>
+</div></footer>

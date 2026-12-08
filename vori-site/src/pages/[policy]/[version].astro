@@ -1,0 +1,6 @@
+---
+import LegalPage from '../../components/LegalPage.astro'
+import { legalDocuments } from '../../lib/legal.mjs'
+export function getStaticPaths() { return legalDocuments.map(doc=>({params:{policy:doc.kind,version:`v${doc.version}`},props:{document:doc}})) }
+---
+<LegalPage document={Astro.props.document} versioned />

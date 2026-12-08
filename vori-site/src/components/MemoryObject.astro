@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro'
+---
+<div class="memory-object" aria-hidden="true" data-story>
+ <div class="memory-halo"></div>
+ <div class="memory-plinth"></div>
+ <div class="memory-layer layer-back"><Icon name="layers"/><i></i><i></i></div>
+ <div class="memory-layer layer-mid"><Icon name="brain"/><i></i><i></i></div>
+ <div class="memory-layer layer-front"><Icon name="lock"/><i></i><i></i><span></span></div>
+</div>
+<style>
+.memory-object { position:relative; width:100%; height:240px; overflow:clip; perspective:800px; }
+.memory-halo { position:absolute; inset:-20%; background:radial-gradient(ellipse,#16151308,transparent 60%); }
+.memory-plinth { position:absolute; width:300px; height:90px; left:calc(50% - 150px); bottom:4px; border:1px solid var(--rule); border-radius:50%; background:radial-gradient(#1615130f,transparent 70%); transform:rotate(-10deg); }
+.memory-layer { position:absolute; left:calc(50% - 92px); top:52px; width:184px; height:130px; padding:1.4rem; border:1px solid var(--rule); border-radius:12px; background:#fff; box-shadow:8px 16px 22px -6px #1615132e,inset 1px 1px #fff; transform:rotateX(28deg) rotateY(-24deg) rotateZ(-15deg); }
+.memory-layer :global(svg) { width:24px; color:var(--ink); }
+.memory-layer i { display:block; height:3px; width:70%; margin-top:12px; border-radius:3px; background:#d6d2c9; }.memory-layer i+i { width:48%; margin-top:8px; }
+.layer-back { margin-left:65px; margin-top:-38px; background:var(--raised); }.layer-mid { margin-left:30px; margin-top:-18px; }.layer-front { margin-left:-10px; margin-top:10px; }.layer-front span { position:absolute; right:20px; bottom:20px; width:6px; height:6px; border-radius:50%; background:var(--ink); }
+@media(prefers-reduced-motion:no-preference) { .memory-layer { animation:memory-float var(--loop-settle) var(--ease-in-out) infinite paused; }.layer-mid { animation-delay:-1s; }.layer-back { animation-delay:-2s; }[data-story-motion=running] .memory-layer { animation-play-state:running; } }
+@keyframes memory-float { 50% { translate:0 -8px; } }
+</style>

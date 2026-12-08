@@ -1,0 +1,127 @@
+---
+import SitePage from '../layouts/SitePage.astro'
+import PlatformIcon from '../components/PlatformIcon.astro'
+import Icon from '../components/Icon.astro'
+import EnquiryForm from '../components/EnquiryForm.astro'
+import InstallEmail from '../components/InstallEmail.astro'
+import {installEmailEnabled} from '../lib/form-config.mjs'
+import copy from '../content/home.json'
+import {features} from '../content/features.mjs'
+import {desktop, mobile} from '../content/install.mjs'
+// The lead-in reuses the beta page's feature definitions, so it cannot drift
+// from what ships.
+const lead = ['voice','engine','delegation','memory'].map(id=>features.find(row=>row.id===id))
+const android = mobile.android.steps
+const links = [mobile.android.groupUrl, mobile.android.optInUrl]
+const copyIcon = 'M8 8h12v12H8z M15 8V4H4v11h4'
+---
+<SitePage title="Start talking." eyebrow="Download" description="Free. A voice for Claude Code and Codex, even from your phone. Speech runs on your computer, and you can cut in mid-sentence." showDescription={false}>
+ <section class="phone-link" id="email-link" aria-labelledby="phone-link-heading">
+  <h2 class="t-feature" id="phone-link-heading">Email me the link for my computer</h2>
+  <p class="t-small">Ginu installs on a computer. We’ll send you this page once, so you can open it there.</p>
+  <EnquiryForm kind="link" />
+ </section>
+ <section class="get" id="download" aria-labelledby="get-heading">
+  <div class="get-lead">
+   <h2 class="t-claim" id="get-heading">Free to download, free to use.</h2>
+   <ul class="get-points t-small">{lead.map(row=><li><strong>{row.label}</strong><span>{row.note}</span></li>)}</ul>
+  </div>
+  <div class="get-card">
+   <input class="tab-input" type="radio" name="dl-top" id="top-desktop" checked><input class="tab-input" type="radio" name="dl-top" id="top-mobile">
+   <div class="tabs tabs-top" role="group" aria-label="Device"><label for="top-desktop">Desktop</label><label for="top-mobile">Mobile</label></div>
+
+   <div class="top-panel" data-top="desktop">
+    {desktop.map((os,i)=><input class="tab-input" type="radio" name="dl-os" id={`os-${os.id}`} checked={i===0||undefined}>)}
+    <div class="tabs tabs-sub" role="group" aria-label="Operating system">{desktop.map(os=><label for={`os-${os.id}`}><PlatformIcon name={os.icon}/>{os.label}</label>)}</div>
+    {installEmailEnabled && <InstallEmail />}
+    {desktop.map(os=><div class="sub-panel" data-os={os.id}>
+     <p class="t-small get-hint">Paste into {os.shell}:</p>
+     <div class="codebox"><code class="t-small" tabindex="0" data-install-command>{os.command}</code><button type="button" class="copy t-small" data-install-copy hidden aria-label={`Copy the ${os.label} install command`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d={copyIcon}/></svg><span>Copy</span></button></div>
+     <span class="copy-status t-fine" role="status" aria-live="polite"></span>
+     <ol class="steps t-small">{os.steps.map(step=><li>{step}</li>)}</ol>
+    </div>)}
+   </div>
+
+   <div class="top-panel" data-top="mobile">
+    <input class="tab-input" type="radio" name="dl-mob" id="mob-ios" checked><input class="tab-input" type="radio" name="dl-mob" id="mob-android">
+    <div class="tabs tabs-sub" role="group" aria-label="Phone"><label for="mob-ios"><PlatformIcon name={mobile.ios.icon}/>{mobile.ios.label}</label><label for="mob-android"><PlatformIcon name={mobile.android.icon}/>{mobile.android.label}</label></div>
+    <div class="sub-panel" data-mob="ios">
+     <div class="qr-row">
+      <img class="qr" src={mobile.ios.qr} width="168" height="168" alt="QR code for the Ginu TestFlight link">
+      <div><p class="t-small get-hint">Or open this link on your iPhone:</p><a class="plain-link t-small" href={mobile.ios.url}>{mobile.ios.url}</a></div>
+     </div>
+     <ol class="steps t-small">{mobile.ios.steps.map(step=><li>{step}</li>)}</ol>
+    </div>
+    <div class="sub-panel" data-mob="android">
+     <p class="t-small get-hint">{mobile.android.note}</p>
+     {android.map((step,i)=><input class="tab-input" type="radio" name="dl-android" id={`android-step-${i+1}`} checked={i===0||undefined}>)}
+     <div class="stepper t-small" role="group" aria-label="Android setup steps">{android.map((step,i)=><label for={`android-step-${i+1}`}><span class="step-num" aria-hidden="true">{i+1}</span>{step.tab}</label>)}</div>
+     <div class="step-stack">{android.map((step,i)=><div class="step" data-step={i+1}>
+      <p class="t-small step-title">{step.title}</p>
+      <div class="qr-row">
+       <img class="qr" src={i===0?mobile.android.groupQr:mobile.android.optInQr} width="168" height="168" alt={step.qrAlt}>
+       <div><p class="t-small get-hint">{step.body}</p><a class="plain-link t-small" href={links[i]}>{links[i]}</a></div>
+      </div>
+      <a class="button step-button" href={links[i]}>{step.cta}</a>
+      <label class="step-move t-small" for={`android-step-${i===0?2:1}`}>{i===0?'Next: step 2':'Back to step 1'}</label>
+     </div>)}</div>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section class="download-requirements"><div><span class="eyebrow">Before your first conversation</span><h2 class="t-claim">A few things to have ready.</h2></div><ul>{copy.download.prerequisites.items.map(item=><li>{item}</li>)}</ul><a class="text-link" href="/guide/quickstart">Follow the setup tutorial <Icon name="arrow-right"/></a></section>
+</SitePage>
+<style>
+.phone-link { display:none; }
+:global(body:has(.get) .page-intro) { padding-block:2.5rem 2rem; }
+.get { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:3rem; align-items:start; margin-bottom:2.5rem; }
+.get-lead h2 { margin-bottom:1.25rem; }
+.get-points { display:grid; gap:1rem; list-style:none; margin:0; padding:0; }.get-points strong { display:block; color:var(--ink); font-weight:600; }.get-points span { color:var(--muted); }
+.get-card { padding:1.5rem; border:1px solid var(--soft-rule); border-radius:16px; background:linear-gradient(145deg,var(--raised),var(--panel) 70%); min-width:0; }
+.tab-input { position:absolute; opacity:0; width:1px; height:1px; pointer-events:none; }
+.tabs { display:flex; gap:.35rem; }
+.tabs label { display:flex; align-items:center; justify-content:center; gap:.65rem; min-height:44px; padding:.45rem 1rem; border-radius:10px; color:var(--muted); cursor:pointer; transition:background var(--dur-control),color var(--dur-control); }
+.tabs label:hover { color:var(--ink); }
+.tabs-top { margin-bottom:1.25rem; padding:.3rem; border-radius:12px; background:var(--ground); }.tabs-top label { flex:1; }
+.tabs-sub { margin-bottom:1.25rem; border-bottom:1px solid var(--soft-rule); }.tabs-sub label { border-radius:10px 10px 0 0; }
+/* The checked radio is the state: the page works with no script. */
+#top-desktop:checked ~ .tabs-top label[for=top-desktop],#top-mobile:checked ~ .tabs-top label[for=top-mobile],
+#os-macos:checked ~ .tabs-sub label[for=os-macos],#os-windows:checked ~ .tabs-sub label[for=os-windows],#os-linux:checked ~ .tabs-sub label[for=os-linux],
+#mob-ios:checked ~ .tabs-sub label[for=mob-ios],#mob-android:checked ~ .tabs-sub label[for=mob-android] { background:var(--raised); color:var(--ink); box-shadow:inset 0 -2px var(--ink); }
+#top-desktop:focus-visible ~ .tabs-top label[for=top-desktop],#top-mobile:focus-visible ~ .tabs-top label[for=top-mobile],
+#os-macos:focus-visible ~ .tabs-sub label[for=os-macos],#os-windows:focus-visible ~ .tabs-sub label[for=os-windows],#os-linux:focus-visible ~ .tabs-sub label[for=os-linux],
+#mob-ios:focus-visible ~ .tabs-sub label[for=mob-ios],#mob-android:focus-visible ~ .tabs-sub label[for=mob-android] { outline:2px solid var(--ink); outline-offset:2px; }
+.top-panel,.sub-panel { display:none; }
+#top-desktop:checked ~ [data-top=desktop],#top-mobile:checked ~ [data-top=mobile] { display:block; }
+#os-macos:checked ~ [data-os=macos],#os-windows:checked ~ [data-os=windows],#os-linux:checked ~ [data-os=linux],
+#mob-ios:checked ~ [data-mob=ios],#mob-android:checked ~ [data-mob=android] { display:block; }
+.get-hint { margin-bottom:.6rem; color:var(--muted); }
+.codebox { display:flex; align-items:center; gap:.75rem; padding:.6rem .6rem .6rem 1rem; border:1px solid var(--soft-rule); border-radius:10px; background:var(--ground); }
+.codebox code { flex:1; min-width:0; font-family:var(--mono); color:var(--ink); overflow-x:auto; white-space:nowrap; user-select:all; }
+.copy { display:flex; align-items:center; gap:.5rem; min-height:44px; padding:.5rem .8rem; border:0; border-radius:8px; color:var(--ink); background:var(--raised); cursor:pointer; transition:background var(--dur-control); }
+.copy[hidden] { display:none; }.copy:hover { background:var(--raised); }.copy svg { width:16px; height:16px; }
+.copy-status { display:block; min-height:1.5em; margin-top:.4rem; color:var(--listening); }
+.steps { margin:.75rem 0 0; padding-left:1.25rem; color:var(--muted); display:grid; gap:.5rem; }
+.qr-row { display:flex; align-items:center; gap:1.5rem; margin-bottom:.5rem; }
+.qr { flex:none; padding:10px; border-radius:10px; background:#fff; }
+.stepper { display:grid; grid-template-columns:1fr 1fr; gap:.35rem; margin-bottom:1.25rem; }
+.stepper label { display:flex; align-items:center; gap:.65rem; min-height:44px; padding:.45rem .85rem; border:1px solid var(--soft-rule); border-radius:10px; color:var(--muted); cursor:pointer; transition:background var(--dur-control),color var(--dur-control); }
+.stepper label:hover { color:var(--ink); }
+.step-num { display:inline-grid; place-items:center; flex:none; width:1.5rem; height:1.5rem; border-radius:50%; border:1px solid currentColor; }
+#android-step-1:checked ~ .stepper label[for=android-step-1],#android-step-2:checked ~ .stepper label[for=android-step-2] { background:var(--raised); color:var(--ink); box-shadow:inset 0 -2px var(--ink); }
+#android-step-1:focus-visible ~ .stepper label[for=android-step-1],#android-step-2:focus-visible ~ .stepper label[for=android-step-2] { outline:2px solid var(--ink); outline-offset:2px; }
+/* Both steps share one grid cell, so the card is as tall as the taller step and never jumps. */
+.step-stack { display:grid; }
+.step { grid-area:1/1; visibility:hidden; opacity:0; transition:opacity var(--dur-exit) var(--ease-in),visibility var(--dur-exit); }
+#android-step-1:checked ~ .step-stack [data-step="1"],#android-step-2:checked ~ .step-stack [data-step="2"] { visibility:visible; opacity:1; transition:opacity var(--dur-reveal) var(--ease-out),visibility var(--dur-reveal); }
+.step-title { color:var(--ink); font-weight:600; margin-bottom:.9rem; }
+.step-button { display:none; }
+.step-move { display:inline-flex; align-items:center; min-height:44px; margin-top:.75rem; color:var(--ink); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+@media(prefers-reduced-motion:reduce) { .step { transition:none !important; } }
+.plain-link { color:var(--ink); overflow-wrap:anywhere; }
+.sub-panel .text-link { margin-top:1rem; gap:.65rem; }.sub-panel :global(.text-link svg),.download-requirements :global(svg) { width:18px; height:18px; }
+.download-requirements { padding:2rem; border:1px solid var(--soft-rule); border-radius:16px; background:var(--raised); display:grid; grid-template-columns:1fr 1.2fr; gap:2rem 3rem; align-items:start; }
+.download-requirements h2 { margin:1rem 0; }.download-requirements ul { margin:0; color:var(--muted); }.download-requirements>a { grid-column:2; }
+@media(max-width:900px) { .get { grid-template-columns:1fr; gap:2rem; } }
+@media(max-width:700px) { .phone-link { display:grid; gap:.75rem; margin-bottom:2rem; padding:1.25rem; border:1px solid var(--soft-rule); border-radius:16px; background:linear-gradient(145deg,var(--raised),var(--panel) 70%); }.phone-link p { color:var(--muted); }.download-requirements { grid-template-columns:1fr; padding:1.5rem; }.download-requirements>a { grid-column:auto; }.get-card { padding:1rem; }.qr-row { flex-direction:column; align-items:flex-start; gap:1rem; }.step .qr,.step .plain-link { display:none; }.step-button { display:inline-flex; justify-content:center; width:100%; margin-top:.25rem; }.stepper label { padding:.45rem .6rem; gap:.5rem; }.tabs label { padding:.45rem .75rem; } }
+</style>

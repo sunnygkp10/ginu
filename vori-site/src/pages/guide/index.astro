@@ -1,0 +1,33 @@
+---
+import SitePage from '../../layouts/SitePage.astro'
+import { guideIcon, groupIcon } from '../../lib/guide-icons.mjs'
+import Icon from '../../components/Icon.astro'
+import { guideGroups, searchText } from '../../content/guide.mjs'
+const [gettingStarted, ...referenceGroups] = guideGroups
+---
+<SitePage title="User guide" eyebrow="Learn Ginu" description="Start with one short path, then use the rest as reference.">
+  <section class="guide-front-door page-card page-card-highlight" data-guide-group data-reveal>
+    <span class="eyebrow">New to Ginu? Start here.</span>
+    <h2 class="t-section">Your first conversation.</h2>
+    <p>Get running, learn the conversation, then follow a task.</p>
+    <ol class="guide-start-path" aria-label="Getting started">
+      {gettingStarted.articles.map(article => <li class="guide-card" data-search={searchText(article)}>
+        <span class="guide-path-number t-small" aria-hidden="true">{article.startOrder}</span>
+        <div><h3 class="t-feature"><Icon name={guideIcon(article.slug)}/><a href={`/guide/${article.slug}`}>{article.title}</a><Icon name="arrow-up-right"/></h3><p class="t-small">{article.summary}</p></div>
+      </li>)}
+    </ol>
+  </section>
+
+  <div class="guide-search" hidden data-guide-search><label for="guide-query">Find something in the guide</label><input id="guide-query" type="search" placeholder="Try microphone, memory or permissions" autocomplete="off" /><p class="t-small" role="status" data-search-status></p></div>
+
+  <div class="guide-groups">
+    {referenceGroups.map(group => <section class="guide-topic-group" data-guide-group>
+      <h2 class="t-section guide-group-heading"><Icon name={groupIcon(group.id)}/><span>{group.title}</span></h2>
+      <nav class="guide-grid" aria-label={group.title}>
+        {group.articles.map(article => <div class="guide-card" data-search={searchText(article)}><h3 class="t-feature"><Icon name={guideIcon(article.slug)}/><a href={`/guide/${article.slug}`}>{article.title}</a><Icon name="arrow-up-right"/></h3><p class="t-small">{article.summary}</p></div>)}
+      </nav>
+    </section>)}
+  </div>
+
+  <section id="conversation-flow" class="guide-pipeline"><h2 class="t-section">From microphone to reply</h2><p>Speech detection, local transcription, your agent, and a spoken reply.</p><a class="button button-secondary" href="/guide/conversation">Explore the conversation <Icon name="arrow-right"/></a><p class="t-small">The journey follows your scroll. A static route is available on phones and with reduced motion.</p></section>
+</SitePage>

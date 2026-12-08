@@ -1,0 +1,138 @@
+{
+  "desk": {
+    "portrait": {
+      "width": 1206,
+      "height": 1400,
+      "widths": [
+        480,
+        720,
+        1000,
+        1206
+      ]
+    },
+    "wide": {
+      "width": 2560,
+      "height": 1440,
+      "widths": [
+        960,
+        1440,
+        1920,
+        2560
+      ]
+    }
+  },
+  "edinburgh": {
+    "wide": {
+      "width": 2560,
+      "height": 1440,
+      "widths": [
+        960,
+        1440,
+        1920,
+        2560
+      ]
+    }
+  },
+  "garden": {
+    "portrait": {
+      "width": 1206,
+      "height": 1400,
+      "widths": [
+        480,
+        720,
+        1000,
+        1206
+      ]
+    },
+    "wide": {
+      "width": 2560,
+      "height": 1440,
+      "widths": [
+        960,
+        1440,
+        1920,
+        2560
+      ]
+    }
+  },
+  "garden-scene": {
+    "wide": {
+      "width": 2560,
+      "height": 1440,
+      "widths": [
+        960,
+        1440,
+        1920,
+        2560
+      ]
+    }
+  },
+  "kitchen-home": {
+    "wide": {
+      "width": 3344,
+      "height": 1882,
+      "widths": [
+        960,
+        1440,
+        1920,
+        2560
+      ]
+    }
+  },
+  "kitchen": {
+    "portrait": {
+      "width": 1206,
+      "height": 1400,
+      "widths": [
+        480,
+        720,
+        1000,
+        1206
+      ]
+    },
+    "wide": {
+      "width": 2560,
+      "height": 1440,
+      "widths": [
+        960,
+        1440,
+        1920,
+        2560
+      ]
+    }
+  },
+  "sea": {
+    "portrait": {
+      "width": 1206,
+      "height": 1400,
+      "widths": [
+        480,
+        720,
+        1000,
+        1206
+      ]
+    },
+    "wide": {
+      "width": 2560,
+      "height": 1440,
+      "widths": [
+        960,
+        1440,
+        1920,
+        2560
+      ]
+    }
+  },
+  "tube": {
+    "wide": {
+      "width": 4000,
+      "height": 2250,
+      "widths": [
+        960,
+        1440,
+        1920,
+        2560
+      ]
+    }
+  }
+}

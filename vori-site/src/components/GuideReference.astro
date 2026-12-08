@@ -1,0 +1,20 @@
+---
+import { reference } from '../content/reference.mjs'
+---
+<section class="reference-section" id="session-commands"><h2 class="t-claim">Session commands</h2><p>Type these into the message box. Your build’s own menu is the full list; this page leaves out the diagnostic and display-tuning commands.</p><dl class="reference-list">{reference.commands.map(command => <div><dt><code>/{command.name} {command.args}</code></dt><dd>{command.what}</dd></div>)}</dl></section>
+<section class="reference-section" id="shortcuts"><h2 class="t-claim">Keyboard shortcuts</h2><p>These are the session bindings reported in Settings → Shortcuts. Your operating system may intercept a key first.</p><dl class="reference-list">{reference.shortcuts.map(([keys, action]) => <div><dt><kbd>{keys}</kbd></dt><dd>{action}</dd></div>)}</dl></section>
+<section class="reference-section" id="files"><h2 class="t-claim">Files on your computer</h2><dl class="reference-list">
+  <div><dt><code>~/.Ginu/vault</code></dt><dd>Memory, projects, products and editable extension definitions. A git repository you own.</dd></div>
+  <div><dt><code>~/.Ginu/tasks</code>, <code>state</code> and <code>notes</code></dt><dd>Worker task records, session snapshots, continuity notes and greetings.</dd></div>
+  <div><dt><code>~/.Ginu/worktrees</code></dt><dd>Agents’ working copies of your repositories. Review and clean them through git.</dd></div>
+  <div><dt>Transcripts and logs</dt><dd>The transcript directory and diagnostic logs can contain conversation text and permission decisions. Review them before sharing.</dd></div>
+  <div><dt>Voice state and caches</dt><dd>Learned speaking rhythm, the owner voiceprint, acoustic measurements and cached spoken phrases.</dd></div>
+  <div><dt>Permissions and secrets</dt><dd>Standing grants, device credentials and saved preferences are kept separately from conversation records. Revoke or rotate these deliberately.</dd></div>
+</dl></section>
+<style>
+.reference-section { margin-top:2.5rem; }
+.reference-list { margin:1.25rem 0; }
+.reference-list > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:1.25rem; padding:1rem 0; border-top:1px solid var(--soft-rule); }
+.reference-list dt { color:var(--ink); overflow-wrap:anywhere; }.reference-list dd { margin:0; color:var(--muted); }
+@media(max-width:700px) { .reference-list > div { grid-template-columns:1fr; gap:.4rem; } }
+</style>

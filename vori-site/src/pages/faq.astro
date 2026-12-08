@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import FaqArtwork from '../components/FaqArtwork.astro'
+import '../styles/pages.css'
+import Icon from '../components/Icon.astro'
+---
+<BaseLayout title="Questions, answered. · Ginu" description="The practical things to know before you install Ginu, connect another device or hand over work.">
+ <div class="inner-page faq-page">
+  <div class="page-intro wrap faq-intro"><div><span class="eyebrow">FAQ</span><h1 class="t-hero">Questions, answered.</h1><p class="t-lede">The practical things to know before you install Ginu, connect another device or hand over work.</p></div><FaqArtwork/></div>
+  <div class="page-content wrap">
+  <div class="faq-layout">
+    <nav class="faq-sections" aria-label="FAQ sections">
+      <a href="#setup"><Icon name="terminal"/><span>Setup & compatibility</span><Icon name="arrow-down"/></a>
+      <a href="#privacy"><Icon name="shield-check"/><span>Data & privacy</span><Icon name="arrow-down"/></a>
+      <a href="#using-Ginu"><Icon name="audio-lines"/><span>Using Ginu</span><Icon name="arrow-down"/></a>
+      <a href="#plans"><Icon name="layers"/><span>The beta</span><Icon name="arrow-down"/></a>
+    </nav>
+    <div class="faq-groups">
+      <section class="faq-group" id="setup" aria-labelledby="setup-heading">
+        <span class="eyebrow">Setup & compatibility</span>
+        <h2 id="setup-heading" class="t-section">Before the first conversation.</h2>
+        <details class="faq-item"><summary><span>What do I need installed?</span><Icon name="plus"/></summary><div><p>You install Ginu from the Download page, with one command. You need one supported CLI installed and signed in — Claude Code, Codex or Gemini. <code>git</code> is required, because memory, projects and Work are stored in a git vault. <code>tmux</code> 3.0 or newer is required only for Shell and the in-app CLI sign-in; without it the rest of Ginu works and Shell says why it cannot open.</p><p>The first run downloads a few gigabytes of speech models. Earphones are recommended, with a built-in or wired microphone rather than using a wireless headset for both input and output. See the <a href="/guide/quickstart">getting-started guide</a> for the full sequence.</p></div></details>
+        <details class="faq-item"><summary><span>Which coding CLIs does Ginu support?</span><Icon name="plus"/></summary><div><p>Claude Code, Codex and the Gemini CLI each have a live bridge today, and DeepSeek runs on the Claude binary pointed at its own endpoint, so it needs an API key rather than a CLI sign-in. You pick one in Settings › Engine, and only the ones Ginu can actually drive are offered.</p><p>Ginu uses the account you already have. It does not provide model access, resell the agent call or add a voice charge, and choosing an engine inside Ginu does not sign you in to that provider.</p></div></details>
+        <details class="faq-item"><summary><span>Does Ginu run on Windows or Linux?</span><Icon name="plus"/></summary><div><p>Yes. Ginu installs on macOS, Windows and Linux (x86_64), each with its own one-line command on the <a href="/download">download page</a>.</p></div></details>
+        <details class="faq-item"><summary><span>Does Ginu work without an internet connection?</span><Icon name="plus"/></summary><div><p>The voice half does: recognition and synthesis both run on your computer, with no speech-server round trip. The thinking half does not — your selected CLI sends the transcribed text and its context to its provider, so a conversation needs a connection. Setup also downloads the speech models once, and optional features such as phone pairing and extension updates make their own connections.</p></div></details>
+      </section>
+
+      <section class="faq-group" id="privacy" aria-labelledby="privacy-heading">
+        <span class="eyebrow">Data & privacy</span>
+        <h2 id="privacy-heading" class="t-section">What stays local. What does not.</h2>
+        <details class="faq-item"><summary><span>What leaves my computer?</span><Icon name="plus"/></summary><div><p>Text, and only text. Your selected CLI sends the transcribed turn and the context it needs to its own provider: Claude Code to Anthropic, Codex to OpenAI, Gemini to Google. The CLI may also read files its own configuration and permissions allow. Ginu’s operator has no server anywhere in that path, and no audio leaves the machine.</p><p>Setup model downloads, extension hosts, the daily update check and an optional phone connection make separate requests described in the <a href="/privacy">privacy notice</a>.</p></div></details>
+        <details class="faq-item"><summary><span>Where are transcripts and memory stored?</span><Icon name="plus"/></summary><div><p>The default application data root is <code>~/.vori</code>. Memory and project files live under its <code>vault</code> directory; transcripts use the configured transcript directory. These are local files you can inspect. Ginu restricts the directories to the owner, but it does not encrypt them at rest—FileVault or another disk-encryption setting is a separate protection.</p></div></details>
+        <details class="faq-item"><summary><span>Does Ginu save my raw voice recordings?</span><Icon name="plus"/></summary><div><p>Not normally. Raw utterance audio is not kept unless saving it is explicitly switched on, which it is not by default. Text transcripts, continuity notes and diagnostic logs are separate local data.</p></div></details>
+        <details class="faq-item"><summary><span>Does this site use cookies or analytics?</span><Icon name="plus"/></summary><div><p>No. The site sets no cookies, runs no analytics and serves its fonts, images and scripts from its own origin. It has no third-party page loads.</p></div></details>
+      </section>
+
+      <section class="faq-group" id="using-Ginu" aria-labelledby="using-heading">
+        <span class="eyebrow">Using Ginu</span>
+        <h2 id="using-heading" class="t-section">Away from the desk. Across conversations.</h2>
+        <details class="faq-item"><summary><span>What does the phone connection do?</span><Icon name="plus"/></summary><div><p>It puts the session already running on your computer into your phone’s browser — the same conversation, work and tasks, with your computer still doing everything. You open a window for a set duration, scan its QR code and enter the passcode; five wrong guesses end that window deliberately, and a restart needs a fresh scan.</p><p>Any phone can take it, because there is nothing to install. Native iPhone and Android apps also exist as thin viewers for this connection. Both are in open beta testing (TestFlight on iPhone, a Google Play testing track on Android), not published to the App Store or Google Play, and neither is needed for this route. The <a href="/download">Download page</a> has the beta links.</p><p>The connection goes directly between your devices where possible. If a direct path is unavailable, the relay forwards encrypted traffic and cannot read its contents. See <a href="/guide/phone">Connect your phone</a>.</p></div></details>
+        <details class="faq-item"><summary><span>How does memory work, and can I correct it?</span><Icon name="plus"/></summary><div><p>Memory is a tree of notes in files on your computer: what Ginu concluded about your work, not a transcript of it. A note it inferred without checking is labelled assumed, and each one keeps the belief it replaced. Correct one by saying what is wrong and what replaces it, or ask Ginu to forget it. It is not a promise that every detail of every conversation comes back.</p><p>The dreamer can review session logs and work context for repeated conventions and useful decisions. It runs by itself after about 15 minutes of quiet, or at startup if the last session ended before its pass, and at most once an hour. An automatic pass writes safe changes to memory without asking; anything that touches a note you edited or have confirmed often waits in Attention for you. You can also run it yourself, and that asks first. Inspect the result afterwards, or turn the automatic triggers off. See the <a href="/guide/memory">memory guide</a>.</p></div></details>
+      </section>
+
+      <section class="faq-group" id="plans" aria-labelledby="plans-heading">
+        <span class="eyebrow">The beta</span>
+        <h2 id="plans-heading" class="t-section">Cost and use.</h2>
+        <details class="faq-item"><summary><span>Can I use Ginu for commercial work?</span><Icon name="plus"/></summary><div><p>Yes. Ginu is free, commercial use included. See <a href="/beta">Open beta</a> and the <a href="/terms">terms</a>.</p></div></details>
+        <details class="faq-item"><summary><span>What about agent and voice costs?</span><Icon name="plus"/></summary><div><p>Your CLI account stays yours and is billed by its own provider. Ginu does not resell it, mark it up, or add voice-minute charges — speech runs on your machine, so there are no minutes to bill.</p></div></details>
+      </section>
+    </div>
+  </div>
+  </div>
+ </div>
+</BaseLayout>
+
+<style>
+.faq-intro { display:grid; grid-template-columns:1.25fr 1fr; align-items:center; gap:3rem; padding-block:2.5rem 1.5rem; }.faq-intro h1 { max-width:none; }.faq-intro p { max-width:43ch; }
+.faq-layout { display:grid; gap:3rem; }.faq-sections { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; }
+.faq-sections a { display:flex; align-items:center; gap:.8rem; min-height:80px; padding:1rem 1.15rem; border:1px solid var(--soft-rule); border-radius:12px; color:var(--ink); text-decoration:none; background:var(--panel); transition:transform var(--dur-reveal) var(--ease-out),border-color var(--dur-reveal),background var(--dur-reveal); }.faq-sections a> :global(svg) { width:24px; height:24px; color:var(--ink); }.faq-sections a> :global(svg:last-child) { width:16px; height:16px; margin-left:auto; color:var(--muted); }.faq-sections a:hover,.faq-sections a:focus-visible { transform:translateY(-3px); border-color:var(--rule); background:var(--panel); box-shadow:var(--shadow-soft); }
+.faq-groups { min-width:0; }.faq-group { position:relative; scroll-margin-top:calc(var(--header-height) + 2rem); }.faq-group+.faq-group { margin-top:3rem; }
+.faq-group>.eyebrow { color:var(--muted); }.faq-group h2 { font-family:var(--sans); font-size:var(--text-feature); letter-spacing:-.01em; color:var(--muted); margin:.5rem 0 1.25rem; }
+.faq-item { position:relative; isolation:isolate; border-top:1px solid var(--soft-rule); overflow-anchor:none; }.faq-item:last-child { border-bottom:1px solid var(--soft-rule); }
+.faq-item::before { content:''; position:absolute; inset:0 -1.5rem; z-index:-1; border-radius:12px; background:var(--raised); opacity:0; transition:opacity var(--dur-arrival); }.faq-item[open]::before { opacity:1; }
+.faq-item summary { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; min-height:78px; padding:1.1rem 0; cursor:pointer; list-style:none; font-size:var(--text-claim); font-weight:500; line-height:1.35; letter-spacing:-.02em; transition:color var(--dur-reveal); }.faq-item summary:hover { color:var(--muted); }.faq-item summary::-webkit-details-marker { display:none; }.faq-item summary> :global(svg) { width:26px; height:26px; flex-shrink:0; color:var(--muted); transition:transform var(--dur-reveal) var(--ease-out),color var(--dur-reveal); }.faq-item[open] summary> :global(svg) { transform:rotate(45deg); color:var(--ink); }
+.faq-item>div { display:grid; grid-template-columns:1.1fr 1fr; column-gap:3rem; row-gap:1rem; padding:0 3rem 1.6rem 0; max-width:1100px; }.faq-item>div>p { margin:0; color:var(--muted); font-size:var(--text-prose); line-height:1.75; }.faq-item>div>p:only-child { grid-column:1/-1; max-width:85ch; }.faq-item>div>p:nth-child(3) { grid-column:1/-1; max-width:85ch; }.faq-item code { color:var(--ink); }.faq-item a { text-decoration-color:var(--rule); text-underline-offset:3px; }
+@media(max-width:1000px) { .faq-intro { grid-template-columns:1.2fr 1fr; gap:1rem; }.faq-sections { grid-template-columns:1fr 1fr; }.faq-item>div { column-gap:2rem; } }
+@media(max-width:700px) { .faq-intro { grid-template-columns:1fr; padding-block:2rem 1rem; gap:1.25rem; }.faq-intro h1 { max-width:none; }.faq-intro p { max-width:36ch; }.faq-layout { gap:2rem; }.faq-sections { gap:.5rem; }.faq-sections a { min-height:78px; padding:.8rem; gap:.6rem; font-size:var(--text-small); }.faq-sections a> :global(svg) { width:19px; height:19px; }.faq-sections a> :global(svg:last-child) { display:none; }.faq-group+.faq-group { margin-top:2.5rem; }.faq-item::before { inset:0 -.65rem; }.faq-item summary { font-size:var(--text-feature); min-height:76px; gap:1rem; }.faq-item>div { grid-template-columns:1fr; padding-right:0; gap:1rem; }.faq-item>div>p { grid-column:1; }.faq-item summary> :global(svg) { width:22px; height:22px; } }
+@media(prefers-reduced-motion:reduce) { .faq-sections a:hover,.faq-sections a:focus-visible { transform:none; } }
+@media(max-width:700px) { .faq-group h2 { font-size:var(--text-prose); } }
+</style>

@@ -1,0 +1,36 @@
+---
+import '../styles/showcase.css'
+import Icon from './Icon.astro'
+const featureIcons = ['audio-lines','git-branch','moon','shield-check','brain','smartphone']
+import FeatureScene from './FeatureScene.astro'
+const { claims } = Astro.props
+const labels = ['Conversation', 'Delegation', 'Overnight', 'Your say', 'Your memory', 'From your phone']
+---
+<section class="showcase" aria-labelledby="showcase-heading" data-showcase>
+  <div class="showcase-heading">
+    <div><span class="eyebrow">Built around you</span><h2 id="showcase-heading" class="t-section">Six things it does. <br />None of them typing.</h2></div>
+    <span class="showcase-hint t-small">Pick one to see how it works.</span>
+  </div>
+  <div class="showcase-layout">
+    <div class="showcase-choices" role="tablist" aria-label="Explore Ginu's benefits" aria-orientation="vertical">
+      {claims.map((claim, index) => <div class="showcase-choice" data-claim={claim.id}>
+        <span class="choice-symbol" aria-hidden="true"><Icon name={featureIcons[index]}/><span class="choice-number t-fine">{claim.number}</span></span>
+        <div class="choice-copy"><a id={claim.id} href={`#proof-${claim.id}`} class="choice-label t-fine" data-choice={index} role="tab" aria-selected={index === 0 ? 'true' : 'false'} aria-controls={`proof-${claim.id}`} aria-describedby={`benefit-${claim.id}`}>{labels[index]}</a><span id={`benefit-${claim.id}`} class="choice-benefit t-feature">{claim.heading}</span></div>
+        <span class="choice-arrow" aria-hidden="true">→</span>
+      </div>)}
+    </div>
+    <div class="showcase-exhibit">
+      {claims.map((claim, index) => <section class="showcase-proof" id={`proof-${claim.id}`} role="tabpanel" aria-labelledby={claim.id} tabindex="0" data-proof={index}>
+        <FeatureScene id={claim.id}/>
+        <div class="proof-copy">
+          <span class="proof-count t-fine">{claim.number} / 06 · Illustrated example</span>
+          <h3 id={`proof-title-${claim.id}`} class="t-feature">{claim.proofLabel}</h3>
+          <p class="showcase-benefit t-small">{claim.body}</p>
+          {claim.detail && <details class="showcase-details t-small"><summary>Read more <span aria-hidden="true">+</span></summary><p>{claim.detail}</p></details>}
+          <blockquote class="showcase-example"><span class="eyebrow">Try saying</span><p class="t-feature">“{claim.example}”</p></blockquote>
+          <a class="text-link t-small" href={`/guide/${claim.guide}`}>Explore {labels[index].toLowerCase()} <span aria-hidden="true">→</span></a>
+        </div>
+      </section>)}
+    </div>
+  </div>
+</section>

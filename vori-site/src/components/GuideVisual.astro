@@ -1,0 +1,11 @@
+---
+import GuideDiagram from './GuideDiagram.astro'
+import Pipeline from './Pipeline.astro'
+import TaskOrbit from './TaskOrbit.astro'
+const { visual, steps } = Astro.props
+---
+<section id="diagram" class:list={['lesson-section', { 'lesson-journey': visual.kind === 'pipeline', 'lesson-attention': visual.kind === 'orbit' }]} data-lesson-section>
+  <h2 class="t-claim">{visual.title}</h2>
+  {visual.intro && <p>{visual.intro}</p>}
+  {visual.kind === 'pipeline' ? <Pipeline/> : visual.kind === 'orbit' ? <TaskOrbit/> : <GuideDiagram steps={steps}/>}
+</section>

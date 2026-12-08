@@ -1,0 +1,17 @@
+/* The site's one light look, carried to every page. Imported last by
+   BaseLayout and SitePage. The tokens themselves live in shell.css; this file
+   holds only what tokens cannot reach: the illustrations, which were drawn in
+   sage and honey for a dark page.
+
+   Near-monochrome by rule. The honey-ginger accent belongs to the primary
+   action (Download) and at most one emphasis per section; headings, kickers,
+   icons and decoration are ink and grey. */
+
+/* Illustrations: one treatment for all of them, so a guide page, the FAQ and
+   the download page read as the same hand as the home page's six scenes. Drained to
+   graphite and lifted a touch, so their dark objects sit on porcelain as
+   objects rather than as holes in the page. */
+.feature-scene,.platform-art,.faq-artwork,.scene-artwork,.release-symbol,.journey-scene { filter:grayscale(1) contrast(.92) brightness(1.04); }
+
+/* Cards that lift on hover cast a soft shadow on light instead of a glow. */
+.marketing-body .guide-card:hover,.marketing-body .guide-card:focus-within { border-color:var(--rule); box-shadow:var(--shadow-soft); }

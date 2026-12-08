@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro'
+import IdentityMark from './IdentityMark.astro'
+import '../styles/feature-cards.css'
+---
+<section class="features wrap" aria-labelledby="features-heading" data-home-section="features" data-feature-cards>
+  <div class="cards-heading"><div><span class="eyebrow">Made for the way work happens</span><h2 id="features-heading" class="t-section">More room for the work <br />you care about.</h2></div></div>
+  <div class="feature-grid">
+    <article class="feature feature-wide" data-reveal data-card="interruption">
+      <div class="feature-visual conversation-art"><div class="voice-track" aria-hidden="true">{Array.from({length:38},(_,i)=><i class={`voice-bar bar-${i%7}`}></i>)}</div><div class="transcript-fragment"><p class="t-small"><span class="fragment-label">Ginu</span>I’ll start with the release notes…</p><p class="t-small"><span class="fragment-label">you</span>Wait—check the audio test first.</p><p class="t-small"><span class="fragment-label">Ginu</span>Of course. Let’s start there.</p></div></div>
+      <div class="feature-copy"><Icon name="audio-lines"/><h3 class="t-claim">A change of mind is <br />part of the conversation.</h3><p>Cut in with a correction. Ginu stops, listens and follows your new direction.</p><a href="/guide/conversation">Talk naturally <Icon name="arrow-right"/></a></div>
+    </article>
+    <article class="feature feature-narrow" data-reveal data-card="decision">
+      <div class="feature-visual permission-art"><div class="permission-sheet"><div class="permission-heading t-small"><Icon name="shield-check"/>Your decision</div><p class="t-small">Publish the release notes?</p><div class="permission-target t-fine"><Icon name="lock"/>Waiting for your approval</div><div class="permission-choices t-fine" aria-hidden="true"><span>Review first</span><span>Approve</span></div></div></div>
+      <div class="feature-copy"><Icon name="shield-check"/><h3 class="t-claim">Ready when <br />you say so.</h3><p>Important actions arrive with a clear question. You decide when the work moves forward.</p><a href="/guide/attention">Keep the final say <Icon name="arrow-right"/></a></div>
+    </article>
+    <article class="feature feature-narrow" data-reveal data-card="memory">
+      <div class="feature-visual memory-art"><div class="memory-page memory-back" aria-hidden="true"></div><div class="memory-page memory-middle" aria-hidden="true"></div><div class="memory-page memory-front"><div class="t-fine"><Icon name="brain"/> Your project context</div><p class="t-small">Review before publishing.</p><p class="t-small">Keep release notes concise.</p><span class="t-fine"><Icon name="check"/>Remembered. Yours to correct.</span></div></div>
+      <div class="feature-copy"><Icon name="brain"/><h3 class="t-claim">Pick up the work. <br />Skip the briefing.</h3><p>Keep your preferences and project decisions close. See what Ginu remembers and correct it by voice.</p><a href="/guide/memory">Make it personal <Icon name="arrow-right"/></a></div>
+    </article>
+    <article class="feature feature-wide" data-reveal data-card="phone">
+      <div class="feature-visual remote-art"><div class="remote-mac"><div class="t-fine"><Icon name="monitor"/> On your computer</div><p class="t-small"><i></i>Audio tests running</p><p class="t-small"><i></i>Review needs you</p></div><div class="remote-link" aria-hidden="true"><i></i><i></i><i></i></div><div class="remote-phone"><IdentityMark/><p class="t-small">How’s the work going?</p><span class="t-fine">Same conversation. <br />A little further away.</span></div></div>
+      <div class="feature-copy"><Icon name="smartphone"/><h3 class="t-claim">Step away from the desk. <br />Stay close to the work.</h3><p>Connect from your phone’s browser. Your computer keeps working; you can check in and answer from away.</p><a href="/guide/phone">Take the conversation with you <Icon name="arrow-right"/></a></div>
+    </article>
+  </div>
+  <p class="cards-note t-fine">Illustrated examples. Follow each guide to try it in Ginu.</p>
+</section>

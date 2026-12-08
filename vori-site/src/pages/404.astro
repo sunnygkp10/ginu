@@ -1,0 +1,27 @@
+---
+/*
+ * The copy is §9.2's, with onward links to Home, Guide and availability. This file
+ * exists so the build emits dist/404.html, which the serving contract needs
+ * for every unknown path (§10.3 item 2).
+ *
+ * The lede names both ways a person gets here: a link the app published that
+ * no longer resolves, and the contact form's no-JavaScript POST. The form
+ * endpoint has no receiver deployed, so that POST lands on this page and the
+ * message is lost; the sentence says so rather than letting the page imply a
+ * message arrived. It points at the mail address the footer already renders
+ * rather than printing a second copy of it.
+ */
+import SitePage from '../layouts/SitePage.astro'
+import SceneArtwork from '../components/SceneArtwork.astro'
+import Icon from '../components/Icon.astro'
+---
+
+<SitePage title="Nothing here." eyebrow="Page not found" description="That address does not exist on this site. If the app sent you here, its link is out of date; the download page explains current availability. If the contact form sent you here, your message was not sent — the address below reaches a person.">
+  <SceneArtwork slot="artwork" kind="missing"/>
+  <nav class="recovery-routes" aria-label="Where to go next"><a class="recovery-home" href="/"><span class="t-fine">01</span><strong class="t-claim">Home</strong><Icon name="arrow-right"/></a><a href="/guide"><span class="t-fine">02</span><strong class="t-claim">User guide</strong><Icon name="book-open"/></a><a href="/download"><span class="t-fine">03</span><strong class="t-claim">Current availability</strong><Icon name="mail"/></a></nav>
+</SitePage>
+<style>
+.recovery-routes { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:1rem; padding-block:1rem 2rem; }.recovery-routes a { display:grid; grid-template-columns:1fr auto; gap:1.5rem; padding:1.75rem; border:1px solid var(--rule); border-radius:14px; text-decoration:none; background:var(--panel); transition:transform var(--dur-reveal) var(--ease-out),border-color var(--dur-reveal),background var(--dur-reveal); }.recovery-routes span { grid-column:1/-1; color:var(--muted); font-family:var(--mono); }.recovery-routes strong { font-weight:500; }.recovery-routes .recovery-home { background:var(--ink); color:var(--ground); border-color:var(--ink); }.recovery-home span { color:#c9c5bc; }.recovery-routes a:hover { transform:translateY(-4px); border-color:var(--rule); box-shadow:var(--shadow-soft); }.recovery-routes :global(svg) { align-self:center; width:22px; height:22px; }
+@media(max-width:700px) { .recovery-routes { grid-template-columns:1fr; }.recovery-routes a { padding:1.25rem; gap:.8rem; } }
+@media(prefers-reduced-motion:reduce) { .recovery-routes a:hover { transform:none; } }
+</style>

@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro'
+import CompactMark from './CompactMark.astro'
+import MotionControl from './MotionControl.astro'
+import { journey } from '../content/pipeline.mjs'
+---
+<div class="pipeline-journey" data-pipeline>
+  <div class="journey-scene">
+    <div class="journey-scene-header"><span class="eyebrow">One spoken turn</span><span class="t-fine" data-journey-count>01 / 06</span><MotionControl data-journey-pause label="Pause pipeline motion"/></div>
+    <div class="journey-space" aria-hidden="true">
+      <div class="journey-axis"></div>
+      {journey.map((stage,i)=><div class={`journey-plane plane-${i}`} data-plane={i}><span class="plane-dot"></span><Icon name={stage.icon}/><span class="t-small">{stage.label}</span><span class="plane-sequence t-fine">{String(i+1).padStart(2,'0')}</span></div>)}
+      <div class="journey-core"><CompactMark/></div>
+    </div>
+    <div class="journey-signal t-fine"><span data-journey-input>Sound</span><Icon name="arrow-right"/><span data-journey-output>Live audio</span></div>
+  </div>
+  <ol class="journey-stages">
+    {journey.map((stage,i)=><li class="journey-stage" data-journey-stage={i}><div class="stage-content"><span class="journey-step t-fine"><Icon name={stage.icon}/>{String(i+1).padStart(2,'0')} / 06</span><h3 class="t-claim">{stage.label}</h3><p>{stage.detail}</p><p class="stage-measure t-small">{stage.measure}</p></div></li>)}
+  </ol>
+  <p class="journey-footnote t-fine">An illustrated route through Ginu. Scroll distance is not elapsed time.</p>
+</div>
+<style>
+.pipeline-journey { position:relative; margin-top:2rem; }
+.journey-scene { display:none; }.journey-controls { display:none; }
+.journey-stages { list-style:none; padding:0; margin:0; }.journey-stage { position:relative; padding:1.5rem 0 1.5rem 1.5rem; border-left:1px solid var(--rule); }.journey-stage::before { content:''; position:absolute; top:2rem; left:-4px; width:7px; height:7px; background:var(--ink); border-radius:50%; }.journey-stage h3 { margin:.9rem 0; }.journey-stage p { margin-top:1rem; }.journey-stage .stage-measure { color:var(--muted); padding-top:1rem; border-top:1px solid var(--soft-rule); line-height:1.65; }.journey-step { display:flex; align-items:center; gap:.75rem; font-family:var(--mono); color:var(--muted); }.journey-step :global(svg) { width:18px; height:18px; color:var(--ink); }.journey-footnote { color:var(--muted); margin-top:1.5rem; }
+@media(min-width:1050px) and (prefers-reduced-motion:no-preference) {
+  .journey-ready { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 2rem; align-items:start; }
+  .journey-ready .journey-scene { display:flex; flex-direction:column; height:min(540px,calc(100dvh - 140px)); min-height:340px; position:sticky; top:2rem; border:1px solid var(--soft-rule); border-radius:10px; background:radial-gradient(ellipse at 50% 60%,var(--raised),var(--panel) 68%); overflow:hidden; }
+  .journey-scene-header { display:flex; align-items:center; justify-content:space-between; padding:1rem; gap:.5rem; }.journey-scene-header .eyebrow { letter-spacing:0; }.journey-scene-header :global(.motion-control) { background:transparent; flex-shrink:0; }.journey-scene-header>span+span { font-family:var(--mono); color:var(--muted); white-space:nowrap; }
+  .journey-space { position:relative; flex:1; perspective:850px; transform-style:preserve-3d; isolation:isolate; }
+  .journey-plane { position:absolute; left:12%; top:30%; width:76%; height:102px; display:flex; align-items:center; justify-content:center; gap:.65rem; padding:1rem; background:var(--panel); color:var(--ink); border:1px solid var(--rule); border-radius:12px; box-shadow:0 16px 30px -14px #16151340; transform-style:preserve-3d; backface-visibility:hidden; will-change:transform; }
+  .journey-plane :global(svg) { width:20px; height:20px; flex-shrink:0; }.plane-dot { position:absolute; top:-3px; left:50%; width:6px; height:6px; border-radius:50%; background:var(--listening); box-shadow:0 0 0 4px #16151314; }.plane-sequence { position:absolute; right:10px; bottom:6px; color:var(--muted); font-family:var(--mono); }
+  .journey-axis { position:absolute; top:10%; left:50%; bottom:10%; width:1px; background:linear-gradient(transparent,#16151366,transparent); transform:rotate(-12deg); }
+  .journey-core { position:absolute; bottom:3%; left:calc(50% - 25px); width:50px; color:var(--listening); opacity:.7; }
+  .journey-signal { display:flex; gap:.5rem; justify-content:space-between; align-items:center; padding:1rem; border-top:1px solid var(--soft-rule); min-height:64px; line-height:1.5; }.journey-signal span { max-width:13ch; }.journey-signal>span:last-child { text-align:right; color:var(--listening); }.journey-signal :global(svg){width:16px;flex-shrink:0}
+  .journey-ready .journey-controls { display:block; position:absolute; left:1rem; top:calc(min(540px,100dvh - 140px) + 2.6rem); }
+  .journey-ready .journey-stages { grid-column:2; }.journey-ready .journey-stage { min-height:70dvh; display:flex; align-items:center; padding:2rem 0; border-left:0; }.journey-ready .journey-stage::before { display:none; }.journey-ready .journey-stage:first-child { align-items:start; padding-top:2rem; }.journey-ready .journey-footnote { grid-column:1/-1; }
+}
+</style>

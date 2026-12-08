@@ -1,0 +1,23 @@
+---
+/*
+ * The apex holding page — the second output of this one build (§10.1).
+ *
+ * Scaffolding: §9.5's copy and the visual pass's treatment are task 9.1's, and
+ * this file is what they are written into. What is already true of it and must
+ * stay true: one screen, no navigation, no feature claim, no download control,
+ * no sign-up, the provider block in its beta form, and indexable — it is the
+ * one host that should be found under the product's name.
+ *
+ * It is built from src-apex/ into dist-apex/ and shares no page with the site.
+ */
+import IdentityMark from '../../src/components/IdentityMark.astro'
+import BaseLayout from '../../src/layouts/BaseLayout.astro'
+import { entity } from '../../src/lib/entity.mjs'
+import '../../src/styles/site.css'
+import '../../src/styles/body.css'
+import '../../src/styles/pages.css'
+---
+
+<BaseLayout title={entity.name}>
+  <div class="marketing-body"><div class="holding wrap"><div class="holding-mark"><IdentityMark animated /></div><h1 class="t-hero">{entity.name}</h1><p class="t-lede">A personal AI assistant for your work, on your own Mac.</p><p class="t-small">The beta is closed. This site opens when it is ready.</p></div></div>
+</BaseLayout>

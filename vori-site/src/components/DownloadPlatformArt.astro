@@ -1,0 +1,20 @@
+---
+import PlatformLogo from './PlatformLogo.astro'
+const {platform}=Astro.props
+---
+<div class="platform-art" aria-hidden="true">
+ <div class="platform-halo"></div>
+ <div class:list={['platform-object',`device-${platform}`]}><div class="device-window"><div class="device-title"><i></i><i></i><i></i></div>{platform==='linux'?<div class="terminal-lines"><b>›_</b><span></span><span></span></div>:<div class="window-workspace"><aside></aside><div><i></i><i></i><i></i></div></div>}{platform==='mac'&&<div class="device-dock"><i></i><i></i><i></i><i></i></div>}{platform==='windows'&&<div class="device-taskbar"><i></i><i></i><i></i></div>}</div><span class="platform-badge"><PlatformLogo platform={platform}/></span></div>
+ <div class="platform-plinth"></div>
+</div>
+<style>
+.platform-art { position:relative; height:160px; width:100%; isolation:isolate; }
+.platform-halo { position:absolute; inset:12px -5px 0; border-radius:50%; background:radial-gradient(ellipse,#a8ba7345,transparent 65%); }
+.platform-object { position:absolute; left:calc(50% - 52px); top:20px; display:grid; place-items:center; width:104px; height:104px; border:1px solid #b3c19188; border-radius:25px; background:linear-gradient(140deg,#afbf8f66,#263f2c); box-shadow:5px 8px 0 #152c1d,12px 17px 24px #0005,inset 0 1px #e0ebc488; transform:perspective(600px) rotateY(-10deg) rotate(-7deg); }
+.device-window { width:85px; height:87px; overflow:hidden; border:1px solid #d2dfad88; border-radius:9px; background:linear-gradient(150deg,#719170,#344e3b); box-shadow:2px 4px 8px #0005; }.device-title { display:flex; gap:3px; height:15px; align-items:center; padding-inline:6px; border-bottom:1px solid #ffffff22; }.device-title i { width:3px; height:3px; background:#dce5bf; border-radius:50%; }.window-workspace { display:flex; gap:7px; height:48px; padding:7px; }.window-workspace aside { width:14px; border-radius:2px; background:#b5c89955; }.window-workspace>div { flex:1; }.window-workspace i,.terminal-lines span { display:block; height:3px; background:#d3dfb8; margin-bottom:7px; border-radius:2px; }.window-workspace i:nth-child(2) { width:60%; }.device-dock,.device-taskbar { display:flex; gap:4px; justify-content:center; padding:4px; }.device-dock i,.device-taskbar i { width:6px; height:6px; border-radius:2px; background:#dce6c9; }.device-windows .device-window { border-radius:3px; background:linear-gradient(135deg,#8da880,#334d3c); }.device-windows .device-title { justify-content:flex-end; }.device-windows .device-title i { border-radius:0; }.device-taskbar { background:#142a21; }.device-linux .device-window { background:linear-gradient(135deg,#283b2a,#10251a); }.terminal-lines { padding:6px 8px; color:#cfdfad; }.terminal-lines b { display:block; font-family:var(--mono); font-size:var(--text-feature); margin-bottom:5px; }.terminal-lines span:last-child { width:55%; }
+.platform-badge { position:absolute; display:grid; place-items:center; width:42px; height:42px; right:-14px; bottom:-9px; border:1px solid #a9ba88; border-radius:13px; background:linear-gradient(135deg,#789263,#38503b); box-shadow:3px 5px 0 #1c3122,0 8px 12px #0003,inset 0 1px #d2dfad66; }.platform-badge :global(img) { width:24px; height:24px; }
+.platform-plinth { position:absolute; z-index:-1; width:140px; height:43px; left:calc(50% - 70px); bottom:1px; border:1px solid #738e5666; border-radius:50%; background:radial-gradient(ellipse,#182d1b,#29412d33 60%,transparent); transform:rotate(-7deg); }
+@media(prefers-reduced-motion:no-preference) { .platform-object { animation:platform-breathe var(--loop-settle) var(--ease-in-out) infinite; } }
+@keyframes platform-breathe { 0%,100% { translate:0 0; } 50% { translate:0 -5px; } }
+@media(max-width:1100px) { .platform-art { height:139px; }.platform-object { width:88px; height:88px; left:calc(50% - 44px); border-radius:22px; }.platform-app { width:66px; height:66px; border-radius:14px; }.platform-badge { width:35px; height:35px; right:-10px; bottom:-7px; border-radius:11px; }.platform-badge :global(img) { width:21px; height:21px; }.platform-plinth { width:114px; height:36px; left:calc(50% - 57px); } }
+</style>

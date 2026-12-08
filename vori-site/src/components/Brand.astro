@@ -1,0 +1,21 @@
+---
+// The Ginu lockup, locked and mirrored from the app
+// (vori-web/src/components/GinuLockup.tsx): the face ◉‿◉, GINU in Syncopate
+// Bold, and the raised orange BETA tag, which is part of the artwork. One word,
+// so the face-to-G gap equals the letter gap (.22em tracking). Syncopate sits
+// high in its line box, so face and name are nudged in em to share a centre line.
+const { beta = true } = Astro.props
+---
+<a class="brand" href="/" aria-label="Ginu — home">
+  <span class="brand-face" aria-hidden="true">◉‿◉</span>
+  <span class="brand-name" aria-hidden="true">Ginu</span>
+  {beta && <span class="brand-beta t-lockup-beta" aria-hidden="true">beta</span>}
+</a>
+<style>
+.brand { display:inline-flex; align-items:center; gap:.22em; font-size:var(--text-feature); text-decoration:none; line-height:1; min-height:44px; color:var(--ink); }
+.brand-face { font-family:var(--mono); font-size:var(--text-small); font-weight:600; line-height:1; transform:translateY(-.08em); }
+.brand-name { font-family:'Syncopate',sans-serif; font-size:var(--text-prose); font-weight:700; text-transform:uppercase; letter-spacing:.22em; line-height:1; transform:translateY(.12em); }
+/* Same clear gap before the tag as the app's GinuLockup (~1px past the U's letter box), in the wordmark's em so it scales. */
+.brand-name:has(+ .brand-beta) { margin-right:-.4em; }
+.brand-beta { padding:1px 3px; border:1px solid var(--accent); border-radius:2px; background:color-mix(in srgb,var(--accent) 8%,transparent); color:var(--accent); font-family:var(--mono); font-weight:500; text-transform:uppercase; letter-spacing:.06em; line-height:1; user-select:none; transform:translateY(-8px); }
+</style>

@@ -1,0 +1,26 @@
+---
+/**
+ * The live voice in the hero: a waveform drawn from a synthetic signal, and a
+ * glow behind the headline that breathes off the same signal. Nothing here
+ * listens — no microphone, no audio — it is a picture of a conversation in
+ * progress. Static HTML shows one resting frame; scripts/pulse.ts animates it
+ * when motion is allowed and the hero is on screen.
+ *
+ * There is deliberately no pause control. This ran with one and it read as a
+ * media player the hero does not have — the thing is scenery, not something to
+ * operate. The pause-or-stop accessibility rule is what that control usually
+ * answers for, and it is still answered here: the canvas is aria-hidden, so
+ * nothing about the page's meaning lives in it, and prefers-reduced-motion
+ * stops the animation dead
+ * rather than merely slowing it. The animation also stops when the hero
+ * scrolls off screen or the tab is hidden, which is pulse.ts's own doing.
+ */
+---
+<div class="voice-pulse" data-voice-pulse aria-hidden="true">
+  <canvas class="pulse-wave" width="960" height="120"></canvas>
+</div>
+<style>
+.voice-pulse { position:relative; display:flex; justify-content:center; align-items:center; width:min(100%,480px); height:60px; margin:.5rem auto 1.25rem; }
+.pulse-wave { display:block; width:100%; height:100%; mask-image:linear-gradient(90deg,transparent,black 12%,black 88%,transparent); }
+@media(max-width:700px) { .voice-pulse { height:48px; margin-block:.5rem 1.25rem; width:min(100%,360px); } }
+</style>

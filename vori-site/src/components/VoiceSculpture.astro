@@ -1,0 +1,35 @@
+---
+const ribs = [76,130,202,276,330,350,318,258,188,124,74]
+---
+<div class="voice-sculpture" aria-hidden="true" data-story>
+  <svg viewBox="0 0 620 480" fill="none">
+    <defs>
+      <linearGradient id="voice-metal" x1="0" y1="0" x2="1" y2=".25" gradientUnits="objectBoundingBox"><stop stop-color="#182f29"/><stop offset=".18" stop-color="#537563"/><stop offset=".4" stop-color="#d9ebcb"/><stop offset=".53" stop-color="#91b49c"/><stop offset=".7" stop-color="#35554a"/><stop offset="1" stop-color="#0e211b"/></linearGradient>
+      <linearGradient id="voice-edge"><stop stop-color="#dcf4d3"/><stop offset="1" stop-color="#5b8470" stop-opacity="0"/></linearGradient>
+      <radialGradient id="voice-aura"><stop stop-color="#7dba8c" stop-opacity=".23"/><stop offset="1" stop-color="#7dba8c" stop-opacity="0"/></radialGradient>
+      <radialGradient id="voice-shadow"><stop stop-color="#000" stop-opacity=".9"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="312" cy="238" rx="280" ry="235" fill="url(#voice-aura)"/>
+    <g stroke="#a7bfa0" stroke-opacity=".13"><ellipse cx="310" cy="394" rx="272" ry="56"/><ellipse cx="310" cy="394" rx="224" ry="43"/><path d="M20 394h580M310 335v118"/></g>
+    <ellipse cx="310" cy="390" rx="215" ry="39" fill="url(#voice-shadow)"/>
+    <g class="voice-ribs">
+      {ribs.map((height,i)=><g class={`voice-rib rib-${i}`}>
+        <rect x={87+i*39} y={223-height/2} width="42" height={height} rx="21" fill="#061510" transform="translate(9 9)"/>
+        <rect x={87+i*39} y={223-height/2} width="42" height={height} rx="21" fill="url(#voice-metal)" stroke="#87ad94" stroke-opacity=".35"/>
+        <path d={`M${108+i*39} ${224-height/2} Q${89+i*39} ${224-height/2} ${89+i*39} ${245-height/2} V${202+height/2}`} stroke="url(#voice-edge)" stroke-width="1.5"/>
+      </g>)}
+    </g>
+    <g stroke="#b9d6b3" stroke-opacity=".45"><path d="M40 91h24m-12-12v24M547 331h24m-12-12v24"/><circle cx="527" cy="111" r="4"/><circle cx="66" cy="303" r="2"/></g>
+  </svg>
+</div>
+<style>
+.voice-sculpture { position:relative; width:100%; filter:drop-shadow(0 28px 22px #0004); }
+.voice-sculpture svg { display:block; width:100%; height:auto; overflow:visible; }
+.voice-ribs { transform:rotate(-12deg); transform-origin:310px 235px; }
+@media(prefers-reduced-motion:no-preference) {
+ .voice-rib { transform-origin:310px 223px; animation:voice-material var(--loop-settle) var(--ease-in-out) infinite paused; }
+ [data-story-motion=running] .voice-rib { animation-play-state:running; }
+ .rib-0,.rib-3,.rib-6,.rib-9 { animation-delay:-1s; }.rib-1,.rib-4,.rib-7,.rib-10 { animation-delay:-2s; }.rib-2,.rib-5,.rib-8 { animation-delay:-3s; }
+}
+@keyframes voice-material { 0%,100% { transform:translateY(0) scaleY(1); } 50% { transform:translateY(-8px) scaleY(.92); } }
+</style>

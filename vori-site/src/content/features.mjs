@@ -1,0 +1,25 @@
+// What Ginu includes. Ginu is free; there is one version and no plans to pick between.
+const definitions = {
+  voice: { label: 'Two-way voice conversation', note: 'Recognition and speech both run on your computer. No speech server, no per-minute charge.' },
+  interrupt: { label: 'Interrupt and type alongside voice', note: 'The microphone stays open while Ginu speaks, so cutting in stops it mid-sentence.' },
+  engine: { label: 'Your own CLI account', note: 'Claude Code, Codex or Gemini. Ginu drives the one you pick and adds nothing to its cost.' },
+  desktop: { label: 'Desktop app and local browser interface', note: 'One session; the browser interface is the same app served from your own machine.' },
+  work: { label: 'Projects, products and task lists', note: 'A product is what you keep owning; a project is one effort that moves it forward.' },
+  delegation: { label: 'Background agents', note: 'Each worker runs in its own git worktree and branch, with its terminal on screen.' },
+  attention: { label: 'Attention and permission decisions', note: 'Permission asks and irreversible actions wait in one place instead of scrolling past.' },
+  memory: { label: 'Local memory vault you own', note: 'Notes in files on your disk, with the belief each one replaced kept beside it.' },
+  dreamer: { label: 'The memory dreamer', note: 'Reads back through your session logs and folds what it finds into memory. It runs by itself when you go quiet, or on demand. Changes that need your say wait for you.' },
+  scratchpad: { label: 'Diagrams and code review in Scratchpad', note: 'The side panel for what speech cannot carry: a diagram, a diff, an agent’s terminal.' },
+  shell: { label: 'Persistent terminal sessions', note: 'tmux sessions on the Ginu host, so they survive closing the page. Requires tmux.' },
+  vocabulary: { label: 'Your vocabulary', note: 'Bias the transcriber toward a name it mishears, and teach it how to say it back.' },
+  skills: { label: 'Reusable skills', note: 'A procedure written once — Ginu stores it, your CLI runs it.' },
+  agents: { label: 'Custom agent definitions', note: 'A role rather than a task: instructions, tier, tools, and when to choose it.' },
+  surfaces: { label: 'Custom visual surfaces', note: 'A named renderer Ginu fills with data, authored by conversation and shown sandboxed.' },
+  integrations: { label: 'Tool integrations', note: 'An MCP server or a command. The definition holds credential slots, never values.' },
+  triggers: { label: 'Triggers and hooks', note: 'Watch a schedule or event and file a task. Read and edit only; voice creation is not connected yet.' },
+  workflows: { label: 'Workflow canvas and run history', note: 'Steps joined into one resumable job. Edit existing ones; voice creation and trigger launch are not connected yet.' },
+  packs: { label: 'Extension packs', note: 'Move a set of extensions as one bundle. Credential-shaped values are left out.' },
+  remote: { label: 'Remote access from phone or laptop', note: 'A time-limited pairing window onto the session running on your computer.' },
+  commercial: { label: 'Commercial use', note: 'Use Ginu in paid work and business projects.' },
+}
+export const features = Object.freeze(Object.entries(definitions).map(([id, def]) => Object.freeze({ id, ...def })))

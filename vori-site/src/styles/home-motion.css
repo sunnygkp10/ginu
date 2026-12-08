@@ -1,0 +1,4 @@
+/* Native scrolling; content determines the height of every section. */
+html[data-home-enhanced] [data-arrival] { opacity:0; transform:translateY(18px); transition:opacity var(--dur-arrival) var(--ease-out),transform var(--dur-arrival) var(--ease-out); }
+html[data-home-enhanced] [data-arrived] [data-arrival] { opacity:1; transform:none; }
+@media(prefers-reduced-motion:reduce) { html[data-home-enhanced] [data-arrival] { opacity:1; transform:none; } }

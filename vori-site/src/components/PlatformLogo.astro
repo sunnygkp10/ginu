@@ -1,0 +1,10 @@
+---
+import apple from '../assets/platforms/apple.svg?url'
+import android from '../assets/platforms/android.svg?url'
+import linux from '../assets/platforms/linux.svg?url'
+import windows from '../assets/platforms/windows.svg?url'
+const {platform}=Astro.props
+const marks={mac:apple,iphone:apple,android,linux,windows,'windows-arm64':windows}
+---
+<img class="platform-logo" src={marks[platform]} alt="" width="28" height="28" />
+<style>.platform-logo { width:28px; height:28px; object-fit:contain; filter:invert(1); flex-shrink:0; }</style>

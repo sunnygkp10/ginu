@@ -1,0 +1,95 @@
+/*
+ * Scaffolding only. The visual language — layout, colour, spacing, motion, the
+ * typeface, the whole system — is the visual pass's call (design §11.5), and
+ * everything in this file is expected to be replaced by it. What is here is
+ * the minimum a page needs to render legibly and accessibly before that
+ * happens: a reset, the system font stack, and the two utilities the layout
+ * depends on.
+ *
+ * Nothing here is inherited from another package (design §11).
+ */
+
+@import './type.css';
+@import './motion.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter:stable;
+  scroll-padding-top:6rem;
+}
+
+body {
+  margin: 0;
+  font-family:var(--sans);
+  font-size: var(--text-prose);
+  line-height: 1.6;
+  color: canvastext;
+  background: canvas;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Every page passes at 390 px with no horizontal scroll (§11.4 item 15). */
+main,
+header,
+footer {
+  overflow-wrap: break-word;
+}
+
+/* Skip link to content (§11.4 item 12). Visible the moment it has focus. */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 0.5rem 0.75rem;
+  background: canvas;
+  color: canvastext;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+/* A text equivalent that carries information without occupying space. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media(prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
+
+/* Native scrolling, with one thin treatment for the page, rails and code regions. */
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width:thin; scrollbar-color:var(--rule) transparent; } }
+::-webkit-scrollbar { width:3px; height:3px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--rule); border-radius:8px; }
+::-webkit-scrollbar-thumb:hover { background:var(--muted); }
+::-webkit-scrollbar-corner { background:transparent; }
+:where(section[id],h1[id],h2[id],h3[id],[data-claim]) { scroll-margin-top:calc(var(--header-height) + 2rem); }
+
+/* Same-origin page changes use a short dissolve where the browser supports it. */
+@view-transition { navigation:auto; }
+::view-transition-old(root),::view-transition-new(root) { animation-duration:var(--dur-reveal); animation-timing-function:var(--ease-out); }

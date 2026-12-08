@@ -1,0 +1,40 @@
+---
+// The desktop download page's optional "who's installing" field: one email
+// address, posted as kind=install to the enquiries endpoint, which keeps it.
+// It never stands between a visitor and the command: the command, Copy and the
+// QR codes all work whether or not this is filled in. Rendered only when
+// forms.json `installEmail` (or VORI_SITE_INSTALL_EMAIL=1) turns it on, because
+// the privacy notice has to describe keeping the address before it may be kept.
+import { enquiriesEndpoint, formConfig as config } from '../lib/form-config.mjs'
+import Icon from './Icon.astro'
+---
+<form class="install-email" action={enquiriesEndpoint} method="post" data-enquiry="install" data-method={config.method} data-timeout={config.timeoutMs} data-consent-version={config.installConsentVersion}>
+ <input type="hidden" name="kind" value="install" />
+ <label class="install-email-label t-small" for="install-email">Your email <span>(optional)</span></label>
+ <div class="install-email-row">
+  <input id="install-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" required />
+  <button class="button" type="submit"><span data-submit-label>Add</span><span class="spinner" aria-hidden="true"></span><Icon name="arrow-right" /></button>
+ </div>
+ <span class="field-error t-small" id="install-email-error"></span>
+ <p class="form-purpose t-fine">So we know who installs Ginu and can reach you if your install needs help. Not a mailing list. The command below works either way. <a href="/privacy">Privacy notice</a></p>
+ <div class="form-result t-small" aria-live="polite" aria-atomic="true" tabindex="-1"><strong data-result-title></strong> <span data-result-copy></span></div>
+</form>
+<style>
+.install-email { display:grid; gap:.5rem; margin-bottom:1.25rem; padding-bottom:1.25rem; border-bottom:1px solid var(--soft-rule); }
+.install-email-label { color:var(--ink); font-weight:500; }.install-email-label span { color:var(--muted); font-weight:400; }
+.install-email-row { display:flex; gap:.5rem; }
+.install-email input { flex:1; min-width:0; min-height:44px; padding:.5rem .9rem; font:inherit; color:var(--ink); background:var(--ground); border:1px solid var(--soft-rule); border-radius:10px; transition:border-color var(--dur-control) var(--ease-out); }
+.install-email input::placeholder { color:var(--muted); opacity:.8; }.install-email [aria-invalid=true] { border-color:#f3a091; }
+.install-email button { flex:none; min-height:44px; gap:.6rem; cursor:pointer; }.install-email button:disabled { cursor:wait; opacity:.65; }.install-email button :global(svg) { width:16px; height:16px; }
+.field-error { color:#f3a091; }.field-error:empty { display:none; }
+.form-purpose { color:var(--muted); margin:0; }
+.form-result { display:none; color:var(--muted); }.form-result strong { color:var(--ink); font-weight:600; }
+.install-email[data-state=success] .form-result,.install-email[data-state=error] .form-result { display:block; }
+.install-email[data-state=success] .install-email-row,.install-email[data-state=success] .form-purpose,.install-email[data-state=success] .install-email-label { display:none; }
+.install-email[data-state=error] .form-result strong { color:#f3a091; }
+.spinner { display:none; width:14px; height:14px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; }.install-email[aria-busy=true] .spinner { display:inline-block; }.install-email[aria-busy=true] button :global(svg) { display:none; }
+@media(prefers-reduced-motion:no-preference) { .install-email[aria-busy=true] .spinner { animation:install-spin var(--dur-settle) linear infinite; } }
+@keyframes install-spin { to { transform:rotate(360deg); } }
+/* A phone has its own email form at the top of the page; one is enough. */
+@media(max-width:700px) { .install-email { display:none; } }
+</style>

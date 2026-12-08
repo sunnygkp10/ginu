@@ -1,0 +1,61 @@
+{
+  "_comment": "The site-shaped manifest for the published 0.2.x and 0.3.x line, plus the 0.4.0 notes. Real versions, dates and notes (lifted from CHANGELOG.md); the 0.3.3 Mac, Windows x64 and Windows Arm checksums and sizes are those of the published builds. It is NOT the default source: point a build at it with VORI_SITE_MANIFEST until the release command publishes a manifest the site can read (notes/manifest-schema-reconciliation.md). Mac and Windows (x64 and Arm) 0.3.3 exist; the site never claims another platform. Versions before 0.3.3 list no builds. 0.4.0 lists no builds here: its installers join this file when the release command publishes them, so the site never claims one before it exists.",
+  "schema": 1,
+  "versions": [
+    {
+      "version": "0.4.0",
+      "released": "2026-11-16",
+      "notes": "notes/0.4.0.md",
+      "platforms": {}
+    },
+    {
+      "version": "0.3.3",
+      "released": "2026-10-06",
+      "notes": "notes/0.3.3.md",
+      "platforms": {
+        "mac": {
+          "url": "/releases/0.3.3/Ginu-0.3.3-aarch64.dmg",
+          "sha256": "2b8ac94b9f9e5df55fe5ec5c9d0eca620d7b630770ec2ae9b8542c70380d0c80",
+          "size_bytes": 465696941,
+          "min_os": "14.0",
+          "hardware": "Apple silicon"
+        },
+        "windows": {
+          "url": "/releases/0.3.3/Ginu-0.3.3-x86_64-setup.exe",
+          "sha256": "41a8bd8e9a7f466f756d05db32586dd0db4408f6053ac80f8b105ae890a91ca2",
+          "size_bytes": 292518604,
+          "min_os": "10.0.17763",
+          "hardware": "64-bit Intel or AMD"
+        },
+        "windows-arm64": {
+          "url": "/releases/0.3.3/Ginu-0.3.3-aarch64-setup.exe",
+          "sha256": "7b598fa15d2413741fcf05a1341582ad92da30b2f3f0da00fa6be1c69a9833cb",
+          "size_bytes": 194295403,
+          "min_os": "10.0.22000",
+          "hardware": "Windows on Arm"
+        }
+      },
+      "unavailable": {
+        "linux": "Linux is not available yet — it arrives with the cross-platform release."
+      }
+    },
+    {
+      "version": "0.3.2",
+      "released": "2026-10-05",
+      "notes": "notes/0.3.2.md",
+      "platforms": {}
+    },
+    {
+      "version": "0.2.1",
+      "released": "2026-09-27",
+      "notes": "notes/0.2.1.md",
+      "platforms": {}
+    },
+    {
+      "version": "0.2.0",
+      "released": "2026-09-26",
+      "notes": "notes/0.2.0.md",
+      "platforms": {}
+    }
+  ]
+}
