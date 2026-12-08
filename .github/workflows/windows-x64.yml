@@ -1,0 +1,301 @@
+# The Windows x64 installer on a GitHub-hosted windows-latest runner: the
+# CodeBuild lane (scripts/buildspec_windows_runtime.yml) moved to Actions for
+# 0.4.0, using windows-arm64.yml's steps where the two agree. The x64 lane
+# ships without the bundled canceller, as the CodeBuild lane did.
+#
+#   vc_redist.x64 -> web build -> runtime tree -> tauri build (nsis)
+#   -> version check -> launch smoke -> upload the installer as an artifact
+#
+# Builds only. Nothing here publishes; release_platform.py signs and merges
+# the installer into a live release from the Mac.
+name: windows-x64
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ["build/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-x64-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  UV_VERSION: "0.12.5"
+  VORI_GIT_COMMIT: ${{ github.sha }}
+
+jobs:
+  build:
+    name: "windows-x64 installer"
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable Windows long path support
+        id: longpaths
+        run: |
+          New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" `
+            -Name "LongPathsEnabled" -Value 1 -PropertyType DWord -Force | Out-Null
+
+      - uses: astral-sh/setup-uv@v6
+        id: setup_uv
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - uses: pnpm/action-setup@v4
+        id: setup_pnpm
+        # version comes from root package.json `packageManager`
+
+      - uses: actions/setup-node@v4
+        id: setup_node
+        with:
+          node-version: "22"
+
+      # The runtime redistributable, x64 build, as the x64 buildspec's
+      # vc_redist step. Its System32 DLLs are what bundle_windows_crt_runtime
+      # copies into the tree, so a machine with no redistributable can still
+      # load the speech DLLs (VCRUNTIME140_1.dll, the 0x7e failure).
+      - name: Install vc_redist.x64.exe
+        id: vcredist
+        run: |
+          $ErrorActionPreference = "Stop"
+          Invoke-WebRequest -Uri https://aka.ms/vs/17/release/vc_redist.x64.exe -OutFile vc_redist.x64.exe
+          $proc = Start-Process -FilePath .\vc_redist.x64.exe -ArgumentList @('/install', '/quiet', '/norestart') -PassThru
+          if (-not $proc.WaitForExit(300000)) { throw "vc_redist.x64.exe did not exit within 5 minutes" }
+          # 1638 = a newer redistributable is already installed; 3010 = reboot wanted. Both fine.
+          if (@(0, 1638, 3010) -notcontains $proc.ExitCode) {
+            throw "vc_redist.x64.exe failed with exit code $($proc.ExitCode)"
+          }
+          Write-Host "vc_redist.x64.exe exit $($proc.ExitCode)"
+          foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
+            $p = Join-Path $env:SystemRoot "System32\$dll"
+            if (-not (Test-Path $p)) { throw "$dll missing from System32 after the redistributable install" }
+            Write-Host "present: $p"
+          }
+
+      - name: pnpm install and generated-file checks
+        id: pnpm_install
+        run: |
+          $ErrorActionPreference = "Stop"
+          pnpm install --frozen-lockfile
+          if ($LASTEXITCODE -ne 0) { throw "pnpm install failed" }
+          pnpm run generate:check
+          if ($LASTEXITCODE -ne 0) { throw "generate:check failed" }
+          pnpm run version:check
+          if ($LASTEXITCODE -ne 0) { throw "version:check failed" }
+
+      - name: Build vori-web
+        id: web
+        run: |
+          pnpm --filter vori-web build
+          if ($LASTEXITCODE -ne 0) { throw "vori-web build failed" }
+
+      - name: Build the runtime tree (windows-x64)
+        id: runtime
+        run: |
+          # As scripts/buildspec_windows_runtime.yml: the x64 lane ships without the
+          # bundled canceller, and the runner has no avicap32 capture DLL.
+          $env:VORI_SMOKE_ALLOW_AVICAP32_GAP = "1"
+          $env:VORI_ALLOW_MISSING_APM = "1"
+          uv run --no-project --python 3.12 python scripts/runtime_tree.py windows --out build/runtime/windows-x64
+          if ($LASTEXITCODE -ne 0) { throw "runtime_tree.py windows refused" }
+          $py = Get-ChildItem build/runtime/windows-x64/runtime -Filter python.exe -Recurse | Select-Object -First 1
+          if (-not $py) { throw "no python.exe in the runtime tree" }
+
+      - name: "pnpm tauri build --bundles nsis (x64)"
+        id: tauri
+        run: |
+          $ErrorActionPreference = "Stop"
+          $overlay = (Resolve-Path build\runtime\windows-x64\tauri.runtime.json).Path
+          Push-Location vori-desktop
+          pnpm tauri build --bundles nsis --config $overlay
+          $rc = $LASTEXITCODE
+          Pop-Location
+          if ($rc -ne 0) { throw "tauri build failed ($rc)" }
+          $exe = Get-ChildItem vori-desktop\src-tauri\target\release\bundle\nsis -Filter *.exe -Recurse |
+            Select-Object -First 1
+          if (-not $exe) { throw "tauri build reached no NSIS installer" }
+          $hash = (Get-FileHash -Algorithm SHA256 $exe.FullName).Hash.ToLower()
+          Write-Host "installer: $($exe.Name) size=$($exe.Length) sha256=$hash"
+          "INSTALLER=$($exe.FullName)" | Add-Content $env:GITHUB_ENV
+          "INSTALLER_NAME=$($exe.Name)" | Add-Content $env:GITHUB_ENV
+          "INSTALLER_SHA256=$hash" | Add-Content $env:GITHUB_ENV
+
+      - name: Installer reports the release version
+        id: version
+        run: |
+          $ErrorActionPreference = "Stop"
+          $want = (Select-String -Path vori/__init__.py -Pattern '^__version__\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $fv = (Get-Item $env:INSTALLER).VersionInfo
+          Write-Host "want $want; file name $env:INSTALLER_NAME; ProductVersion $($fv.ProductVersion); FileVersion $($fv.FileVersion)"
+          if ($env:INSTALLER_NAME -notmatch [regex]::Escape("_$want`_")) { throw "installer name does not carry $want" }
+          if ("$($fv.ProductVersion)" -notmatch "^$([regex]::Escape($want))") { throw "installer ProductVersion is not $want" }
+
+      # Install silently (NSIS currentUser -> %LOCALAPPDATA%\vori), then two
+      # checks: the app stays up 10 s (the Win+Shift+M class of startup panic
+      # the x64 lane's smoke was written for), and the bundled runtime python
+      # imports the speech stack with the loader's restricted search.
+      - name: Launch smoke (silent install, start app, import speech stack)
+        id: smoke
+        run: |
+          $ErrorActionPreference = "Stop"
+          $install = Start-Process -FilePath $env:INSTALLER -ArgumentList @('/S', '/CurrentUser') -PassThru -Wait
+          if ($install.ExitCode -ne 0) { throw "silent install failed with exit code $($install.ExitCode)" }
+          # Since the Ginu rename the product dir is Ginu and the binary ginu-desktop.exe.
+          $found = Get-ChildItem -Path $env:LOCALAPPDATA -Include ginu-desktop.exe, vori-desktop.exe -Recurse -Depth 3 -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $found) {
+            Get-ChildItem -Path $env:LOCALAPPDATA -Depth 2 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName }
+            throw "installer reported success but no ginu-desktop.exe or vori-desktop.exe is under $env:LOCALAPPDATA"
+          }
+          $app = $found.FullName
+          $root = $found.DirectoryName
+
+          $py = Get-ChildItem $root -Filter python.exe -Recurse | Select-Object -First 1
+          if (-not $py) { throw "no bundled python.exe under $root" }
+          Write-Host "bundled python: $($py.FullName)"
+          foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            if (-not (Test-Path (Join-Path $py.DirectoryName $dll))) { throw "$dll not installed beside the bundled python.exe" }
+          }
+          $code = "import platform, importlib; print('machine:', platform.machine()); " +
+                  "[importlib.import_module(m) for m in ('sounddevice','torch','transformers','onnxruntime','tokenizers','vori.inference.backends.stt_torch_whisper','vori.inference.backends.stt_whisper_onnx','vori.inference.backends.tts_kokoro_onnx')]; " +
+                  "print('speech stack imports ok')"
+          & $py.FullName -I -c $code
+          if ($LASTEXITCODE -ne 0) { throw "the bundled runtime failed to import the speech stack (exit $LASTEXITCODE)" }
+          # The remote DTLS handshake, both roles, through aiortc's own
+          # context: the self-built cryptography wheel crashed here on a
+          # Surface and the
+          # import check above could not see it.
+          & $py.FullName -I -m vori.remote.selftest
+          if ($LASTEXITCODE -ne 0) { throw "the bundled runtime failed the remote DTLS self-test (exit $LASTEXITCODE)" }
+
+          # A fresh runner has never shown the terms gate, and until an
+          # agreement is on record the shell spawns nothing (supervisor.rs
+          # Stage::Gate), so /health would never answer. Write ~/.vori/first-run.json
+          # exactly as accept_agreement does, from the same legal.json the
+          # build embedded (version and sha256 must match or the gate
+          # re-presents). Reporting is recorded as declined so CI sends nothing.
+          # No prerequisite step blocks the spawn: start_session_async goes
+          # straight to attach_or_spawn with the bundled runtime.
+          $legal = Get-Content -Raw "vori-web/src/screens/onboarding/legal/legal.json" | ConvertFrom-Json
+          $now = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+          $record = [ordered]@{
+            schema = 1
+            agreement = [ordered]@{ version = $legal.terms.version; sha256 = $legal.terms.sha256; accepted_at = $now; app_version = "ci-smoke"; declined_at = $null }
+            privacy_notice = [ordered]@{ version = $legal.privacy.version; sha256 = $legal.privacy.sha256 }
+            reporting = [ordered]@{ enabled = $false; disclosure_version = $legal.disclosure_version; decided_at = $now; app_version = "ci-smoke" }
+            steps = [ordered]@{ prereqs = "pending"; engine = "pending"; import = "pending"; finish = "pending" }
+          }
+          $voriHome = Join-Path $env:USERPROFILE ".vori"
+          New-Item -ItemType Directory -Force -Path $voriHome | Out-Null
+          [System.IO.File]::WriteAllText((Join-Path $voriHome "first-run.json"), ($record | ConvertTo-Json -Depth 5), [System.Text.UTF8Encoding]::new($false))
+          Write-Host "seeded accepted agreement at $voriHome\first-run.json"
+
+          $stderrLog = Join-Path $env:TEMP "vori-desktop-smoke-stderr.log"
+          $proc = Start-Process -FilePath $app -RedirectStandardError $stderrLog -PassThru
+          Start-Sleep -Seconds 10
+          $proc.Refresh()
+          if ($proc.HasExited) {
+            $stderr = if (Test-Path $stderrLog) { Get-Content $stderrLog -Raw } else { "(no stderr captured)" }
+            throw "vori-desktop.exe exited before the 10s smoke completed (exit $($proc.ExitCode)): $stderr"
+          }
+          Write-Host "vori-desktop.exe still running after 10s"
+
+          # The window is served from http://tauri.localhost and its socket is
+          # ws://127.0.0.1:8765/ws (connection.ts). The state server binds at
+          # boot with no audio device needed, so poll /health until it answers
+          # as vori, then prove the engine accepts the window's Origin. A
+          # refused Origin is what showed "this machine unreachable" on a real
+          # Surface while the alive-after-10s check above stayed green.
+          $http = [System.Net.Http.HttpClient]::new()
+          $http.Timeout = [TimeSpan]::FromSeconds(5)
+          $lastError = "no attempt made"
+          $healthy = $false
+          $deadline = (Get-Date).AddSeconds(180)
+          while ((Get-Date) -lt $deadline) {
+            $proc.Refresh()
+            if ($proc.HasExited) { throw "vori-desktop.exe exited while waiting for /health (exit $($proc.ExitCode))" }
+            try {
+              $health = $http.GetStringAsync("http://127.0.0.1:8765/health").GetAwaiter().GetResult() | ConvertFrom-Json
+              if ($health.app -eq "vori") { $healthy = $true; break }
+              $lastError = "/health answered with app=$($health.app)"
+            } catch {
+              $lastError = $_.Exception.Message
+            }
+            Start-Sleep -Seconds 2
+          }
+          if (-not $healthy) {
+            # Run 36814779622 failed here with a bare "connection refused" and
+            # nothing to say why: the engine's own log lives on the runner and
+            # dies with it. Print everything that could explain it before
+            # throwing, so the next red run is a diagnosis, not a guess.
+            Write-Host "::group::engine diagnostics"
+            foreach ($f in @((Join-Path $voriHome "logs\session.log"), (Join-Path $voriHome "logs\session.log.1"), (Join-Path $voriHome "logs\shell.log"), $stderrLog)) {
+              Write-Host "---- $f"
+              if (Test-Path $f) { Get-Content $f -Tail 120 } else { Write-Host "(absent)" }
+            }
+            Write-Host "---- logs dir"
+            Get-ChildItem (Join-Path $voriHome "logs") -ErrorAction SilentlyContinue | Format-Table Name, Length, LastWriteTime | Out-String | Write-Host
+            Write-Host "---- processes"
+            Get-Process python, vori-desktop -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, StartTime, CPU | Out-String | Write-Host
+            Write-Host "---- listeners"
+            Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -in 8765, 8766 } | Format-Table | Out-String | Write-Host
+            Write-Host "::endgroup::"
+            throw "engine never answered /health with app=vori within 180s; last error: $lastError"
+          }
+          Write-Host "engine /health answered as vori"
+
+          function Get-WsStatus($origin) {
+            $req = [System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::Get, "http://127.0.0.1:8765/ws")
+            [void]$req.Headers.TryAddWithoutValidation("Origin", $origin)
+            $resp = $http.SendAsync($req).GetAwaiter().GetResult()
+            [int]$resp.StatusCode
+          }
+          $okStatus = Get-WsStatus "http://tauri.localhost"
+          if ($okStatus -eq 403) { throw "engine refused the window's Origin http://tauri.localhost on /ws (403)" }
+          Write-Host "Origin http://tauri.localhost on /ws -> $okStatus (not refused)"
+          $evilStatus = Get-WsStatus "http://evil.example"
+          if ($evilStatus -ne 403) { throw "engine did not refuse Origin http://evil.example on /ws (got $evilStatus); the origin check is vacuous" }
+          Write-Host "Origin http://evil.example on /ws -> 403 (refused) -- launch smoke passed"
+          Stop-Process -Id $proc.Id -Force
+
+      - name: Upload the installer as an Actions artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: vori-windows-x64-installer
+          path: vori-desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+
+      - name: Job summary
+        if: ${{ always() }}
+        env:
+          OUTCOMES: >-
+            Enable long paths=${{ steps.longpaths.outcome }};
+            Set up uv=${{ steps.setup_uv.outcome }};
+            Set up pnpm=${{ steps.setup_pnpm.outcome }};
+            Set up node=${{ steps.setup_node.outcome }};
+            Install vc_redist.x64.exe=${{ steps.vcredist.outcome }};
+            pnpm install and checks=${{ steps.pnpm_install.outcome }};
+            Build vori-web=${{ steps.web.outcome }};
+            Runtime tree windows-x64=${{ steps.runtime.outcome }};
+            Tauri build x64=${{ steps.tauri.outcome }};
+            Version check=${{ steps.version.outcome }};
+            Launch smoke=${{ steps.smoke.outcome }};
+            Upload Actions artifact=${{ steps.upload.outcome }}
+        run: |
+          $lines = @("## windows-x64 build", "", "| Step | Outcome |", "|---|---|")
+          foreach ($pair in ($env:OUTCOMES -split ';')) {
+            $name, $outcome = $pair.Trim() -split '=', 2
+            if (-not $name) { continue }
+            if (-not $outcome) { $outcome = "skipped" }
+            $lines += "| $name | $outcome |"
+          }
+          if ($env:INSTALLER_NAME) { $lines += ""; $lines += "installer: ``$env:INSTALLER_NAME`` sha256 ``$env:INSTALLER_SHA256``" }
+          $lines -join "`n" | Add-Content $env:GITHUB_STEP_SUMMARY

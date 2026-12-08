@@ -1,0 +1,229 @@
+# B3 (item 11): build the win_arm64
+# wheels PyPI does not publish -- blis, pywhispercpp, cryptography -- from
+# sdist on a windows-11-arm runner, and upload them as one artifact.
+# The recipes are the ones spike run 36540880233 (windows-arm64-spike.yml on
+# task/armci2, head a4f9b212) proved 11/11; each is copied, not re-derived:
+#   * interpreter: the pinned python-build-standalone 20260901 CPython
+#     3.12.14 aarch64-pc-windows-msvc asset, hash-checked against the
+#     release's own SHA256SUMS (never uv's default Python);
+#   * blis: `pip wheel --no-deps --no-binary blis`, TEMP=C:\t (MAX_PATH);
+#   * pywhispercpp: same short TEMP, plus LLVM on PATH and
+#     CMAKE_ARGS='-T ClangCL' (whisper.cpp's ggml-cpu refuses plain MSVC on
+#     ARM);
+#   * cryptography: `rustup target add aarch64-pc-windows-msvc`, and a
+#     static OpenSSL built the way pyca builds the one in its own wheels
+#     (pyca/infra windows/openssl/build_openssl.bat: VC-WIN64-ARM, their
+#     flag set, OPENSSL_DIR + OPENSSL_STATIC=1). NOT vcpkg: its port picks
+#     VC-WIN64-CLANGASM-ARM (hand-written aarch64 assembly), a configuration
+#     upstream never ships, and the 3.6.4 wheel it produced killed vori on a
+#     Snapdragon X Surface with an access violation in SSL_read during the
+#     remote DTLS handshake.
+#     Upstream published official win_arm64 wheels only for 46.0.0-46.0.3
+#     and promoted them back to supported on main for 51.0.0 (pyca PR
+#     15350); once a release we can lock ships one, drop this leg.
+#
+# The cryptography leg then installs its own wheel with pyOpenSSL and runs
+# vori's DTLS self-test (vori/remote/selftest.py --dtls-only): the same
+# handshake aiortc runs, both roles, through the `recv` that crashed. The
+# spike and run 36543743526 only proved the wheel compiled.
+# `--no-binary` is package-scoped, never `:all:` (it forces build
+# dependencies to compile too, which is what timed blis out in round 3).
+#
+# Unlike the spike, a leg FAILS if no win_arm64 wheel comes out. If PyPI
+# starts shipping one, `pip wheel --no-binary` would still build from sdist
+# here; that is fine, the artifact is what we host either way.
+#
+# The artifact is not a pin. Adoption is by hand, see scripts/hosted_wheels.py:
+#   record --from <artifact>   (writes scripts/hosted_wheels_win_arm64.json)
+#   place  --from <artifact>   (checks it against the committed manifest and
+#                               copies into build/wheels/win_arm64/)
+# Wheels are binaries and are never committed.
+name: windows-arm64-wheels
+
+on:
+  workflow_dispatch:
+    inputs:
+      pywhispercpp_version:
+        description: "pywhispercpp version to build (blank = PyPI latest at run time)"
+        required: false
+        default: ""
+  push:
+    branches: [task/armwheels]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-arm64-wheels-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PBS_RELEASE: "20260901"
+  PBS_PYTHON: "3.12.14"
+  # pyca/infra cryptography-linux/openssl-version.sh -- the
+  # version and flags cryptography 50.0.2's own wheels are built with.
+  OPENSSL_VERSION: "openssl-4.0.3"
+  OPENSSL_SHA256: "325b5c806167c13b40b1ffeadfe0248197c00eccc4cf123ec1e28d2d2fd216d9"
+  OPENSSL_BUILD_FLAGS_WINDOWS: "no-zlib no-shared no-module no-comp no-apps no-docs no-sm2-precomp no-atexit"
+  PYOPENSSL_SPEC: "pyopenssl==26.4.0"
+
+jobs:
+  build:
+    name: "wheel: ${{ matrix.name }}"
+    runs-on: windows-11-arm
+    # Per-leg budgets from the spike (blis 20, pywhispercpp 20, cryptography
+    # 25 + 30 for the OpenSSL build + 5 rustup + 10 self-test) plus setup
+    # headroom.
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: blis, spec: "blis==1.3.3" }
+          - { name: pywhispercpp, spec: "" }
+          - { name: cryptography, spec: "cryptography==50.0.0" }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable Windows long path support
+        shell: pwsh
+        run: |
+          New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" `
+            -Name "LongPathsEnabled" -Value 1 -PropertyType DWord -Force | Out-Null
+
+      - name: Fetch the pinned CPython for aarch64-pc-windows-msvc (hash-verified)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $release = $env:PBS_RELEASE
+          $assetPlain = "cpython-$($env:PBS_PYTHON)+$release-aarch64-pc-windows-msvc-install_only.tar.gz"
+          $assetEncoded = $assetPlain.Replace("+", "%2B")
+          $base = "https://github.com/astral-sh/python-build-standalone/releases/download/$release"
+          Invoke-WebRequest -Uri "$base/$assetEncoded" -OutFile cpython-arm64.tar.gz
+          Invoke-WebRequest -Uri "$base/SHA256SUMS" -OutFile SHA256SUMS.txt
+          $match = Select-String -Path SHA256SUMS.txt -SimpleMatch -Pattern $assetPlain
+          if (-not $match) { throw "SHA256SUMS has no entry for $assetPlain -- refusing an unverified interpreter" }
+          $expected = ($match.Line -split '\s+')[0].ToLower()
+          $actual = (Get-FileHash -Algorithm SHA256 cpython-arm64.tar.gz).Hash.ToLower()
+          if ($actual -ne $expected) { throw "HASH MISMATCH for ${assetPlain}: expected $expected, got $actual" }
+          "verified sha256 $actual"
+          tar -xzf cpython-arm64.tar.gz
+          .\python\python.exe -c "import platform; print('machine:', platform.machine())"
+          .\python\python.exe -m pip --version 2>$null
+          if ($LASTEXITCODE -ne 0) { .\python\python.exe -m ensurepip --upgrade }
+          .\python\python.exe -m pip --version
+
+      - name: "rustup target add aarch64-pc-windows-msvc"
+        if: matrix.name == 'cryptography'
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          rustup target add aarch64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw "rustup target add failed" }
+
+      - name: "ARM64 OpenSSL, built the way pyca builds its own (VC-WIN64-ARM)"
+        if: matrix.name == 'cryptography'
+        timeout-minutes: 30
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tarball = "$($env:OPENSSL_VERSION).tar.gz"
+          Invoke-WebRequest -Uri "https://github.com/openssl/openssl/releases/download/$($env:OPENSSL_VERSION)/$tarball" -OutFile $tarball
+          $actual = (Get-FileHash -Algorithm SHA256 $tarball).Hash.ToLower()
+          if ($actual -ne $env:OPENSSL_SHA256) { throw "HASH MISMATCH for ${tarball}: expected $($env:OPENSSL_SHA256), got $actual" }
+          tar -xzf $tarball
+          choco install -y jom
+          if ($LASTEXITCODE -ne 0) { throw "choco install jom failed" }
+          where.exe perl
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          if (-not $vs) { throw "vswhere found no Visual Studio" }
+          $src = (Resolve-Path $env:OPENSSL_VERSION).Path
+          $env:CL = "/FS"
+          cmd /c "call `"$vs\VC\Auxiliary\Build\vcvarsall.bat`" arm64 && cd /d `"$src`" && perl Configure $($env:OPENSSL_BUILD_FLAGS_WINDOWS) VC-WIN64-ARM && jom"
+          if ($LASTEXITCODE -ne 0) { throw "OpenSSL build failed" }
+          $dest = "C:\openssl-arm64"
+          New-Item -ItemType Directory -Force -Path "$dest\lib" | Out-Null
+          Copy-Item "$src\libcrypto.lib", "$src\libssl.lib" "$dest\lib\"
+          Copy-Item "$src\include" "$dest\include" -Recurse
+          "OPENSSL_DIR=$dest" | Add-Content $env:GITHUB_ENV
+          "OPENSSL_STATIC=1" | Add-Content $env:GITHUB_ENV
+
+      - name: "pip wheel --no-deps --no-binary ${{ matrix.name }}"
+        timeout-minutes: 25
+        shell: pwsh
+        env:
+          SPEC: ${{ matrix.spec }}
+          NAME: ${{ matrix.name }}
+          PYWHISPERCPP_VERSION: ${{ inputs.pywhispercpp_version }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $spec = $env:SPEC
+          if ($env:NAME -eq "pywhispercpp") {
+            $version = $env:PYWHISPERCPP_VERSION
+            if (-not $version) {
+              $version = (Invoke-RestMethod -Uri "https://pypi.org/pypi/pywhispercpp/json").info.version
+            }
+            $spec = "pywhispercpp==$version"
+            $env:PATH = "C:\Program Files\LLVM\bin;$env:PATH"
+            $env:CMAKE_ARGS = "-T ClangCL"
+          }
+          # Short TEMP: MSBuild's FileTracker fails on MAX_PATH-length
+          # intermediates (run 36483594286).
+          New-Item -ItemType Directory -Force -Path C:\t | Out-Null
+          $env:TEMP = "C:\t"
+          $env:TMP = "C:\t"
+          "building $spec"
+          .\python\python.exe -m pip wheel --no-deps --no-binary $env:NAME $spec -w wheels --no-cache-dir
+          if ($LASTEXITCODE -ne 0) { throw "pip wheel failed for $spec" }
+          $built = @(Get-ChildItem wheels -Filter "*.whl")
+          if ($built.Count -ne 1 -or $built[0].Name -notmatch "win_arm64\.whl$") {
+            throw "expected exactly one win_arm64 wheel, got: $($built.Name -join ', ')"
+          }
+          $built | ForEach-Object { "$((Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower())  $($_.Name)" }
+
+      - name: "DTLS self-test against the built cryptography wheel"
+        if: matrix.name == 'cryptography'
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $wheel = (Get-ChildItem wheels -Filter "cryptography-*.whl")[0].FullName
+          .\python\python.exe -m pip install --no-cache-dir $wheel $env:PYOPENSSL_SPEC
+          if ($LASTEXITCODE -ne 0) { throw "could not install the built wheel with pyOpenSSL" }
+          # The wheel must carry the OpenSSL this job built, not one
+          # openssl-sys found somewhere else on the image.
+          $want = $env:OPENSSL_VERSION -replace '^openssl-', 'OpenSSL '
+          $have = .\python\python.exe -c "from cryptography.hazmat.backends.openssl.backend import backend; print(backend.openssl_version_text())"
+          "linked: $have"
+          if (-not $have.StartsWith($want)) { throw "the wheel links '$have', expected $want" }
+          .\python\python.exe vori\remote\selftest.py --dtls-only
+          if ($LASTEXITCODE -ne 0) { throw "DTLS self-test failed (exit $LASTEXITCODE): this wheel would crash or break remote" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.name }}
+          path: wheels/*.whl
+          if-no-files-found: error
+
+  collect:
+    name: "collect wheels + candidate manifest"
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheel-*
+          merge-multiple: true
+          path: out
+      - name: Write the candidate manifest (an observation, not a pin)
+        run: |
+          python3 scripts/hosted_wheels.py observe --from out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-arm64-wheels
+          path: |
+            out/*.whl
+            out/candidate-manifest.json
+          if-no-files-found: error

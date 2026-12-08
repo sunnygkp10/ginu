@@ -1,0 +1,146 @@
+# The Linux x64 AppImage and .deb on a GitHub-hosted ubuntu-22.04 runner: the
+# CodeBuild lane (scripts/buildspec_linux_runtime.yml) moved to Actions for
+# 0.4.0, step for step. 22.04 rather than latest so the AppImage's glibc floor
+# stays where 0.3.3's was.
+#
+#   apt deps -> web build -> portaudio (pinned) -> runtime tree
+#   -> tauri build (deb, appimage) -> deb checks -> glib strip -> version check
+#   -> upload both as artifacts
+#
+# Builds only. Nothing here publishes.
+name: linux-x64
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ["build/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-x64-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.12.5"
+  VORI_GIT_COMMIT: ${{ github.sha }}
+
+jobs:
+  build:
+    name: "linux-x64 AppImage and deb"
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System packages
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            librsvg2-dev patchelf file build-essential libssl-dev libgtk-3-dev \
+            libxdo-dev libportaudio2 libasound2-dev curl wget libfuse2
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: pnpm install, generated-file and version checks
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run generate:check
+          pnpm run version:check
+
+      - name: Build vori-web
+        run: pnpm --filter vori-web build
+
+      - name: PortAudio (pinned source build)
+        run: |
+          set -e
+          PA_TGZ=pa_stable_v190700_20210406.tgz
+          PA_SHA256=47efbf42c77c19a05d22e627d42873e991ec0c1357219c0d74ce6a2948cb2def
+          mkdir -p build/portaudio && cd build/portaudio
+          curl --proto '=https,http' -fsSL -o "$PA_TGZ" "http://files.portaudio.com/archives/$PA_TGZ"
+          echo "$PA_SHA256  $PA_TGZ" | sha256sum -c -
+          tar xzf "$PA_TGZ"
+          cd portaudio
+          ./configure --without-jack --enable-shared --disable-static --prefix="$PWD/../out"
+          make -j"$(nproc)" && make install
+          ls -l ../out/lib/libportaudio.so.2
+
+      - name: Build the runtime tree (linux)
+        run: |
+          export VORI_ALLOW_MISSING_APM=1 VORI_PORTAUDIO_SO="$PWD/build/portaudio/out/lib/libportaudio.so.2"
+          uv run --no-project --python 3.12 python scripts/runtime_tree.py linux --out build/runtime/linux-x64
+
+      - name: tauri build (deb, appimage)
+        run: |
+          export APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=1
+          overlay=$(cat build/runtime/linux-x64/tauri.runtime.json)
+          pnpm --filter vori-desktop exec tauri build -vv --bundles deb,appimage --config "$overlay"
+
+      - name: deb layout checks
+        run: |
+          set -e
+          deb=$(ls vori-desktop/src-tauri/target/release/bundle/deb/*.deb)
+          dpkg-deb --info "$deb"
+          dpkg-deb --contents "$deb" > /tmp/deb-contents.txt
+          grep -q 'usr/share/vori/runtime/bin/python3' /tmp/deb-contents.txt
+          grep -q 'usr/share/vori/runtime/lib/libportaudio.so.2' /tmp/deb-contents.txt
+          grep -q 'usr/share/applications/.*\.desktop' /tmp/deb-contents.txt
+          dpkg-deb --fsys-tarfile "$deb" | tar -xO --wildcards '*usr/share/applications/*.desktop' | grep -q 'x-scheme-handler/ginu'
+          echo "--- deb ok: $(basename "$deb")"
+
+      - name: Strip the glib family from the AppImage
+        run: |
+          set -e
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          cd vori-desktop/src-tauri/target/release/bundle/appimage
+          img=$(ls ./*.AppImage); chmod +x "$img"
+          "$img" --appimage-extract >/dev/null
+          curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+          find squashfs-root \( -name 'libglib-2.0.so*' -o -name 'libgobject-2.0.so*' -o -name 'libgio-2.0.so*' -o -name 'libgmodule-2.0.so*' -o -name 'libgthread-2.0.so*' \) -print -delete
+          left=$(find squashfs-root \( -name 'libglib-2.0.so*' -o -name 'libgobject-2.0.so*' -o -name 'libgio-2.0.so*' -o -name 'libgmodule-2.0.so*' -o -name 'libgthread-2.0.so*' \))
+          test -z "$left"
+          ARCH=x86_64 /tmp/appimagetool squashfs-root "$img.new"
+          mv "$img.new" "$img"
+          rm -rf squashfs-root
+          chmod +x "$img"; "$img" --appimage-extract >/dev/null
+          test -z "$(find squashfs-root -name 'libglib-2.0.so*')"
+          rm -rf squashfs-root
+          ls -l "$img"
+
+      - name: Both packages report the release version
+        run: |
+          set -e
+          want=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' vori/__init__.py)
+          deb=$(ls vori-desktop/src-tauri/target/release/bundle/deb/*.deb)
+          img=$(ls vori-desktop/src-tauri/target/release/bundle/appimage/*.AppImage)
+          got=$(dpkg-deb --field "$deb" Version)
+          echo "want $want; deb Version $got; $(basename "$deb"); $(basename "$img")"
+          test "$got" = "$want"
+          case "$(basename "$img")" in *"_${want}_"*) ;; *) echo "AppImage name does not carry $want"; exit 1;; esac
+          (cd /tmp && APPIMAGE_EXTRACT_AND_RUN=1 "$OLDPWD/$img" --appimage-extract 'usr/share/vori/runtime/lib/python3.12/site-packages/vori/__init__.py' >/dev/null 2>&1 || true)
+          f=$(find /tmp/squashfs-root -path '*site-packages/vori/__init__.py' 2>/dev/null | head -1)
+          if [ -n "$f" ]; then grep -q "__version__ = \"$want\"" "$f" && echo "bundled vori reports $want"; fi
+          echo "sha256: $(sha256sum "$deb" "$img")" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vori-linux-x64-appimage
+          path: vori-desktop/src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vori-linux-x64-deb
+          path: vori-desktop/src-tauri/target/release/bundle/deb/*.deb
+          if-no-files-found: error

@@ -1,0 +1,171 @@
+# What scripts/brand_leaks.sh does NOT count as a leak of the old name.
+#
+# Source: the Names sheet — the "stays vori" list and the "waits for the EU
+# check" paths. Anything
+# else matching the word `vori` (case-insensitive, `_` counts as part of a
+# word, so VORI_MODEL and __voriNative never match) is a leak.
+#
+# One entry per line, four kinds. Globs are relative to the repo root; `**`
+# crosses directories, `*` does not. Regexes are Perl, matched
+# case-insensitively, and the text they match is cut out of the line before
+# the line is tested again.
+#
+#   skip   <glob>            never read files under this path
+#   token  <regex>           cut this everywhere
+#   in     <glob> <regex>    cut this only in files matching the glob
+#   except <glob> <regex>    cut this everywhere except files matching the glob
+#
+# Add an entry only for a name the sheet says stays. A user-visible string is
+# a leak even when changing it is inconvenient. Lanes: add to your own
+# section at the bottom, so two lanes never edit the same lines.
+
+# --- never scanned -----------------------------------------------------------
+
+skip   **/notes/**
+# Archived copy reviews of the site: a record, not a page.
+skip   vori-site/review/**
+skip   **/node_modules/**
+skip   **/.git/**
+skip   **/target/**
+skip   **/__pycache__/**
+skip   **/*.lock
+skip   **/pnpm-lock.yaml
+# The definitions themselves, and this scanner.
+skip   vori-web/src/brand.ts
+skip   vori/brand.py
+skip   scripts/brand_leaks.sh
+skip   scripts/brand-allowlist.txt
+skip   scripts/test_brand.py
+
+# Waits for the EU trademark check. Leave these alone.
+skip   vori-site/src/legal/**
+skip   vori-web/src/screens/onboarding/legal/**
+skip   **/legal.json
+skip   LICENSE
+skip   THIRD_PARTY_NOTICES.md
+skip   vori/NOTICE-FOR-AI-ASSISTANTS.md
+
+# --- names that stay ---------------------------------------------------------
+
+# @vori/* package scope.
+token  @vori/[\w.-]*
+# ~/.vori and other spellings of the data directory.
+token  [~/\\]\.vori\b
+token  (?<=["'`])\.vori(?=["'`/])
+# The Python package `vori`, as an import or a module run.
+token  \b(?:from|import)\s+vori\b
+token  -m\s+vori\b
+# Dotted ids: module paths (vori.config) and localStorage keys (vori.view.v1).
+# Not the domain, the app bundle or a binary. Not in the VS Code extension,
+# whose `vori.` command and setting ids are renamed.
+except vori-vscode/** \bvori\.(?!(?:dev|ai|app|exe|dmg)\b)[a-z_][\w.-]*
+# Hyphenated ids: CSS classes (.vori-tap-min), CSS variables (--vori-x),
+# data-vori-* attributes, theme ids (vori-light), data-channel names
+# (vori-ctl) and the repo's own directories (vori-web, vori-server).
+# Not vori-desktop on its own: that is the binary, renamed ginu-desktop.
+token  \bvori-(?!desktop\b(?!/))[a-z][\w-]*
+token  \bvori-desktop(?=/)
+# Tauri event names shared by the Rust shell and the web app
+# (vori://supervisor, vori://open-settings). They look like links but are
+# wire names nobody sees, like __voriNative. The one real deep link,
+# vori://start, is the URL scheme and is renamed ginu://start.
+token  \bvori://(?!start)[a-z][\w-]*
+# Vault references stored on records (vori:agents/scribe, vori:projects/x).
+# Ids, not words: ADR 0035, an id is minted once.
+token  \bvori:(?=[a-z])[\w/.-]*
+# GitHub repo names.
+token  \bexample/vori\b
+# CloudWatch namespace.
+token  \bVori/Relay\b
+# Theme ids (the theme *label* is renamed; the id is not).
+token  data-theme=["']vori["']
+token  \btheme\s*[:=]+\s*["']vori["']
+in     vori-web/src/themes/** ["']vori["']
+in     vori-web/src/themes/** ^\s*vori(?=\s*:)
+in     vori-web/src/themes/** \bthemes/vori\.css\b
+
+# The package's own paths: vori/session.py, vori/state/, `vori/`. Real
+# subdirectories of vori/ are added at run time by the scanner, so a keychain
+# ref like vori/account/session is still caught.
+token  \bvori/[\w/.-]*\.(?:py|pyi|json|md|txt|toml|yaml|yml|js|mjs|css|html|sh)\b
+token  (?<![\w/.@-])vori/(?![\w])
+
+# --- lane additions ----------------------------------------------------------
+# Each lane appends below its own heading only.
+
+# lane A (vori-web)
+
+# lane B1 (voice + config)
+
+# lane B2 (runtime text)
+# Quoted "vori" in the Python package is an internal id, never shown: the
+# `who`/`actor`/`kind` values stored on records and sent on the wire, the
+# `vori` block of a SKILL.md, a keychain-free label. Changing them rewrites
+# stored data, so they stay with the package name (the internal sweep).
+in     vori/** ["']vori["']
+in     vori/** (?<=["'])vori:(?=["'{)])
+in     vori/extensions/** \bvori\b(?=\s*[=:,)\[.]|\s*$)
+in     vori/** user\.(?:name|email)=vori(?:@\w+)?
+in     vori/** \bvori@(?:local|localhost)\b
+in     vori/** \bvori-(?=\{)
+in     vori/** \\pipe\\vori
+in     vori/platform/windows/autostart.py \bvori\b
+in     vori/platform/linux/autostart.py \bvori\.desktop
+in     vori/platform/darwin/autostart.py `vori`
+in     vori/web/** \bvori\b(?=\s*[=:]|["'])
+in     vori/** \bVori-
+in     vori/** # (?:added by )?vori:
+in     vori/** ^.*"vori: [^"]*"
+in     vori/** --who=vori
+in     vori/** \bvori_[a-z_]*
+in     vori/web/** [\w-]*-vori\b
+in     vori/web/app.js \bc-vori\b
+in     vori/extensions/** \.vori\b
+in     vori/_veil.py b"vori
+in     vori/state/fixtures.py (?:"|~/code/)vori/?[a-z]*
+# The Python package keeps its name: project name, the second console
+# entry, the wheel's package list.
+in     pyproject.toml ^name\s*=\s*"vori"
+in     pyproject.toml ^vori\s*=
+in     pyproject.toml packages\s*=\s*\["vori"\]
+
+# lane C (desktop + release)
+# The Python package is still `vori`, so the release gate and its tests
+# name it where they look inside a packaged bundle. Developer-facing text only.
+in     scripts/*release*.py ["']vori["']
+in     scripts/*release*.py site-packages/vori\b
+in     scripts/*release*.py \bvori(?=[ ](?:\.py|ships|package|source|itself|did not|disagrees|and the manifest|imports|still|\(|:|/))
+in     scripts/*release*.py \b(?:packaged|sourceless|a|no|beside a|of that data as|and|FileVersion,) vori\b
+in     scripts/*release*.py "vori/wall
+in     scripts/*release*.py return vori\b
+in     scripts/*release*.py ^\s*check 16
+in     scripts/*release*.py ["']vori-desktop["']|["']vori\.entitlements["']|\bvori(?=:\s\{)|imports vori\b|^\s*vori = 
+in     vori-desktop/src-tauri/src/supervisor.rs "-m",\s*"vori"
+# /health reports {"app": "vori"}; the supervisor and idle probe match it. A wire value.
+in     vori-desktop/src-tauri/src/*.rs ["']app["']\s*:\s*["']vori["']|Some\("vori"\)|\\\\vori\\\\|t6-attach-vori
+# Linux AppImage runtime dir, defined by scripts/runtime_tree.py (not this lane).
+in     vori-desktop/src-tauri/src/lib.rs usr/share/vori
+# The pnpm workspace package id, which buildspecs and the lockfile filter on.
+in     vori-desktop/package.json "vori-desktop"
+# build.rs path to the Python package dir.
+in     vori-desktop/src-tauri/build.rs \.join\("vori"\)
+
+# lane D (site)
+
+# lane E (clients)
+
+# lane F (docs)
+
+# lane G (brandsweep: user-visible copy swept; what remains is internal)
+# ide_router: VORI is the classifier's scope token and parse_scope still accepts the old word the model may emit; the route reasons are log labels, never shown.
+in     vori/ide_router.py \bVORI\b|explicit-vori|vori-scoped|misroute-to-vori
+# Web: CSS animation class names, Monaco theme id, data-theme ids and their saved-preference migration tests.
+in     vori-web/src/app/motion.tsx vori-\$\{kind\}-motion|vori-\$\{kind\}-\$\{phase\}|vori-instant
+in     vori-web/src/editor/*.tsx defineTheme\('vori'
+in     vori-web/src/ide/IdeScreen.tsx : 'vori'
+in     vori-web/src/**/*.test.ts* toBe\('vori'\)|\['vori'
+in     vori-web/src/store/view.test.ts the id "vori" saved|'void', 'vori'|getState\(\)\.theme\)\.toBe\('vori'\)|resolvedTheme\)\.toBe\('vori'\)
+# WebRTC data channel label: a wire value shared with already-installed apps.
+in     vori-web/src/remote/** createDataChannel\('vori'\)|label: 'vori'|label !== 'vori'|CalledWith\('vori'\)
+# History turn speaker id from the backend protocol (who: 'vori' | 'user'); rendered as the Ginu header.
+in     vori-web/src/screens/**/*.tsx who === 'vori'|'user' \| 'vori'

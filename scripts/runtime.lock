@@ -1,0 +1,60 @@
+{
+  "_": [
+    "The interpreter vori ships inside the app bundle (design §7.1), one",
+    "per target, all from the same python-build-standalone release.",
+    "Pinned by URL and SHA-256 because 'whatever python-build-standalone",
+    "published most recently' is not a reproducible build: the release",
+    "command downloads exactly this file, verifies exactly this hash, and",
+    "fails loudly on a mismatch rather than unpacking something else.",
+    "",
+    "install_only, not the full distribution: the full one carries the",
+    "build artefacts, headers and static archives we would immediately",
+    "prune again. Not install_only_stripped — a stripped interpreter",
+    "destroys the traceback that open question 5 was decided to protect.",
+    "",
+    "Moving this pin is a deliberate act. Take the hash from the release's",
+    "own SHA256SUMS asset, download the file, and check it by hand before",
+    "committing — the verified hashes below were produced that way.",
+    "",
+    "aarch64-apple-darwin verified 2026-09-16 by download: shasum -a 256",
+    "agreed. x86_64-pc-windows-msvc and x86_64-unknown-linux-gnu verified",
+    "2026-09-26 the same way, against the 20260901 SHA256SUMS asset, which",
+    "also re-confirmed the darwin hash. aarch64-pc-windows-msvc verified",
+    "2026-09-29 the same way: the hash is the cpython-3.12.14 install_only",
+    "line of that SHA256SUMS asset, and the downloaded file agreed.",
+    "aarch64-unknown-linux-gnu verified 2026-10-06 the same way: the hash is",
+    "the cpython-3.12.14 install_only line of the 20260901 SHA256SUMS asset,",
+    "and the downloaded file (83541077 bytes) agreed."
+  ],
+  "python_version": "3.12.14",
+  "release_tag": "20260901",
+  "flavour": "install_only",
+  "unpacks_to": "python",
+  "targets": {
+    "aarch64-apple-darwin": {
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260901/cpython-3.12.14%2B20260901-aarch64-apple-darwin-install_only.tar.gz",
+      "sha256": "3ee3ee547cedfeb7c2b16b2b7156039f7b470bb8f857e226fd3d2eb11db83c76",
+      "size": 25135464
+    },
+    "aarch64-pc-windows-msvc": {
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260901/cpython-3.12.14%2B20260901-aarch64-pc-windows-msvc-install_only.tar.gz",
+      "sha256": "4e852236277eb8f7105cbe0f5adf45592f521af238bc0f700c351856e2c2e41a",
+      "size": 42877617
+    },
+    "aarch64-unknown-linux-gnu": {
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260901/cpython-3.12.14%2B20260901-aarch64-unknown-linux-gnu-install_only.tar.gz",
+      "sha256": "b61b856c3e1a4fc65b8f6e6b0495ef975dd0924f90c59f3ea61b38a079173b84",
+      "size": 83541077
+    },
+    "x86_64-pc-windows-msvc": {
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260901/cpython-3.12.14%2B20260901-x86_64-pc-windows-msvc-install_only.tar.gz",
+      "sha256": "e90c1b6419da3bd812dd73bb3de40287a21abf153438147639ec5e20375ea93f",
+      "size": 46184075
+    },
+    "x86_64-unknown-linux-gnu": {
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260901/cpython-3.12.14%2B20260901-x86_64-unknown-linux-gnu-install_only.tar.gz",
+      "sha256": "936c246dfdbbfa7cb22dd01814a21f582a892689fae96b06071a5e433baffa22",
+      "size": 111368545
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Files allowed to name the operator. One glob per line, matched against the
+# path relative to the scanned root (or any trailing part of it). Keep it as
+# short as possible.
+NOTICE-FOR-AI-ASSISTANTS.md
+LICENSE

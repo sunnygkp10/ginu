@@ -1,0 +1,307 @@
+# Layer 1 of platform testing: the install-and-import layer. Real x86-64
+# Windows and real Linux runners answer four
+# questions and nothing more -- does requirements-<target>.txt resolve and
+# install on its target, does `import vori` and the seam it selects through
+# actually import, and (Linux only -- see the comment on that job) does the
+# headless offline suite pass. It does not touch layer 2 (a live box the
+# phone talks to) or layer 3 (a real Windows machine's mic and speaker) --
+# those are not CI's job and must not become one here.
+#
+# COST. This repo is private, so Actions minutes are metered and a Windows
+# runner bills at 2x a Linux one (GitHub's published multiplier). So:
+#   - push to `main` and manual dispatch only -- not every branch, no cron.
+#   - one job per target, one Python version each, no matrix.
+#   - pip's download cache is kept between runs, and so is the one speech
+#     model the offline suite needs (stt/ct2 `small`, ~486 MB -- not TTS,
+#     not turbo), via actions/cache keyed on that model's identity: fetched
+#     once, restored after, re-fetched only when a model bump changes the
+#     key. See "Speech weights" in the linux job.
+#   - `concurrency` cancels a superseded run on the same branch rather than
+#     letting both finish.
+#
+# The Linux job downloads exactly one model (the ~486 MB stt/ct2 `small`
+# weights, on a cache miss only) from huggingface.co -- the host the app's
+# own fetcher, vori/inference/weights.py, uses. Nothing here writes a
+# secret or publishes anything, and the only other hosts are PyPI and the
+# two off-PyPI URLs this project's
+# own lockfile already pins for exactly this platform (pyproject.toml's
+# `[tool.uv.sources]`: PyTorch's CPU wheel index, so torch's default index
+# does not silently drag in a ~2 GB CUDA runtime; and one GitHub Releases
+# URL for the en-core-web-sm spacy model, which is not published to PyPI at
+# all). Both are already baked into requirements-linux.txt /
+# requirements-windows.txt; huggingface.co is the one host this workflow adds,
+# for the Linux job's speech weights only.
+
+name: platform-ci
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (install, import, offline suite)
+    runs-on: ubuntu-latest
+    # Generous headroom over the guessed ~10-15 min below, not a target --
+    # a real hang (e.g. a test that never reaches run_offline_tests.py's
+    # own 300s per-test timeout) should still die on Actions' clock rather
+    # than run until someone notices.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          # pyproject.toml: requires-python = ">=3.12". This is the floor,
+          # and it is what this repo is actually developed against (the
+          # dev venv here is 3.12.13) -- one version, not a spread, per the
+          # no-matrix-explosion rule above.
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-linux.txt
+
+      # Proves requirements-linux.txt (re-exported today, e55fe90b /
+      # a31d17f1, never installed on Linux by anyone) actually resolves.
+      # --require-hashes makes pip verify every one of the file's pinned
+      # hashes rather than trust the version pin alone -- the honest form
+      # of "this file installs cleanly". --no-deps matches the file's own
+      # header comment (scripts/export_target_lockfiles.py): it is already
+      # the complete resolved closure, and re-resolving without --no-deps
+      # is what pulls phonemizer-fork (GPL-3.0-or-later, refused by
+      # licence-exceptions.toml) straight back in via misaki[en].
+      - name: Install requirements-linux.txt
+        run: pip install --no-deps --require-hashes -r requirements-linux.txt
+
+      # The project itself, on top of the dependency closure just proven
+      # above. --no-deps again: every dependency is already installed and
+      # hash-verified; letting pip re-resolve here would defeat the point
+      # of the step above.
+      - name: Install vori
+        run: pip install --no-deps -e .
+
+      # Check 2: does the module set a cold start touches actually import
+      # on Linux. scripts/check_cold_start_imports.py calls
+      # vori.inference.select.choose_all() and vori.platform.select.choose_all()
+      # -- safe unconditionally by the seams' own contract (their
+      # docstrings): a candidate not yet in the tree, or a machine that
+      # genuinely lacks something, comes back Absent with a reason, never a
+      # raise. Only a vori module that breaks on import turns into a
+      # nonzero exit here.
+      #
+      # What it does NOT prove, and check 2b exists because of it: this
+      # step never loads a single ML wheel. Every backend's available()
+      # uses importlib.util.find_spec (stt_ct2.py:100), which resolves a
+      # module without executing it, and build() deliberately defers the
+      # runtime import to first use (backends/__init__.py's "not in
+      # build() either" rule). On a CI box with no weights on disk,
+      # stt_ct2 returns Availability.no(WEIGHTS_NOT_FETCHED) and
+      # ctranslate2 is never touched at all.
+      - name: Cold-start import check
+        run: python scripts/check_cold_start_imports.py
+
+      # Check 2b: the compiled wheels actually load on this platform.
+      # This is the step that would catch a manylinux/musl mismatch, a
+      # missing libstdc++ symbol, or a CPU-only torch wheel that will not
+      # initialise -- none of which check 2 can see, for the reason above.
+      # Importing these four executes their extension modules; none of
+      # them fetches anything. torchaudio is asserted ABSENT, not imported:
+      # 01e6e558 dropped it because its presence breaks kokoro's import on
+      # every non-Mac target (pyproject.toml's torchaudio note) (a model download only happens through
+      # vori/inference/weights.py, which nothing here calls).
+      - name: Wheel load check
+        run: >
+          python -c "import ctranslate2, faster_whisper, onnxruntime, torch,
+          importlib.util as u; assert u.find_spec('torchaudio') is None,
+          'torchaudio is installed (01e6e558 dropped it)'; print('wheels loaded:',
+          ctranslate2.__version__, onnxruntime.__version__, torch.__version__)"
+
+      # Speech weights. A fresh runner has none, and the sandboxed VORI_HOME
+      # run_offline_tests.py gives every test hides any that exist, so six
+      # test files (test_wake_prompt, test_stt_ct2, test_transport_seam,
+      # test_asr_budget, test_inference_backends, test_remote_audio's Whisper
+      # half) failed here for want of a model, not for a fault. This fetches
+      # the real stt/ct2 `small` weights through the app's own fetcher
+      # (scripts/ci_stt_weights.py -> vori.inference.weights.prefetch) and
+      # nothing else. The cache key is a hash of that model's repo, file
+      # names, sizes and sha256s as weights.py records them, so bumping the
+      # model changes the key and the stale cache is simply never restored.
+      # Only models/ is cached; the tier file (local.json, which makes the app
+      # resolve `small` rather than its ~1.6 GB `turbo` default) is rewritten
+      # by the fetch step every run. run_offline_tests.py mirrors both into
+      # the sandbox of those six tests via VORI_OFFLINE_WEIGHTS.
+      #
+      # Restore and save are split so the save happens straight after the
+      # fetch, before the tests: actions/cache's one-step form saves only if
+      # the whole job passes, and a red suite would then re-download 486 MB on
+      # every run. Same job, no new runner.
+      - name: Speech weights - cache key
+        id: stt-key
+        run: echo "key=$(python scripts/ci_stt_weights.py key)" >> "$GITHUB_OUTPUT"
+
+      - name: Speech weights - restore cache
+        id: stt-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vori-weights/models
+          key: ${{ steps.stt-key.outputs.key }}
+
+      # On a hit this verifies sizes and downloads nothing. On a miss it is
+      # the one download. It fails the step if the files are not there after,
+      # so a broken fetch is a red step here, not six mystery test failures.
+      - name: Speech weights - fetch if missing
+        env:
+          VORI_HOME: ${{ runner.temp }}/vori-weights
+        run: python scripts/ci_stt_weights.py fetch
+
+      - name: Speech weights - save cache
+        if: steps.stt-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/vori-weights/models
+          key: ${{ steps.stt-key.outputs.key }}
+
+      # Check 3: the headless offline suite. Linux-only -- see the windows
+      # job below for why Windows does not get this step; it is not an
+      # oversight.
+      #
+      # scripts/run_offline_tests.py already carries its own SKIP list of
+      # three hardware/interactive tests (real mic, a real chime, this
+      # machine's real turn-log) -- that is the offline subset by the
+      # suite's own definition, unchanged here. What was actually unknown
+      # going in was whether the *runner itself* assumes darwin. It
+      # doesn't, on Linux: `tmux_testkit.socket_dir()` calls `os.getuid()`
+      # (POSIX-only -- see the Windows job's comment), which exists on
+      # Linux, and of the 390 scripts/test_*.py files only five
+      # (test_shell_manager.py, test_shell_registry.py, test_shell_verbs.py,
+      # test_tmux.py, test_tmux_leak.py) start a real tmux server via
+      # tmux_testkit.private_socket() -- everywhere else that touches
+      # sys.platform (test_platform_linux.py, test_platform_windows.py,
+      # test_onboarding_prereqs.py, etc.) does it by monkeypatching
+      # `sys.platform` for one call, which runs identically on every host.
+      #
+      # GUESS, labelled as one: this assumes the ubuntu-latest runner image
+      # already has a tmux binary (this workflow does not install one --
+      # apt-get would be a network call this workflow deliberately makes
+      # none of, per the cost/scope note at the top of the file). If that
+      # assumption is wrong, exactly those five files fail with a
+      # FileNotFoundError for `tmux` and nothing else does -- a real,
+      # legible red, not a false green from a suite that skipped itself
+      # quiet.
+      # The offline suite's own host prerequisites, none of which a bare
+      # ubuntu-latest has: PortAudio (seven files open the real sounddevice
+      # binding -- the shipped AppImage bundles its own, a CI box does not),
+      # minisign (test_minisign_signing proves the real tool), and uv
+      # (test_export_target_lockfiles and test_runtime_tree shell out to it;
+      # from PyPI, so no new host). This is the one apt-get in the workflow,
+      # from the runner image's own mirror.
+      - name: Install the suite's host prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libportaudio2 minisign
+          pip install uv
+
+      # Two more things a bare runner lacks that ~30 test files assume
+      # (CI log, run 37398253262, the same two showed up in the VM run, step
+      # 8). A git identity: tests that commit in a temp repo die with "Author
+      # identity unknown". And a `claude` on PATH: spawn tests drive a fake
+      # bridge but first ask cli_discovery whether the CLI is installed. The
+      # stub answers --version and nothing else; its auth probe reads as unknown, which
+      # auth_refusal deliberately fails open on. It runs no model and holds
+      # no credential.
+      - name: Install the suite's git identity and a stub claude
+        run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@example.invalid"
+          mkdir -p "$HOME/.local/bin"
+          printf '#!/bin/sh\n[ "$1" = "--version" ] && echo "2.0.0 (Claude Code)"\nexit 0\n' > "$HOME/.local/bin/claude"
+          chmod +x "$HOME/.local/bin/claude"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Offline test suite
+        env:
+          VORI_OFFLINE_WEIGHTS: ${{ runner.temp }}/vori-weights
+          VORI_STATS: "0"
+        run: python scripts/run_offline_tests.py
+
+  windows:
+    name: Windows (install, import, offline suite)
+    runs-on: windows-latest
+    # Matches the Linux job's timeout now that this job runs the same
+    # offline suite, not just install + import -- generous headroom over a
+    # guess, not a target, same reasoning as the Linux job above.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-windows.txt
+
+      # Proves requirements-windows.txt (same re-export, same never-
+      # installed-on-target history as Linux's) resolves on Windows.
+      - name: Install requirements-windows.txt
+        run: pip install --no-deps --require-hashes -r requirements-windows.txt
+
+      - name: Install vori
+        run: pip install --no-deps -e .
+
+      - name: Cold-start import check
+        run: python scripts/check_cold_start_imports.py
+
+      # Same reason as the Linux job's check 2b: the cold-start check
+      # resolves these four through find_spec and never executes them, so
+      # a Windows wheel that installs but will not load looks identical to
+      # a healthy one until something imports it for real. All four are
+      # pinned in requirements-windows.txt; torchaudio is asserted absent,
+      # as in the Linux job.
+      - name: Wheel load check
+        run: >
+          python -c "import ctranslate2, faster_whisper, onnxruntime, torch,
+          importlib.util as u; assert u.find_spec('torchaudio') is None,
+          'torchaudio is installed (01e6e558 dropped it)'; print('wheels loaded:',
+          ctranslate2.__version__, onnxruntime.__version__, torch.__version__)"
+
+      # scripts/run_offline_tests.py now runs here. It used to crash before
+      # a single test started: main() calls tmux_testkit.sweep()
+      # unconditionally at both ends, and sweep() reached socket_dir()
+      # (scripts/tmux_testkit.py), which called `os.getuid()` -- a
+      # POSIX-only function that does not exist in Python's `os` module on
+      # Windows at all. That is fixed at the source, not papered over here:
+      # `socket_dir()` now falls back to `tempfile.gettempdir()` paired with
+      # `getpass.getuser()` (Windows' temp root is already per-user, unlike
+      # POSIX's shared `/tmp`) when `os.getuid` is absent, and `sweep()` is a
+      # deliberate, announced no-op wherever `tmux_testkit.tmux_available()`
+      # is false -- checked by finding `CFG.TMUX_BIN` on PATH, not by
+      # platform name, because "is there a tmux to have left wreckage
+      # behind" is the actual question a cleanup sweep needs answered.
+      #
+      # Five of scripts/test_*.py (test_shell_manager.py,
+      # test_shell_registry.py, test_shell_verbs.py, test_tmux.py,
+      # test_tmux_leak.py) start a real tmux server via
+      # tmux_testkit.private_socket() and genuinely cannot run without one.
+      # This workflow does not install tmux on the Windows runner (no
+      # winget/choco call anywhere here, per the cost/scope note at the top
+      # of this file), so `run_offline_tests.py` skips exactly those five,
+      # the same SKIP mechanism it already uses for the three hardware-bound
+      # tests on every platform -- eight skips total, named and counted in
+      # the run's own summary line, not an open-ended or silent set.
+      #
+      # Confirmed by reading the code and not run on a real Windows box by
+      # anyone as of this change -- this workflow makes no claim about a
+      # green run it has not seen. What changed today is that the suite can
+      # start; whether the rest of it passes on Windows is what this job now
+      # exists to find out.
+      - name: Offline test suite
+        env:
+          VORI_STATS: "0"
+        run: python scripts/run_offline_tests.py

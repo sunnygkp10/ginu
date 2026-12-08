@@ -1,0 +1,534 @@
+# The Windows runtime tree, then the NSIS installer built on top of it —
+# (the upload at the end needs ARTIFACT_BUCKET set on the CodeBuild project)
+# platform-independence T5.2 and T6.1's Windows half.
+#
+# RUN, on vori-xplatbuild-windows (us-east-1). What is proven
+# below is marked PROVEN at the point it applies; everything else is this
+# file's best design, not yet exercised end to end when this header was
+# last rewritten. Update the PROVEN markers, not this preamble's shape,
+# once a build confirms or breaks something.
+#
+# What the runtime step proves that a Mac cannot: that python.exe, pruned
+# and hardened (task/stripsrc's harden_vori_sources + compile_vori_sourceless,
+# both inside runtime_tree.py's build() now — nothing extra to call here),
+# imports the whole Windows stack. Kokoro no longer needs phonemizer/
+# espeakng-loader (task/noespeak, kokoro_torch builds KPipeline without
+# them), so the licence-refused-package failure this file used to warn
+# about is historical.
+#
+# Image: CodeBuild's Windows Server 2022 (design §6.1), us-east-1 only —
+# eu-west-2 has no WINDOWS_SERVER_2022_CONTAINER image at all (confirmed via
+# ListCuratedEnvironmentImages, not just a CreateProject error).
+# PROVEN on this image (ci/buildspec-windows.yml runs, S3 source):
+#  - a direct MSI install of Rust 1.98.1 (static.rust-lang.org) — rustup
+#    itself fails on this image: both a fresh rustup-init and an in-place
+#    `rustup update` die with "could not create component directory
+#    ...\clippy" / "...bash_completion.d: invalid path (os error 161)",
+#    read as this image's filesystem rejecting rustup's rename-based
+#    installer, not a transient lock. The MSI doesn't use that mechanism.
+#  - a direct Node 22.14.0 zip (nodejs.org) + `npm install -g pnpm`. Node
+#    20.18.2 is what's active by default (`runtime-versions: nodejs` in the
+#    buildspec env is silently ignored — "[WARN] Skipping install of
+#    runtimes." — leaving the image's nvs-provided Node); pnpm 11 needs
+#    Node >=22.13 (`node:sqlite`) and its corepack doesn't recognise pnpm
+#    11's signing key, so Node 22 is fetched directly instead of relying on
+#    corepack.
+#  - `python3` is already callable on this image with no install step:
+#    `pnpm run generate:check` / `version:check` (both shell out to
+#    `python3 ...`) passed with no Python of any kind installed by this
+#    buildspec. Untested where that interpreter comes from; not relied on
+#    for anything beyond those two scripts.
+#  - `pnpm install --frozen-lockfile`, `generate:check`, `version:check`,
+#    and `pnpm --filter vori-web build` (once __VORI_GIT_COMMIT__ below is
+#    supplied) all run clean from an S3 zip.
+#
+# BROKEN on this image, and why this file no longer does it that way:
+#  - Modifying the image's pre-existing VS Build Tools 2019 instance
+#    (`setup.exe modify --installPath "...2019\BuildTools" --add
+#    Microsoft.VisualStudio.Workload.VCTools --quiet --norestart`) never
+#    produced a working `vcvars64.bat`, waited for up to 15 then 30 minutes
+#    across the last two failed runs. `-Wait` on that process returns as
+#    soon as setup.exe hands off to its own background worker, so the
+#    polling loop was already a workaround for that — but the workload
+#    genuinely never finished installing either time, not just slowly.
+#    Root cause on that specific instance was never found (no console
+#    access to the box); rather than iterate blindly against a possibly
+#    broken pre-existing instance, this file now installs a *fresh*
+#    VS2022 Build Tools via the official `vs_buildtools.exe` bootstrapper
+#    to its own default path, which is the standard CI pattern (GitHub
+#    Actions' non-preinstalled Windows images use the same tool) and gives
+#    a real exit code (0, or 3010 for "succeeded, reboot wanted" — no
+#    reboot is possible or needed inside a CodeBuild container, so 3010 is
+#    treated as success) instead of a background hand-off.
+#  - The one run that got past install (before the VC++ step existed at
+#    all) failed `pnpm --filter vori-web build` on
+#    `vori-web/vite.config.ts`'s `verify-build-stamp` plugin:
+#    "gitCommit() returned empty — not a git checkout?" An S3-zip source
+#    (this project's, and this file's own `git archive` source) has no
+#    `.git`, so `git rev-parse` always fails there. Fixed by giving
+#    `gitCommit()` (vori-web/src/build/gitCommit.ts) an env-var fallback,
+#    `VORI_GIT_COMMIT` — which this buildspec does not set itself (it
+#    varies per build), so whoever runs `aws codebuild start-build` must
+#    pass `--environment-variables-override
+#    name=VORI_GIT_COMMIT,value=<sha>,type=PLAINTEXT`.
+#  - Once install/pre_build/gitCommit were all fixed, `uv run --python
+#    3.12 python scripts/runtime_tree.py windows ...` reached its own
+#    `fetch()` and died there: plain `urlopen` against github.com raised
+#    CERTIFICATE_VERIFY_FAILED. This image's Windows Root store has no
+#    local issuer for GitHub's chain — Windows normally backfills missing
+#    roots from Microsoft's servers the first time it needs one, and this
+#    container evidently never does that. A code-side fix (loading the OS
+#    store by hand via `ssl.enum_certificates`) was tried and *also*
+#    failed with the identical error, confirming the store itself is
+#    short, not a bug in how it was read. Fixed at the buildspec level
+#    instead, with no change to runtime_tree.py: fetch certifi's Mozilla
+#    CA bundle with a throwaway `uv run --with certifi` and export its
+#    path as `SSL_CERT_FILE` before invoking the real command — OpenSSL's
+#    own `set_default_verify_paths()` reads that env var directly, so
+#    every HTTPS call in that process is covered, plain `urlopen` included.
+#  - Run 5ae60b0e: uv (astral.sh installer) fetching Python
+#    3.12, `uv pip install --target ... --python-platform
+#    x86_64-pc-windows-msvc` with uv's own directory on PATH in the same
+#    command, and runtime_tree.py's install/prune/verify all ran clean.
+#    The import smoke passed for every target's stack except one:
+#    `faster_whisper: ImportError('DLL load failed while importing _core:
+#    The specified module could not be found.')` — PyAV (av==17.1.0)'s
+#    av/_core.pyd. Unpacking the real win_amd64 wheel and listing every
+#    DLL its av.libs/*.dll and _core.pyd import found the one dependency
+#    genuinely missing from this image: avicap32.dll (Video for Windows
+#    capture, pulled in by avdevice), which ships on every Windows 10/11
+#    desktop but not on Windows Server Core. Read as this build host
+#    lacking something the shipped target has, not a broken wheel — see
+#    the `build` phase's `VORI_SMOKE_ALLOW_AVICAP32_GAP` comment for the
+#    narrow allowance this became, and what it still does not prove.
+#  - Run 120d0c86: `pnpm tauri build --bundles nsis --config
+#    <tauri.runtime.json path>` reached a real `.exe` — the whole chain
+#    up through a working C++ toolchain, the excused smoke, and Tauri/NSIS
+#    finally proven end to end. `post_build`'s own `Get-ChildItem` missed
+#    it (see the third standing fact below) and never uploaded it, so this
+#    run's installer is gone with the container — the *code path*, not
+#    the artifact, is what's proven.
+# NOT YET PROVEN on this image at last rewrite:
+#  - The installer actually reaching S3: `post_build` has never yet run
+#    with its off-by-one-directory bug fixed (third standing fact below).
+#  - faster_whisper actually working: excused above on this build host,
+#    not exercised anywhere. The next run to reach a `.exe` still has not
+#    proven this installer transcribes anything; that needs a real
+#    Windows 10/11 desktop.
+#  - `post_build`'s launch smoke (silent /S /CurrentUser install, launch,
+#    10s wait, throw-and-capture-stderr if already exited). Written from
+#    the Win+Shift+M panic already captured by hand on a real Windows
+#    Server 2022 box (installer from CodeBuild 9c9922ac, exit 101) — not
+#    yet exercised inside CodeBuild itself. What's proven is that the
+#    panic this smoke targets is real and that the shell's setup hook no
+#    longer propagates that specific registration failure with `?`
+#    (vori-desktop/src-tauri/src/lib.rs); the smoke script running cleanly
+#    end to end inside a container is still open.
+#  - App-local VC++ CRT bundling (task/vcrt): written and unit-
+#    tested against synthetic PE files (scripts/test_runtime_tree.py), never
+#    against this container. What it needs from this image that has not
+#    itself been re-confirmed since it was written: that vc_redist.x64.exe's
+#    /quiet install actually drops vcruntime140.dll/vcruntime140_1.dll/
+#    msvcp140.dll into %SYSTEMROOT%\System32 (not WinSxS-only) on Windows
+#    Server 2022 specifically. If it doesn't, `bundle_windows_crt_runtime`
+#    raises a named, actionable TreeError rather than shipping a tree with
+#    the gap silently reintroduced — it does not fail quietly either way.
+#    Still fully unverified: that copying these DLLs into ctranslate2's own
+#    package directory (and next to python.exe) is sufficient for Python
+#    3.8+'s restricted DLL search to actually find them on a real machine —
+#    reasoned from libiomp5md.dll's own documented behavior in this same
+#    file, not observed directly. No Windows box for either check.
+#
+# Three standing facts about this image, load-bearing for how every
+# command below is written:
+#  - Each buildspec command runs as its own fresh powershell.exe process:
+#    a `$env:Path =` edit in one command is gone by the next (proved by a
+#    run where it was set, then `node --version` two commands later still
+#    reported the old node). Every command therefore sets the PATH (and,
+#    for the Tauri step, the full vcvars64 environment) it needs within
+#    itself.
+#  - `vcvars64.bat`/`vcvarsall.bat` only mutate a CMD child's environment,
+#    which never propagates back to PowerShell — calling it directly from
+#    PowerShell is a no-op. The Tauri build command instead runs it via
+#    `cmd /c "vcvars64.bat && set"` and replays every resulting
+#    NAME=VALUE line into the current PowerShell process's environment.
+#  - The working *directory*, unlike every `$env:` edit, does carry over
+#    from one command's fresh process to the next — including across a
+#    phase boundary. The build phase's last command ends with `cd
+#    vori-desktop` (fused there because that's the one command that needs
+#    it); run 120d0c86 proved that `post_build`'s first command then
+#    started inside vori-desktop too, one level too deep, so its bare
+#    relative search path silently missed the real `.exe`. Fixed by
+#    anchoring that search to `$env:CODEBUILD_SRC_DIR` — the one directory
+#    CodeBuild itself guarantees — rather than to whatever `cd` the
+#    previous phase happened to leave behind.
+#
+# Chocolatey, rustup and the VS2019 modify path are gone from this file;
+# nothing here talks to a host the lockfile does not already pin, beyond
+# static.rust-lang.org, nodejs.org, astral.sh (uv), aka.ms (the VS2022
+# bootstrapper, Microsoft's own CDN) and github.com (runtime.lock's pinned
+# CPython) — none of which carry a hash to pin against the way
+# runtime.lock does for CPython, so unlike that download these are trusted
+# to their vendor's own TLS, not re-verified here.
+# NSIS branding (task/winbrand): the installer used to carry
+# the stock NSIS icon and a bare "vori 0.1.0" title, which read as an
+# internal build rather than a shipped product. Fixed on the Mac side with
+# no way to build or run the .exe here — see below for exactly what is and
+# isn't proven.
+#
+#  - `tauri.windows.conf.json`'s `bundle.windows.nsis` now sets
+#    installerIcon/uninstallerIcon to the existing `icons/icon.ico` (already
+#    the vori mark — vori-web/scripts/gen-app-icons.py generates it from
+#    vori-web/public/icon-source/mark-master.png, the same source the app's
+#    dock/taskbar icon comes from, nothing new drawn) and headerImage/
+#    sidebarImage to two new bitmaps generated by that same script:
+#    icons/nsis-header.bmp (150x57) and icons/nsis-sidebar.bmp (164x314),
+#    both the mark centred on --bg. `bundle.publisher`, `.homepage` and
+#    `.shortDescription` are also set on the Windows overlay (mac's
+#    tauri.conf.json is untouched) so Add/Remove Programs shows a filled-in
+#    entry instead of Tauri's blank defaults.
+#  - NOT PROVEN: none of the above has been seen inside a real NSIS
+#    installer — no Windows box, no CodeBuild run, for this task. What's
+#    unverified: the bitmaps are correctly-formed 24-bit uncompressed BMP at
+#    NSIS's recommended dimensions (checked with `file` and PIL, not with
+#    NSIS itself); whether MUI2's header slot wants a different background
+#    to sit flush against the page rather than reading as a separate dark
+#    box (a plausible look, not a confirmed one); and whether
+#    uninstallerIcon actually needs setting explicitly at all versus falling
+#    back to installerIcon on its own (set explicitly here either way, so it
+#    doesn't matter which is true).
+#  - Version agreement (Mac release vs. this lane's build): Cargo.toml is
+#    the only version Tauri's bundler reads (tauri.conf.json's own copy was
+#    deleted on purpose, design §1.2) and two independent gates already keep
+#    it equal to `vori/__init__.py` — this lane's own `pre_build` phase
+#    (`pnpm run version:check`, i.e. scripts/sync_version.py --check) and
+#    `vori-desktop/src-tauri/build.rs`, which panics at `cargo` time if they
+#    disagree. So a *checked-out* tree can't produce a Windows build whose
+#    Cargo.toml disagrees with the Python version of record — "Windows
+#    CodeBuild stays at 0.1.0" the comment below still describes
+#    (accurately) is about *which commit* this lane's S3 source snapshot was
+#    archived from, not a code-level drift the gates would have missed.
+#    scripts/sync_version.py did have one real unenforced copy though:
+#    `vori-desktop/package.json`'s own top-level "version", which Tauri
+#    never reads and nothing checked — fixed at the source there (that
+#    script now writes and checks all three copies), not by hand-editing
+#    any one file to match the other.
+#  - What the uninstaller removes vs. leaves behind, from reading the code
+#    (not from running an uninstall — no Windows box for that either).
+#    Tauri's default NSIS uninstall section only removes what NSIS itself
+#    tracked at install time: the install directory (`%LOCALAPPDATA%\vori`,
+#    NSIS installMode "currentUser" — includes the bundled `resources\
+#    runtime\` pruned Python tree, runtime_tree.py's `tauri_resources_overlay`),
+#    the Start Menu/Desktop shortcuts, and the Uninstall registry key.
+#      * Left behind, by design, on every platform: `~/.vori`
+#        (`%USERPROFILE%\.vori` on Windows — vori-desktop/src-tauri/src/
+#        firstrun.rs's `home()` resolves it identically to
+#        `vori/storage/paths.py`). That's the vault, session logs, local
+#        state, the vault lock, recordings, the avatar, and `models/` —
+#        weights fetched at first run (Kokoro/faster-whisper), not shipped
+#        in the installer. This is very likely intended, not a Windows gap:
+#        it's the same reason firstrun.rs's own comment insists a *declined*
+#        first run leaves "no vault, no lock, no recordings directory"
+#        rather than the app managing that tree itself, and it's the only
+#        sane behaviour for a vault that's a user's own git repo — a Mac
+#        uninstall (drag the .app to Trash) leaves the identical directory
+#        untouched for the identical reason, so this isn't new asymmetry
+#        introduced by NSIS.
+#      * Left behind, and looks like a real gap: `vori/platform/windows/
+#        autostart.py` writes a `vori` value under `HKCU\Software\Microsoft\
+#        Windows\CurrentVersion\Run` when autostart is enabled. NSIS only
+#        removes registry keys it created itself at install time; a Run-key
+#        value written later by the Python app is invisible to it, so a
+#        user who enables autostart and later uninstalls is left with a
+#        Run entry pointing at a binary that no longer exists (harmless —
+#        Windows just fails to launch it silently on next sign-in — but
+#        sloppy). Not fixed here: the standard fix is a
+#        `NSIS_HOOK_PREUNINSTALL` macro deleting that value, and with no
+#        Windows box to compile or test it against, shipping an unverified
+#        change to the uninstall path felt like the wrong trade against a
+#        cosmetic, harmless leftover.
+
+version: 0.2
+
+env:
+  variables:
+    PYTHONUTF8: "1"
+    UV_VERSION: "0.12.5"
+    # Matches root package.json's `packageManager` field — not chosen here,
+    # read from there by hand. A drift between the two is a bug in this
+    # file, not a version to bump independently.
+    PNPM_VERSION: "11.22.0"
+    NODE_DIR: C:\node22\node-v22.14.0-win-x64
+    RUST_DIR: C:\Program Files\Rust stable MSVC 1.98\bin
+    # Default install path of a *fresh* vs_buildtools.exe run with no
+    # --installPath given — deliberately not the image's pre-existing
+    # VS2019 instance (see the header comment on why that one is avoided).
+    VCVARS64: C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat
+
+phases:
+  install:
+    commands:
+      # --- Rust: PROVEN (direct MSI, not rustup) ---
+      - Invoke-WebRequest -Uri https://static.rust-lang.org/dist/rust-1.98.1-x86_64-pc-windows-msvc.msi -OutFile rust.msi
+      - Start-Process msiexec.exe -ArgumentList '/i', 'rust.msi', '/quiet', '/norestart' -Wait
+      - '$env:Path = "$env:RUST_DIR;$env:Path"; rustc --version; cargo --version'
+      # --- Node/pnpm: PROVEN (direct zip, not choco/corepack) ---
+      - Invoke-WebRequest -Uri https://nodejs.org/dist/v22.14.0/node-v22.14.0-win-x64.zip -OutFile node22.zip
+      - Expand-Archive -Path node22.zip -DestinationPath C:\node22 -Force
+      - '$env:Path = "$env:NODE_DIR;$env:Path"; node --version; npm install -g pnpm@11.22.0; pnpm --version'
+      # --- uv: NOT YET PROVEN on this image ---
+      - powershell -ExecutionPolicy Bypass -c "irm https://astral.sh/uv/$env:UV_VERSION/install.ps1 | iex"
+      - '& "$env:USERPROFILE\.local\bin\uv.exe" --version'
+      # --- VC++ Build Tools: fresh vs_buildtools.exe, replaces the broken
+      # modify-the-existing-VS2019-instance approach (header comment) ---
+      - |
+        Invoke-WebRequest -Uri https://aka.ms/vs/17/release/vs_buildtools.exe -OutFile vs_buildtools.exe
+        $vsArgs = @('--quiet', '--wait', '--norestart', '--nocache',
+                    '--add', 'Microsoft.VisualStudio.Workload.VCTools',
+                    '--add', 'Microsoft.VisualStudio.Component.Windows11SDK.22621',
+                    '--includeRecommended')
+        $proc = Start-Process -FilePath .\vs_buildtools.exe -ArgumentList $vsArgs -PassThru
+        $finished = $proc.WaitForExit(2700000)
+        if (-not $finished) {
+          throw "vs_buildtools.exe did not exit within 45 minutes (pid $($proc.Id) still running)"
+        }
+        Write-Host "vs_buildtools.exe exited with code $($proc.ExitCode)"
+        if ($proc.ExitCode -ne 0 -and $proc.ExitCode -ne 3010) {
+          Get-ChildItem "$env:TEMP\dd_*.log" -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "--- $($_.FullName) ---"; Get-Content $_.FullName -Tail 200
+          }
+          throw "vs_buildtools.exe failed with exit code $($proc.ExitCode)"
+        }
+        if (-not (Test-Path $env:VCVARS64)) {
+          Get-ChildItem "$env:TEMP\dd_*.log" -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "--- $($_.FullName) ---"; Get-Content $_.FullName -Tail 200
+          }
+          throw "VC++ Build Tools workload did not install despite exit code $($proc.ExitCode): $env:VCVARS64 missing"
+        }
+        Write-Host "C++ build tools workload installed; vcvars64.bat present at $env:VCVARS64"
+      # --- VC++ redistributable: the *runtime* DLLs (vcruntime140.dll etc.)
+      # a compiled extension needs to load, not the compiler toolchain
+      # above. Separate installer, separate concern — ctranslate2's own
+      # _core.pyd needs this to import at all (build 04ecd938/0751ef37:
+      # "DLL load failed while importing _core: The specified module
+      # could not be found", unchanged by every other fix so far).
+      # This install now does double duty (task/vcrt): a
+      # real Windows 11 ARM64 laptop with no VC++ Redistributable installed
+      # failed the exact same DLL load at *speech recognition* time, not
+      # build time — VCRUNTIME140_1.dll specifically, the newest member of
+      # this set and the one most often missing even on a machine whose
+      # redistributable install reads as "up to date". The `build` phase's
+      # `runtime_tree.py windows` call below now copies the DLLs this
+      # install places in `%SYSTEMROOT%\System32` into the shipped runtime
+      # tree app-locally (`bundle_windows_crt_runtime`), so end users never
+      # need this installer themselves — this step stays exactly as it was
+      # (still needed for the build host's own smoke import), it is just no
+      # longer the only place these bytes end up.
+      - |
+        Invoke-WebRequest -Uri https://aka.ms/vs/17/release/vc_redist.x64.exe -OutFile vc_redist.x64.exe
+        $proc = Start-Process -FilePath .\vc_redist.x64.exe -ArgumentList @('/install', '/quiet', '/norestart') -PassThru
+        $finished = $proc.WaitForExit(300000)
+        if (-not $finished) {
+          throw "vc_redist.x64.exe did not exit within 5 minutes (pid $($proc.Id) still running)"
+        }
+        # 1638 = a newer redistributable is already installed (the VS Build Tools step above can bring one); fine.
+        if (@(0, 1638, 3010) -notcontains $proc.ExitCode) {
+          throw "vc_redist.x64.exe failed with exit code $($proc.ExitCode)"
+        }
+        Write-Host "VC++ redistributable installed (exit $($proc.ExitCode))"
+
+  pre_build:
+    commands:
+      - '$env:Path = "$env:NODE_DIR;$env:RUST_DIR;$env:Path"; pnpm install --frozen-lockfile'
+      - '$env:Path = "$env:NODE_DIR;$env:Path"; pnpm run generate:check'
+      - '$env:Path = "$env:NODE_DIR;$env:Path"; pnpm run version:check'
+
+  build:
+    commands:
+      # The runtime tree: pin, unpack, install, prune, harden (task/stripsrc,
+      # inside runtime_tree.py itself — nothing extra called here), verify,
+      # and — because this host can run what it's building — the smoke
+      # import. uv's own directory must be on PATH in this same command;
+      # PATH edits from install/pre_build are gone (header comment).
+      #
+      # This image's Windows Root store has no local issuer for GitHub's
+      # chain (build b2936ab9/3ee5c490: plain urlopen and even a manually
+      # loaded ssl.enum_certificates() store both failed
+      # CERTIFICATE_VERIFY_FAILED — the OS store itself is short, not a
+      # code bug; Windows normally backfills it from Microsoft's servers
+      # on first use, which this container evidently never does). Fetching
+      # certifi's Mozilla bundle and pointing OpenSSL's own SSL_CERT_FILE
+      # at it fixes this for every HTTPS call in the same process,
+      # including runtime_tree.py's plain urlopen, with no change to that
+      # script.
+      #
+      # VORI_SMOKE_ALLOW_AVICAP32_GAP=1: run 5ae60b0e got past VC++ build
+      # tools, the VC++ redist, certifi and the smoke import for every
+      # target except one — faster_whisper: ImportError('DLL load failed
+      # while importing _core: The specified module could not be found.').
+      # That's PyAV (av==17.1.0)'s av/_core.pyd; unpacking the real
+      # win_amd64 wheel and listing every DLL its av.libs/*.dll and
+      # _core.pyd import turned up avicap32.dll (Video for Windows
+      # capture, pulled in by avdevice) as the one not present on Windows
+      # Server Core — this image — despite shipping on every Windows
+      # 10/11 desktop. This flag opts runtime_tree.py's run_smoke() into
+      # excusing exactly that one diagnosed failure, and only when
+      # avicap32.dll is genuinely absent from this host; anything else,
+      # or this one with avicap32.dll actually present, still fails the
+      # build (scripts/test_runtime_tree.py red-proves the refusal side).
+      # vori-web/dist must exist before runtime_tree.py: it copies the
+      # built web client into the runtime and refuses when it is absent.
+      #
+      # This same command also now bundles the VC++ redistributable's own
+      # DLLs into the runtime tree app-locally (`bundle_windows_crt_runtime`,
+      # task/vcrt): it reads them from this container's own
+      # %SYSTEMROOT%\System32, where the `install` phase's vc_redist.x64.exe
+      # already placed them. `verify()` refuses the tree if any is still
+      # missing (`windows_crt_closure` — an offline PE-import scan, runs on
+      # any host, not just this one), so a build that reaches "shippable"
+      # here has already proven it carries its own CRT, on this host or any
+      # other CI host with the same install phase.
+      - '$env:Path = "$env:NODE_DIR;$env:RUST_DIR;$env:Path"; pnpm --filter vori-web build'
+      - |
+        $avicap32 = Test-Path "C:\Windows\System32\avicap32.dll"
+        Write-Host "avicap32.dll (Video for Windows capture, needed for PyAV's avdevice / faster_whisper's av._core to load) present in System32: $avicap32"
+      - |
+        $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+        $uv = "$env:USERPROFILE\.local\bin\uv.exe"
+        $certFile = (& $uv run --no-project --python 3.12 --with certifi -- python -c "import certifi; print(certifi.where())").Trim()
+        Write-Host "using certifi CA bundle at $certFile"
+        $env:SSL_CERT_FILE = $certFile
+        $env:VORI_SMOKE_ALLOW_AVICAP32_GAP = "1"
+        # Test builds only: no AEC3 component exists for Windows yet, so
+        # this lets the tree through with a loud warning (runtime_tree.py).
+        $env:VORI_ALLOW_MISSING_APM = "1"
+        & $uv run --no-project --python 3.12 python scripts/runtime_tree.py windows --out build/runtime/windows-x64
+      # `tauri.windows.conf.json` switches the bundle to NSIS automatically
+      # on this OS; --bundles nsis is explicit anyway. The resources
+      # overlay (build/runtime/windows-x64/tauri.runtime.json, written by
+      # runtime_tree.py above) is passed as a file path, not inline JSON —
+      # PowerShell mangles embedded quotes when handing a native process an
+      # inline JSON string, a file path has none of that risk. Same
+      # mechanism release.py's step_app uses on the Mac, minus the
+      # quoting hazard.
+      - |
+        $env:Path = "$env:NODE_DIR;$env:RUST_DIR;$env:Path"
+        $vcvarsCmd = '"' + $env:VCVARS64 + '" && set'
+        cmd /c $vcvarsCmd | ForEach-Object {
+          if ($_ -match "^([^=]+)=(.*)$") { Set-Item -Path "Env:$($matches[1])" -Value $matches[2] }
+        }
+        $overlayPath = (Resolve-Path build\runtime\windows-x64\tauri.runtime.json).Path
+        cd vori-desktop
+        pnpm tauri build --bundles nsis --config $overlayPath
+        # The bundle names itself vori_0.1.0_x64-setup.exe — vori-desktop's
+        # Cargo.toml/tauri.conf.json version, frozen at 0.1.0. Only
+        # release.py's own version step bumps it (for the signed, notarised
+        # release build); this CI lane never calls that step, so every
+        # build here carries 0.1.0 regardless of what's actually inside.
+
+  post_build:
+    commands:
+      # Upload straight to a build-id-scoped key ourselves rather than
+      # relying on the project's own configured artifact path (which points
+      # elsewhere) or on secondary-artifacts overrides at start-build time.
+      # The search root is $env:CODEBUILD_SRC_DIR, not a bare relative
+      # path — build 120d0c86 proved the working directory
+      # itself, unlike every `$env:` edit, DOES carry over from one
+      # command's fresh process to the next: the build phase's last
+      # command ends with `cd vori-desktop`, so this phase's first command
+      # started inside vori-desktop too, one level too deep, and a bare
+      # relative `vori-desktop\...` here silently missed the real .exe
+      # (built and logged at
+      # <src>\vori-desktop\src-tauri\target\release\bundle\nsis\vori_0.1.0_x64-setup.exe,
+      # never found, never uploaded, gone with the container). Anchoring to
+      # the one directory CodeBuild itself guarantees, rather than
+      # whatever `cd` some earlier command left behind, is what the Tauri
+      # command's own $overlayPath already does with Resolve-Path.
+      #
+      # That same run also showed this step must throw, not Write-Host,
+      # when the .exe is missing: it printed "did not reach a bundle" and
+      # still returned 0, so the phase and the whole build read SUCCEEDED
+      # with nothing uploaded. A throw here fails the build honestly; the
+      # `artifacts:` block below still runs afterwards (CodeBuild always
+      # attempts UPLOAD_ARTIFACTS even after an earlier phase failed — the
+      # README.md fallback exists for exactly that case) and lists the
+      # NSIS output directory itself as a backstop, so a build that fails
+      # here for some *other* reason still has a chance of leaving
+      # whatever got built behind for manual recovery.
+      - |
+        $exe = Get-ChildItem -Path "$env:CODEBUILD_SRC_DIR\vori-desktop\src-tauri\target\release\bundle\nsis" -Filter *.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $exe) {
+          throw "no NSIS .exe found under $env:CODEBUILD_SRC_DIR\vori-desktop\src-tauri\target\release\bundle\nsis -- build did not reach a bundle"
+        }
+        $hash = (Get-FileHash -Algorithm SHA256 -Path $exe.FullName).Hash.ToLower()
+        Write-Host "installer: $($exe.Name)  size=$($exe.Length)  sha256=$hash"
+
+        # Launch smoke, before anything ships: a build that reaches a bundle
+        # is not the same as a build that runs. This is exactly what missed
+        # the Win+Shift+M regression proven on a real Windows Server 2022
+        # box (installer from CodeBuild 9c9922ac) -- the shell's setup hook
+        # registered the global mute shortcut with SUPER (the Windows key),
+        # Win+Shift+M is reserved by the OS, `?` propagated that
+        # registration failure out of `setup()`, and Tauri's own
+        # `.build(...).expect(...)` panicked at app.rs:1425 turning it into
+        # process exit code 101 -- before ~/.vori was ever created, and
+        # windows_subsystem hides the panic's stderr from a normal launch,
+        # so nothing on screen said so either. `pnpm tauri build` and every
+        # check above it stops at "a .exe exists"; only actually running
+        # that .exe reaches the setup hook this bug lived in, which is why
+        # this build shipped despite everything upstream going green.
+        #
+        # Install path: NSIS installMode "currentUser"
+        # (tauri.windows.conf.json) puts the app under
+        # %LOCALAPPDATA%\<productName> (tauri.conf.json's productName is
+        # "Ginu"); the binary itself is named after the Cargo package
+        # ("ginu-desktop", Cargo.toml).
+        Write-Host "installing $($exe.Name) silently (/S /CurrentUser)"
+        $install = Start-Process -FilePath $exe.FullName -ArgumentList @('/S', '/CurrentUser') -PassThru -Wait
+        if ($install.ExitCode -ne 0) {
+          throw "silent install of $($exe.Name) failed with exit code $($install.ExitCode)"
+        }
+        # The product is "Ginu" and the Cargo package "ginu-desktop" since the
+        # rename, so the old %LOCALAPPDATA%\vori\vori-desktop.exe path no longer
+        # exists. Look for either name and, on a miss, list what the installer
+        # actually put down so the next failure names the real layout.
+        $appPath = (Get-ChildItem -Path $env:LOCALAPPDATA -Include ginu-desktop.exe,vori-desktop.exe -Recurse -Depth 3 -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+        if (-not $appPath) {
+          Get-ChildItem -Path $env:LOCALAPPDATA -Depth 2 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName }
+          throw "installer reported success but no ginu-desktop.exe or vori-desktop.exe is under $env:LOCALAPPDATA"
+        }
+
+        Write-Host "launching $appPath"
+        $stderrLog = Join-Path $env:TEMP "vori-desktop-smoke-stderr.log"
+        $proc = Start-Process -FilePath $appPath -RedirectStandardError $stderrLog -PassThru
+        Start-Sleep -Seconds 10
+        $proc.Refresh()
+        if ($proc.HasExited) {
+          $stderr = if (Test-Path $stderrLog) { Get-Content $stderrLog -Raw } else { "(no stderr captured)" }
+          throw "vori-desktop.exe exited before the 10s launch smoke completed (exit code $($proc.ExitCode)): $stderr"
+        }
+        Write-Host "vori-desktop.exe still running after 10s -- launch smoke passed"
+        Stop-Process -Id $proc.Id -Force
+
+        $buildUuid = ($env:CODEBUILD_BUILD_ID -split ':')[1]
+        $destKey = "artifacts/windows-nsis/$buildUuid/$($exe.Name)"
+        aws s3 cp $exe.FullName "s3://$env:ARTIFACT_BUCKET/$destKey"
+        Write-Host "uploaded to s3://$env:ARTIFACT_BUCKET/$destKey"
+
+# README.md is trivial and always present — not the deliverable, which
+# post_build already uploaded itself. Keeps UPLOAD_ARTIFACTS from failing
+# with "no matching artifact paths found" (at least one pattern always
+# matches) when an earlier phase already failed the build, so the real
+# failing phase stays the only FAILED marker in the log.
+#
+# The NSIS bundle directory is a backstop, not the primary path: normally
+# post_build's own `aws s3 cp` (build-id-scoped key, sha256 logged) is
+# what ships the installer. This is what still runs if post_build fails
+# for some *other* reason after the .exe exists — CodeBuild's own
+# artifact packaging runs the same as a green build (see above), so
+# whatever is here is at least recoverable from the project's own
+# artifact zip even when nothing shipped cleanly.
+artifacts:
+  files:
+    - README.md
+    - vori-desktop/src-tauri/target/release/bundle/nsis/**/*

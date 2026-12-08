@@ -1,0 +1,15 @@
+# Operator identity: text that must never appear in anything that ships.
+#
+# One Perl-style regex per line; matched case-insensitively. Read by
+# scripts/operator_identity.py, which release_preflight.py (source layer)
+# and release_gate.py check 20 (artefact layer) both call. This file is a
+# build input and is never copied into the wheel or the bundle.
+#
+# Whoever publishes builds replaces these placeholder entries with their own
+# name, handles, home path and bundle-id prefix. The placeholders are what
+# scripts/test_operator_identity.py exercises.
+\brobin\b
+\bexample developer\b
+/Users/robin\b
+-Users-robin-
+com\.example\.vori

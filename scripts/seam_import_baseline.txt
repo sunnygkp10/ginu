@@ -1,0 +1,21 @@
+# Frozen baseline for scripts/check_seam_imports.py.
+#
+# One row per (file, imported module) pair, relative to vori/, sorted. NOT
+# line numbers -- a line number shifts every time someone edits above it,
+# and a baseline that churns on unrelated edits is a baseline nobody
+# maintains.
+#
+# A row here means the checker reports that violation as KNOWN instead of
+# failing the run. This is a ratchet, not an allow-list: when a fix lands
+# and a row's violation is gone, the checker fails the run until the row is
+# deleted. Rows only ever leave; they must never be added for a new
+# violation introduced after this baseline was frozen (decd2eb1 /
+# T1.10-followup) -- that defeats the point of the gate.
+#
+# Format: <path relative to vori/>:<imported module name>
+#
+# EMPTY, and that is the finished state -- T2.8 landed and its row
+# (coupling.py:sounddevice, two sites) was deleted with it, which
+# is the ratchet working exactly as written: the checker reported the row
+# stale the moment the merge landed and refused to pass until it went.
+# Nothing may be added here for a violation introduced after the freeze.

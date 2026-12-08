@@ -1,0 +1,26 @@
+{
+  "_": [
+    "Wheels vori builds itself for win_arm64 (blis, pywhispercpp,",
+    "cryptography) with .github/workflows/windows-arm64-wheels.yml and",
+    "hosts in build/wheels/win_arm64/ (git-ignored; binaries are never",
+    "committed). Each entry pins a wheel's SHA-256 and size; runtime_tree",
+    "refuses to install if the directory differs in any way.",
+    "",
+    "Empty until a workflow run's artifact has been inspected and adopted:",
+    "python3 scripts/hosted_wheels.py record --from <artifact dir>"
+  ],
+  "wheels": {
+    "blis-1.3.3-cp312-cp312-win_arm64.whl": {
+      "sha256": "9cb731d2e0b50ccec750328a60bbd791c1faea95abf70cde54f90af66e96ece8",
+      "size": 1254175
+    },
+    "cryptography-50.0.0-cp312-abi3-win_arm64.whl": {
+      "sha256": "4b39ae84683c82395c48ee8fa9d15a1c7ae42220b4e2d248610751f4ddfaf13e",
+      "size": 3344559
+    },
+    "pywhispercpp-1.5.1-cp312-cp312-win_arm64.whl": {
+      "sha256": "aac07f249dd184efbc6e970864a9b33004f2ed55519e7b56ede9ad21fa974762",
+      "size": 1410444
+    }
+  }
+}

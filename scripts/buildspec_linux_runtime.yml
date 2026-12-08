@@ -1,0 +1,269 @@
+# The Linux runtime tree, then the AppImage built on top of it — the
+# Linux half of platform-independence T5.2/T5.4. Both an AppImage (Tauri's
+# updater can only update an AppImage install; the only thing non-Debian
+# distributions can run) and a `.deb` (declares its dependencies, needs no
+# FUSE, uses the host's glib, D2) are built from
+# the same runtime tree.
+#
+# What this proves that the earlier `vori-xplatbuild-linux` project (its
+# `ci/buildspec-linux.yml`, task/xplatbuild) did not: that one built only
+# the Rust/TypeScript shell with `--bundles deb` and said so in its own
+# header — no runtime.lock entry for Linux existed yet, so it shipped no
+# Python at all. That entry now exists (`x86_64-unknown-linux-gnu` in
+# scripts/runtime.lock) and `scripts/runtime_tree.py`'s `linux` target
+# builds the same shape `release.py` builds for the Mac: an
+# `install_only` python-build-standalone tree with vori and its whole
+# dependency closure in its own site-packages, no PYTHONPATH — proven by
+# this file's own import smoke, run on the CodeBuild host because a
+# Linux target can run a Linux interpreter directly (unlike Windows, whose
+# buildspec records the same step as "not proven on this host").
+#
+# Image: CodeBuild's `aws/codebuild/standard:7.0`, which is Ubuntu 22.04 —
+# chosen (over a newer standard image) because Tauri's AppImage bundler
+# links against the build host's glibc, and an AppImage built against a
+# newer glibc refuses to run on an older one. 22.04 is the oldest glibc
+# CodeBuild currently offers as a standard image, so it is the widest
+# AppImage this pipeline can produce.
+#
+# `vori-xplatbuild-linux`'s own successful run (build be3b229e) already
+# proved this image's apt packages, rustup and corepack/pnpm install
+# cleanly; the same install phase is reused here rather than re-guessed.
+
+version: 0.2
+
+env:
+  variables:
+    UV_VERSION: "0.12.5"
+    # Matches root package.json's `packageManager` field — not chosen
+    # here, read from there by hand. A drift between the two is a bug in
+    # this file, not a version to bump independently.
+    PNPM_VERSION: "11.22.0"
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      - apt-get update -y
+      # `libportaudio2` is the runtime half of `sounddevice` — the PyPI
+      # wheel's cffi binding dlopens the system PortAudio at import time
+      # on Linux (unlike the macOS/Windows wheels, which bundle it).
+      - apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev
+        librsvg2-dev patchelf file build-essential libssl-dev libgtk-3-dev
+        libxdo-dev libportaudio2 libasound2-dev curl wget
+      - curl --proto '=https' --tlsv1.2 -LsSf https://astral.sh/uv/$UV_VERSION/install.sh | sh
+      # By full path: a later command's shell is not guaranteed to inherit
+      # this one's PATH edit (the Windows buildspec hits the same thing
+      # for a stronger reason; here it is just caution).
+      - "$HOME/.local/bin/uv --version"
+      # rustup is the vendor-recommended installer, not a hand-rolled
+      # download, because — unlike runtime.lock's CPython tarballs — there
+      # is no published hash of a Rust release to check it against.
+      - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+      - export PATH="$HOME/.cargo/bin:$PATH" && rustc --version && cargo --version
+      - corepack enable
+      - corepack prepare pnpm@$PNPM_VERSION --activate
+      - export PATH="$HOME/.cargo/bin:$PATH" && pnpm --version
+  build:
+    commands:
+      - export PATH="$HOME/.cargo/bin:$PATH" && pnpm install --frozen-lockfile
+      # Only vori-web's own build (`tsc -b && vite build`) is needed to
+      # populate `frontendDist`; the root `pnpm build` script's
+      # `generate:check`/`version:check` gates are exercised elsewhere and
+      # skipped here, same call as the Windows buildspec makes and for
+      # the same reason — this job's job is the bundle, not those gates.
+      # The source is an S3 zip with no `.git`, and vori-web's build refuses
+      # an empty commit stamp (vite.config.ts verifyBuildStamp); pass the
+      # real short SHA as a build override, else a placeholder.
+      - export VORI_GIT_COMMIT="${VORI_GIT_COMMIT:-s3-build}" PATH="$HOME/.cargo/bin:$PATH" && pnpm --filter vori-web build
+      # runtime_tree.py copies vori-web/dist into the runtime and refuses
+      # when it is absent, so it runs after the web build. The builder is
+      # stdlib-only; uv supplies a 3.12 to run it — the same minor version
+      # `runtime.lock` pins, which `compile_vori_sourceless` checks before
+      # it will compile vori's own sources to sourceless .pyc.
+      # PortAudio, built here and shipped inside the tree (MIT). A clean
+      # Ubuntu desktop has no libportaudio2 and the sounddevice Linux wheel
+      # bundles none; the apt package above only satisfies this build
+      # host's own smoke import, which is why that import hid the gap.
+      # Built without JACK so ALSA (always present on a desktop) is its
+      # only audio-library dependency. runtime_tree.py copies the result
+      # into the tree from VORI_PORTAUDIO_SO and refuses to build without it.
+      - |
+        set -e
+        (
+        PA_TGZ=pa_stable_v190700_20210406.tgz
+        PA_SHA256=47efbf42c77c19a05d22e627d42873e991ec0c1357219c0d74ce6a2948cb2def
+        mkdir -p build/portaudio && cd build/portaudio
+        curl --proto '=https,http' -fsSL -o "$PA_TGZ" "http://files.portaudio.com/archives/$PA_TGZ"
+        echo "$PA_SHA256  $PA_TGZ" | sha256sum -c -
+        tar xzf "$PA_TGZ"
+        cd portaudio
+        ./configure --without-jack --enable-shared --disable-static --prefix="$PWD/../out"
+        make -j"$(nproc)" && make install
+        ls -l ../out/lib/libportaudio.so.2
+        )
+      # The tree has no AEC3 component for Linux yet (design: build and
+      # vendor a BSD AEC3 for linux-x64). Test builds only, loud warning in
+      # runtime_tree.py; same variable the Windows buildspec sets.
+      - export VORI_ALLOW_MISSING_APM=1 VORI_PORTAUDIO_SO="$PWD/build/portaudio/out/lib/libportaudio.so.2" PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH" && uv run --no-project --python 3.12 python scripts/runtime_tree.py linux --out build/runtime/linux-x64
+      # `tauri.linux.conf.json` (merged in automatically because this runs
+      # on Linux) switches the bundle to `appimage`; the resources overlay
+      # here is the same mechanism `release.py`'s `step_app` uses on the
+      # Mac — passed at build time, never checked into `tauri.conf.json`,
+      # so an ordinary developer build on a tree with no runtime is
+      # unaffected.
+      #
+      # `APPIMAGE_EXTRACT_AND_RUN=1` is redundant with what tauri-bundler
+      # already does — `linuxdeploy.rs` sets that same env var and passes
+      # `--appimage-extract-and-run` itself, unconditionally — but it's kept
+      # here as documentation and because it's harmless.
+      #
+      # The real cause, proven by CodeBuild log eb28455a (`vori-xplatbuild-
+      # linux`, `tauri build -vv`): linuxdeploy walks every ELF under the
+      # AppDir, the bundled python-build-standalone runtime included, and
+      # `_tkinter.cpython-312-x86_64-linux-gnu.so` needs `libtcl9tk9.0.so` —
+      # a library nothing in vori ships or needs, since vori never imports
+      # tkinter. `runtime_tree.py`'s `PRUNE_TREE_GLOBS` now strips tkinter
+      # and the rest of the bundled Tcl/Tk from every target's tree, which
+      # is the actual fix. NOT a `strip`/`.relr.dyn` problem, despite what
+      # the identical, content-free failure across three prior runs
+      # (`NO_STRIP=1` included, no observable effect) had
+      # suggested — `-vv` is what turned "failed to run linuxdeploy" into a
+      # named missing dependency, so it stays.
+      #
+      # `NO_STRIP=1` is left in place: it was never shown to be the fix (see
+      # above), but it's also not shown to be wrong, and disabling
+      # linuxdeploy's own symbol-stripping is orthogonal to the dependency
+      # scan that actually failed — not worth touching in the same change
+      # that fixes the proven cause.
+      #
+      # tauri-bundler only forwards linuxdeploy's own stdout/stderr to the
+      # CLI's own output when `log_level != Error` (`linuxdeploy.rs`'s
+      # `bundle_project`, confirmed by reading its source) — at the CLI's
+      # default verbosity it captures linuxdeploy's output into a Rust
+      # `Output` struct, checks only the exit status, and discards the
+      # rest, which is why the first three CloudWatch logs were byte-for-
+      # byte identical after "Bundling …" with nothing more to learn from
+      # them (confirmed diffing all three). `-vv` raises tauri's log level
+      # so that capture path prints instead of swallowing linuxdeploy's
+      # real error, which is how eb28455a's log named the actual missing
+      # dependency above.
+      # b67be3e8 then failed the same way on a *second* library —
+      # `Could not find dependency: libtbb.so.12`, needed by numba's own
+      # optional TBB threading-layer extension
+      # (`numba/np/ufunc/tbbpool*.so`, pulled in transitively by librosa;
+      # nothing in vori or librosa selects that threading layer, so the
+      # file is shipped but never loaded). Pruning that one file too would
+      # only have delayed a third round trip — the next optional native
+      # extra to slip into some future dependency bump would fail here
+      # again, for the first time, on this same CI step, one lib at a
+      # time. The actual defect both failures share: linuxdeploy's
+      # dependency walk isn't scoped to what the app binary itself needs —
+      # it recurses over *every* ELF file under `usr/bin` and `usr/lib`
+      # (`listExecutables()`/`listSharedLibraries()` in linuxdeploy's own
+      # `appdir.cpp`, confirmed by reading its source), and the
+      # bundled Python runtime is a whole self-contained interpreter with
+      # its complete third-party dependency closure — hundreds of `.so`
+      # files, several of them optional native backends nothing loads —
+      # landing squarely inside that walk because Tauri's generic
+      # `bundle.resources` places it at `usr/lib/vori/runtime/`
+      # (hard-coded by tauri-bundler's `debian.rs`, not configurable).
+      #
+      # The real fix ships the runtime somewhere that walk never reaches:
+      # `scripts/runtime_tree.py`'s `tauri_resources_overlay` now emits
+      # `bundle.linux.appimage.files` for the Linux target instead of
+      # `bundle.resources` — the one config surface that places a file
+      # *anywhere* in the AppDir (`copy_custom_files`, confirmed by
+      # reading `tauri-bundler`'s `fs_utils.rs`) — at
+      # `usr/share/vori/runtime`, outside both `usr/bin` and `usr/lib`
+      # permanently, for every `.so` this tree will ever carry, not just
+      # the two found so far. `vori-desktop/src-tauri/src/lib.rs` reads
+      # `$APPDIR` directly to find it there at launch, because Tauri's own
+      # `resource_dir()` is hard-coded to answer `usr/lib/vori` on Linux
+      # and can't be pointed anywhere else. Three things were evaluated
+      # and ruled out first: a `tauri.conf.json` field for extra
+      # `linuxdeploy` CLI flags (tauri-bundler's `linuxdeploy.rs` builds a
+      # fixed argument list — `--appdir`, `--plugin gtk`, `--output
+      # appimage` — with no passthrough); `linuxdeploy --exclude-library`
+      # itself (CLI-only, no config path reaches it, and it would still be
+      # naming one library at a time); and post-processing the AppDir
+      # after the fact (impossible — `tauri build` runs the whole
+      # sequence, staging through `linuxdeploy`, in one call with no hook
+      # in between).
+      #
+      # `scripts/runtime_tree.py`'s `linux_dependency_closure` (run inside
+      # `build()`, exercised by `scripts/test_runtime_tree.py`) is what
+      # replaces the blanket-but-accidental check this move gives up:
+      # every `DT_NEEDED` in the tree not satisfied by another file in the
+      # tree, a stated Ubuntu 22.04 base set, or a short, named allowlist
+      # of known-optional native backends (numba's `tbbpool`/`omppool`
+      # today) now fails locally, before CodeBuild, rather than being
+      # discovered by linuxdeploy one library at a time.
+      # glib is NOT shipped: linuxdeploy bundled this 22.04 host's glib/gio, and on a
+      # 24.04 desktop that older copy was loaded first, so the host's own
+      # libayatana-ido3 and gvfs (built against a newer glib) died on
+      # `undefined symbol: g_once_init_leave_pointer` / `g_task_set_static_name`.
+      # glib is on the AppImage project's own excludelist for this reason: it
+      # is the one library family the host must supply, and a newer host glib
+      # runs everything built against an older one. tauri-bundler gives
+      # linuxdeploy a fixed argument list with no `--exclude-library`, and a
+      # wrapper around linuxdeploy (tried, build 4c3b7f82) only reaches its
+      # own pass: the gtk plugin re-deploys glib through a nested call. So
+      # the finished AppImage is unpacked, the glib family deleted and the
+      # tree repacked with appimagetool. The job fails if any glib is left.
+      - |
+        export PATH="$HOME/.cargo/bin:$PATH"
+        export APPIMAGE_EXTRACT_AND_RUN=1
+        export NO_STRIP=1
+        overlay=$(cat build/runtime/linux-x64/tauri.runtime.json)
+        pnpm --filter vori-desktop exec tauri build -vv --bundles deb,appimage --config "$overlay"
+      # The .deb must carry the interpreter, the bundled PortAudio and the
+      # desktop entry (with the ginu:// handler), or it installs an app that
+      # cannot start. Fails the build rather than publishing it (L11).
+      - |
+        set -e
+        deb=$(ls vori-desktop/src-tauri/target/release/bundle/deb/*.deb)
+        dpkg-deb --info "$deb"
+        dpkg-deb --contents "$deb" > /tmp/deb-contents.txt
+        grep -q 'usr/share/vori/runtime/bin/python3' /tmp/deb-contents.txt
+        grep -q 'usr/share/vori/runtime/lib/libportaudio.so.2' /tmp/deb-contents.txt
+        grep -q 'usr/share/applications/.*\.desktop' /tmp/deb-contents.txt
+        dpkg-deb --fsys-tarfile "$deb" | tar -xO --wildcards '*usr/share/applications/*.desktop' | grep -q 'x-scheme-handler/ginu'
+        echo "--- deb ok: $(basename "$deb")"
+      - |
+        set -e
+        export APPIMAGE_EXTRACT_AND_RUN=1
+        cd vori-desktop/src-tauri/target/release/bundle/appimage
+        img=$(ls ./*.AppImage); chmod +x "$img"
+        "$img" --appimage-extract >/dev/null
+        curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/appimagetool \
+          https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+        chmod +x /tmp/appimagetool
+        echo "--- removing the glib family:"
+        find squashfs-root \( -name 'libglib-2.0.so*' -o -name 'libgobject-2.0.so*' -o -name 'libgio-2.0.so*' -o -name 'libgmodule-2.0.so*' -o -name 'libgthread-2.0.so*' \) -print -delete
+        left=$(find squashfs-root \( -name 'libglib-2.0.so*' -o -name 'libgobject-2.0.so*' -o -name 'libgio-2.0.so*' -o -name 'libgmodule-2.0.so*' -o -name 'libgthread-2.0.so*' \))
+        test -z "$left"
+        ARCH=x86_64 /tmp/appimagetool squashfs-root "$img.new"
+        mv "$img.new" "$img"
+        rm -rf squashfs-root
+        ls -l "$img"
+        # Re-open the result: it must still unpack and hold no glib.
+        chmod +x "$img"; "$img" --appimage-extract >/dev/null
+        test -z "$(find squashfs-root -name 'libglib-2.0.so*')"
+        echo "--- still bundled, for the record:"; ls squashfs-root/usr/lib | head -100
+        rm -rf squashfs-root
+
+artifacts:
+  # One primary block, not `secondary-artifacts`: the project
+  # (`vori-xplatbuild-linux`) was created with a single S3 artifact
+  # location and no secondary-artifact locations configured, and
+  # `secondary-artifacts` with nothing on the project side to receive them
+  # fails upload with "no definition for primary artifacts in buildspec".
+  # No `base-directory`, so every path below is relative to the source
+  # root and both trees land in the zip at their real repo-relative path.
+  files:
+    - build/runtime/linux-x64/build-report.json
+    - build/runtime/linux-x64/tauri.runtime.json
+    - build/runtime/linux-x64/commands.log
+    - vori-desktop/src-tauri/target/release/bundle/appimage/*.AppImage
+    - vori-desktop/src-tauri/target/release/bundle/deb/*.deb

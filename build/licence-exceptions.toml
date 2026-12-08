@@ -1,0 +1,121 @@
+# build/licence-exceptions.toml
+#
+# Read by the release licence gate (T6.3, not yet built) against
+# manifest.licenses[] (vori/manifest/schema.json). A package whose licence
+# is already on the gate's permissive-SPDX allow-list needs no entry here.
+# A package that is NOT on that allow-list is refused UNLESS this file names
+# it with a dated, reasoned exception under [package."<name>"].
+# This file is a licence-manifest read, not a legal engagement (design.md
+# §8, requirements FR-36/NFR-6, amendment). It records what was
+# actually checked and when; it does not adjudicate anything novel.
+#
+# SCHEMA — one table per package, keyed by the exact name
+# manifest.licenses[].package uses (vori/manifest/schema.json: package, license):
+#
+#   [package."<name>"]
+#   spdx           = ["<SPDX-ID>", ...]     # what an identifier-match scan would find
+#   documents      = [                       # legal documents read BEYOND the identifier —
+#     { name = "<document>", note = "<what it grants or says>" },  # e.g. a patent grant,
+#   ]                                        # which no SPDX id carries
+#   date           = "YYYY-MM-DD"            # date this entry was last read or re-read
+#   reason         = "<why the exception is granted, and what was actually checked>"
+#   verification   = "verified" | "believed" | "provisional-on-vendoring" | "no-exception"
+#   verified_from  = "<path or URL actually read>"          # required when verification = "verified";
+#                                                            # for "provisional-on-vendoring" it names
+#                                                            # what WAS read (never a vendored file,
+#                                                            # by construction — see below)
+#   revendor_check = "<exact file(s) to read and re-date once the artefact is vendored>"
+#                                                            # required when verification =
+#                                                            # "provisional-on-vendoring"
+#   revision       = "<pinned artefact revision>"           # optional; ties a "verified" read to the
+#                                                            # exact artefact it was read against —
+#                                                            # re-verify if the pin moves
+#
+# A package with NO [package.*] table has NO exception, and the gate is
+# expected to refuse it inside a bundle. That absence can be a deliberate
+# decision, not an oversight — see [refused.*] below, which records a
+# package that was considered and turned down on purpose. [refused.*]
+# grants nothing, and it never will.
+#
+# [refused.*] IS read, by two consumers, and the
+# line above that said it was not is gone because it had become false.
+#   - The release gate (scripts/release_gate.py, check 14, T4.10's gate
+#     half) fails a bundle carrying a [refused.*] package, quoting `reason`.
+#     It words that failure DIFFERENTLY from a package absent from this file
+#     entirely — "we looked and said no" must never read as "never heard
+#     of", in either direction. Silence is not consent; refusal is not
+#     silence.
+#   - scripts/export_target_lockfiles.py (T5.1) reads the same tables to
+#     keep refused packages out of every requirements-<target>.txt, so the
+#     licence decision lives in one file rather than as a literal in a
+#     build script.
+# Both fail loudly if this file is missing, unreadable or malformed, rather
+# than passing for lack of evidence.
+#
+# It still also does the job it was written for: a later editor finds the
+# reasoning before adding a [package.*] entry that would reverse a decision
+# someone already made. Do not add a [package.*] table for anything listed
+# under [refused.*] without re-reading its note in full.
+
+[package."webrtc-audio-processing"]
+spdx = ["BSD-3-Clause"]
+documents = [
+  { name = "LICENSE", note = "BSD-3-Clause, the standard three-clause text" },
+  { name = "PATENTS", note = "libwebrtc's own additional patent grant — the clause an SPDX identifier match cannot see. Its only live term is termination of the grant if the licensee brings patent litigation against the grantor, which does not apply to vori (design.md §8, FR-36, amendment 2026-09-21)." },
+]
+date = "2026-09-21"
+reason = "Amendment 2026-09-21 settled this as a manifest read, not a legal engagement: the AEC3 APM is BSD-3-Clause with the standard additional patent grant shipped inside every browser; the only substantive clause is patent-litigation termination against the grantor, which does not apply here. Recorded now so the read exists before the first non-Mac installer (FR-36), ahead of the artefact itself existing."
+verification = "provisional-on-vendoring"
+verified_from = "design.md §8 and the requirements.md FR-36/NFR-6 2026-09-21 amendment text — a description of the terms, not a read of a shipped LICENSE/PATENTS file"
+revendor_check = "vori/platform/_apm/ does not exist yet (design.md §1.2: '_apm/ — the bundled WebRTC APM wrapper — Windows and Linux share it') and no APM wheel or source is pinned anywhere in pyproject.toml or uv.lock as of this date. Once it is vendored, read the actual LICENSE and PATENTS files shipped inside vori/platform/_apm/, confirm they still say BSD-3-Clause plus the same patent grant, set verification = \"verified\", and re-date this entry against those files by path."
+
+[package."nvidia-cublas-cu12"]
+spdx = ["LicenseRef-NVIDIA-CUDA-EULA"]
+documents = [
+  { name = "License.txt (NVIDIA CUDA Toolkit EULA), inside nvidia_cublas_cu12-12.9.2.10's dist-info", note = "§1.1.1 grants distribution of the portions Attachment A lists, 'as incorporated in object code format into a software application'; Attachment A (Linux) lists libcublas.so and libcublasLt.so. §1.1.2's conditions: the application has material additional functionality (it does: cuBLAS is one library under one optional speech backend); the libraries are only accessed by the application (they are unpacked to ~/.vori/models/accel/cuda12/ and loaded by full path by Ginu's own process); application terms consistent with the EULA (Ginu is proprietary, so §1.2.5's open-source restriction does not bite). §1.2.1 forbids removing proprietary notices: the wheel's License.txt is unpacked beside the libraries." },
+]
+date = "2026-10-06"
+reason = "Linux plan L29 / A13. Not bundled: Ginu fetches NVIDIA's own wheel from PyPI by pinned sha256, on a Linux x64 machine whose NVIDIA driver has passed the stage-A check, and unpacks only libcublas.so.12, libcublasLt.so.12 and the licence. Downloading NVIDIA's own published wheel is narrower than the redistribution Attachment A already permits. cuDNN is not fetched: the shipped ctranslate2 4.8.2 x86_64 library references only libcuda.so.1 and libcublas.so.12 (read from the wheel 2026-10-06). A licence-manifest read, not legal advice; the user to confirm before the Linux GPU row (L33) reaches a release."
+verification = "verified"
+verified_from = "nvidia_cublas_cu12-12.9.2.10-py3-none-manylinux_2_27_x86_64.whl → nvidia_cublas_cu12-12.9.2.10.dist-info/licenses/License.txt (read over HTTP ranges from files.pythonhosted.org, 2026-10-06), cross-read against https://docs.nvidia.com/cuda/eula/index.html"
+revision = "12.9.2.10"
+
+[package."smart-turn-v3"]
+spdx = ["BSD-2-Clause"]
+documents = []
+date = "2026-09-23"
+reason = "End-of-turn classifier backend (vori/inference/backends/turn_smartturn_onnx.py); ships as ONNX weights only. Licence badge read directly from the model's own Hugging Face model card."
+verification = "verified"
+verified_from = "https://huggingface.co/pipecat-ai/smart-turn-v3 — model card licence badge, read 2026-09-23"
+revision = "f766f81d3cfdf7737ac64aad813d91bbfd56bf93"  # HF snapshot already cached at ~/.cache/huggingface/hub/models--pipecat-ai--smart-turn-v3
+
+[package."qwen3-0.6b"]
+spdx = ["Apache-2.0"]
+documents = []
+date = "2026-09-23"
+reason = "Addressing backend (vori/inference/backends/addressing_mlx_lm.py). Licence badge read directly from the canonical Hugging Face repo (Qwen/Qwen3-0.6B) and cross-checked against the mlx-community 4-bit quantised derivative actually cached locally, which carries the same badge."
+verification = "verified"
+verified_from = "https://huggingface.co/Qwen/Qwen3-0.6B — model card licence badge, read 2026-09-23; cross-checked at https://huggingface.co/mlx-community/Qwen3-0.6B-4bit"
+revision = "73e3e38d981303bc594367cd910ea6eb48349da8"  # mlx-community/Qwen3-0.6B-4bit snapshot already cached at ~/.cache/huggingface
+
+[refused."espeakng-loader"]
+spdx = ["GPL-3.0-or-later"]
+date = "2026-09-21"
+reason = "espeak-ng's own licence (GPL-3.0-or-later), reached via espeakng-loader as misaki's out-of-dictionary fallback (Pronouncer: misaki_espeak). Bundling it into vori's proprietary installer would pull the combined work into GPL-3.0 (design.md §8, R§6 item 5). Decided 2026-09-21: it is never bundled. misaki_dict is the default Pronouncer on every installer; the installer instead offers espeak-ng as a separate, user-installed component fetched at install time, so it is never distributed inside the vori bundle. If the user declines it, Linux TTS degrades honestly and says so."
+verification = "no-exception"
+note = "DELIBERATE ABSENCE, not an oversight. The gate refusing this package inside a bundle is the mechanism enforcing the 2026-09-21 decision, not an obstacle to route around. Do not add a [package.\"espeakng-loader\"] table above without re-reading design.md §8 and re-deciding the install-time-fetch approach with the user first."
+
+[refused."phonemizer-fork"]
+spdx = ["GPL-3.0-or-later"]
+date = "2026-09-23"
+reason = "The same decision as espeakng-loader above, applied to the package that rides in beside it and was missed on 2026-09-21. phonemizer-fork 3.3.2 is GPL-3.0-or-later (confirmed 2026-09-23 against the installed distribution's own METADATA: 'Classifier: License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)'), and it was present in all three requirements-<target>.txt files on that date. It arrives as misaki's `en` extra, asked for both by our own pyproject.toml ('misaki[en]>=0.9.4') and by kokoro ('Requires-Dist: misaki[en]>=0.9.4'). It is reachable from exactly one module — misaki/espeak.py — which also imports espeakng_loader, so it serves only the misaki_espeak path that the 2026-09-21 decision already says is never bundled. misaki/__init__.py is a bare __version__ assignment, so `import misaki` never executes espeak.py, and nothing under vori/ imports misaki or espeak directly (vori reaches misaki through kokoro). Bundling it would pull the combined work into GPL-3.0 for a code path the bundle does not ship."
+verification = "no-exception"
+note = """DELIBERATE ABSENCE, not an oversight — and read the second paragraph before relying on the first.
+
+The user locked this decision on 2026-09-23. The narrower exclusion was chosen on purpose: dropping misaki's whole `en` extra would also clear phonemizer-fork, but what ELSE that extra carries was not checked, and the misaki_dict path the installer defaults to may depend on some of it. Refuse the one package by name; do not drop the extra without checking first.
+
+HONEST STATE OF THE OTHER HALF, as of 2026-09-23: the replacement mechanism this refusal assumes DOES NOT EXIST YET. There is no `Pronouncer` anywhere in vori/ — no misaki_dict, no misaki_espeak — because T4.4 is unticked. There is no install-time fetch step for espeak-ng anywhere in scripts/ or build/; the only espeak mentions outside this file are the licence machinery itself. There is also no Linux or Windows installer yet (T5.4, T5.5) for such a step to live in. So the refusal half is enforced while the half that makes it safe is unbuilt. That is acceptable only because nothing ships today. Do not read this entry as "the espeak story is handled"; T4.4 is what handles it, and its code half is buildable now while its proof needs a live session.
+
+CORRECTION, 2026-09-26 (T5.2, measured): the `reason` above is wrong that nothing reaches misaki/espeak.py. kokoro/pipeline.py runs `from misaki import en, espeak` at module level, and vori imports `from kokoro import KPipeline` (vori/inference/backends/tts_kokoro_torch.py). So a tree built from requirements-<target>.txt — which honours this refusal — cannot `import kokoro` at all: `ModuleNotFoundError: No module named 'phonemizer'`. Proven on a real macOS tree built by scripts/runtime_tree.py; vori, torch, misaki.en and mlx_whisper import, kokoro does not. Consequence: honouring this refusal today means no TTS on any target, and scripts/release.py's Mac build therefore still installs the whole lock — this package and espeakng-loader included — and says so in its state file (`licence_refused_but_bundled`). Resolving that is the gplphonemizer decision, not a build fix.
+
+CORRECTION, 2026-09-26 (task/noespeak, proven 12/12 by scripts/test_tts_kokoro_no_espeak.py): the previous correction's consequence no longer holds. tts_kokoro_torch.py's `_stub_espeak_if_absent` installs no-op stand-ins for the two module-scope calls misaki's import chain makes, so `import kokoro` succeeds and synthesis runs on a tree that honours this refusal — out-of-dictionary words are silently skipped rather than mispronounced, same as the degrade Linux already had. scripts/release.py's Mac build now installs from requirements-macos.txt like every other target; espeakng-loader and phonemizer-fork are no longer bundled, and `licence_refused_but_bundled` no longer appears in the release state."""
