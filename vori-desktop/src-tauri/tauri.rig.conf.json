@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "vori-audio-rig",
+  "identifier": "dev.vori.audiorig",
+  "build": {
+    "frontendDist": "rig-frontend/leak"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Ginu audio rig — leak leg",
+        "width": 480,
+        "height": 360
+      }
+    ]
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["voriaudiorig"]
+      }
+    }
+  }
+}

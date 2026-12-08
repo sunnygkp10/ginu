@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "audio",
+  "description": "The hidden audio window (browser-audio design.md §3.1, Step 4a). It has no UI and needs no filesystem, shell-execute, deep-link or global-shortcut permission — only enough of the event door to report its own readiness (`vori://audio`) and heartbeat (`vori://audio-alive`) to the shell, and to hear `vori://toggle-mute` should it ever need to (it doesn't today). Never the main window's deep-link or global-shortcut permissions. The four window permissions below are the whole of what `vori-web/src/audio/acquire.ts`'s off-screen gate needs and nothing else: WebKit will not acquire a microphone in a window that isn't shown at the instant `getUserMedia` is called (measured, `notes/showonce-2026-09-15/`), so the page parks the window at (-5000, -5000), shows it for the duration of the call, and hides it again. `allow-set-position` re-asserts the off-screen position that `lib.rs` already baked in at build time; `allow-outer-position` reads it back after the show, so a macOS display change that relocated the window is repaired rather than assumed away. No `allow-set-size`, no `allow-set-focus`, no `allow-center` — the gate never wants any of them.",
+  "platforms": ["macOS", "windows", "linux"],
+  "windows": ["audio"],
+  "permissions": [
+    "core:default",
+    "core:event:allow-emit",
+    "core:event:allow-listen",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-set-position",
+    "core:window:allow-outer-position"
+  ]
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the generated bundle Info.plist by tauri-bundler.
+
+     macOS refuses microphone capture outright — no prompt, an immediate
+     denial — if the bundle carries no usage description. This string is
+     what the OS shows in the permission alert, so it is user-facing copy,
+     not a comment. -->
+<plist version="1.0">
+<dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ginu listens for your voice so you can talk to it instead of typing. Audio is transcribed on this Mac.</string>
+</dict>
+</plist>

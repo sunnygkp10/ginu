@@ -1,0 +1,54 @@
+[package]
+name = "ginu-desktop"
+version = "0.4.0"
+description = "Ginu desktop shell — window, tray, deep link, nothing else"
+license = "FSL-1.1-ALv2"
+edition = "2021"
+
+[lib]
+name = "vori_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# browser-audio design.md §3.5: `backgroundThrottling` is exposed from
+# Tauri v2.3.0 (WKPreferences.inactiveSchedulingPolicy, macOS 14+). Cargo.lock
+# already resolves 2.11.5, so this floor is met today; pinned explicitly so a
+# future `cargo update` can't silently resolve below the version the hidden
+# audio window (Step 4a) depends on.
+tauri = { version = "2.3", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# open_external_url parses the link before opening it (already in the tree via tauri).
+url = "2"
+
+# The tray, the single-instance guard, the deep link and the global shortcut
+# are all desktop furniture, and the crates behind them do not build for iOS.
+# Splitting them out rather than cfg-ing their use sites is what keeps
+# `tauri ios build` from resolving them at all — with the 2021 edition's
+# resolver, dependencies under an inactive target are never fetched or
+# compiled. `tray-icon`/`image-png` ride along here for the same reason.
+[target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
+tauri = { version = "2.3", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+# onboarding design §19.6 (decision 6): the only native dialog Tauri offers
+# without a plugin is none. ON-42 wants Check for Update to work with no page
+# loaded, and §9.1's folder picker wants a directory chooser, so the plugin is
+# added with exactly two permissions — `dialog:allow-message` and
+# `dialog:allow-open`. Nothing shell-execute; the posture is unchanged.
+tauri-plugin-dialog = "2"
+tauri-plugin-deep-link = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-updater = "2"
+
+# move_to_applications.rs reads CFBundleShortVersionString out of
+# Contents/Info.plist to refuse a move that would downgrade an existing
+# install. macOS-only: there is no Info.plist, and no move_to_applications
+# module, on any other target.
+[target.'cfg(target_os = "macos")'.dependencies]
+plist = "1"
+
+[dev-dependencies]
+tauri = { version = "2.3", features = ["test"] }

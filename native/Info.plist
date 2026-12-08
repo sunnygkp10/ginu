@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>dev.vori.aec-io</string>
+  <key>CFBundleName</key>
+  <string>vori audio helper</string>
+  <key>CFBundleExecutable</key>
+  <string>aec_io</string>
+  <key>CFBundleShortVersionString</key>
+  <string>1.0</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>vori listens to you so you can talk to Claude, and cancels its own speech out of the microphone.</string>
+</dict>
+</plist>

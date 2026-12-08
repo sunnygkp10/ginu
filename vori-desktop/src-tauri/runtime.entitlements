@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The bundled Python (Contents/Resources/runtime/bin/python3) only.
+     A child process takes its entitlements from its own signature, never
+     from the bundle's, so vori.entitlements does not reach it. Under the
+     hardened runtime numba/llvmlite JIT-compile at import and the kernel
+     SIGKILLs the interpreter ("Code Signature Invalid", thread
+     in LLVMPY_TryAllocateExecutableMemory). llvmlite maps and then
+     mprotects its own pages executable rather than using MAP_JIT, which is
+     what allow-unsigned-executable-memory covers; allow-jit is declared
+     with it for any MAP_JIT user (torch/mlx). disable-library-validation
+     is deliberately absent. Recorded in. -->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+</dict>
+</plist>

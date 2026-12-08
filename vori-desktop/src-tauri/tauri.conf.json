@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Ginu",
+  "mainBinaryName": "ginu-desktop",
+  "identifier": "ai.ginu.app",
+  "build": {
+    "frontendDist": "../../vori-web/dist",
+    "devUrl": "http://localhost:5173"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Ginu",
+        "width": 1280,
+        "height": 840,
+        "minWidth": 720,
+        "minHeight": 480,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src 'self' 'sha256-Y7YYiAReeHscA8nfFsoYJNuESLAsPqviUuxJEujVPQQ='; connect-src 'self' ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*; media-src 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns"
+    ],
+    "macOS": {
+      "entitlements": "vori.entitlements",
+      "signingIdentity": "vori-local-dev",
+      "minimumSystemVersion": "14.0"
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["ginu"]
+      }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg0QzZDNDFCMUJBODQ0OTMKUldTVFJLZ2JHOFRHaE5LbURyU3lJNXJaN3RTdE1TZURiV2R2WWtpVkJGWVZXR01GUXA4SW1qTXoK",
+      "endpoints": ["https://ginu.ai/releases/latest/tauri.json"]
+    }
+  }
+}

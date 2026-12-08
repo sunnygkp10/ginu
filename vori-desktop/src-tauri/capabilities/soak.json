@@ -1,0 +1,22 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "soak",
+  "description": "The step-0 hidden-window soak harness (tauri.soak.conf.json, and the same `soak`-labelled window in tauri.showonce.conf.json / tauri.offscreen.conf.json), thrown away once step 0's results are recorded. Grants only what soak.html's window manoeuvres need — show/hide/reposition itself, read its position back, and float above other apps — to reach the window states design.md §3.6 asks about plus the ones measurement has since added. Nothing filesystem, nothing shell-execute, no deep-link or global-shortcut, same discipline as capabilities/main.json.",
+  "platforms": [
+    "macOS",
+    "windows",
+    "linux"
+  ],
+  "windows": [
+    "soak"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-set-position",
+    "core:window:allow-outer-position",
+    "core:window:allow-set-always-on-top",
+    "core:window:allow-set-focus"
+  ]
+}

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the generated iOS Info.plist by the Tauri CLI, which looks
+     for `Info.plist` and `Info.ios.plist` beside tauri.conf.json (the
+     `bundle.iOS.infoPlist` schema entry says so). Keys live HERE and not in
+     gen/apple/vori-desktop_iOS/Info.plist because that file is regenerated
+     from a template every time `tauri ios init` runs, and this one is not.
+
+     UIBackgroundModes is the entire reason the iOS app exists. Safari will
+     not hold a getUserMedia session with the screen off, so the phone has
+     to stay lit for the whole conversation. An app that declares the audio
+     background mode keeps running while it has audio playing through an
+     active AVAudioSession — WKWebView activates one itself when the WebRTC
+     tracks start, so nothing else here has to.
+     UNVERIFIED: this is the documented Apple requirement
+     and it is necessary, but nobody has yet watched it work on a locked
+     phone. The open question is capture, not playback — WebKit interrupts
+     microphone capture when the application backgrounds, and whether that
+     policy applies to an embedded WKWebView in an app holding this mode is
+     exactly what the lock test in the iOS app is for. -->
+<plist version="1.0">
+<dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+
+	<!-- The phone is the microphone for a session running on the Mac, so
+	     the desktop bundle's wording ("transcribed on this Mac") is true
+	     but reads as a lie on a phone. Same key, this device's version of
+	     the sentence. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ginu uses this phone's microphone so you can keep talking to the session on your Mac while you're away from the desk.</string>
+
+	<!-- The pairing gate's landing screen is a QR scanner (LandingScreen.tsx).
+	     Without this string iOS kills the app the moment the camera opens
+	     rather than showing a prompt. -->
+	<key>NSCameraUsageDescription</key>
+	<string>Ginu scans the pairing code on your Mac's screen to connect this phone to the session.</string>
+
+	<!-- Belt and braces: WebRTC candidate gathering enumerates local network
+	     interfaces, which iOS 14+ can treat as local network access. Not
+	     confirmed to be needed — a missing string denies silently rather
+	     than crashing — but a silent denial mid-ICE is an expensive thing
+	     to debug for the sake of one sentence. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Ginu looks for a direct route to your Mac so audio takes the shortest path it can.</string>
+</dict>
+</plist>

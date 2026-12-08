@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "mobile",
+  "description": "The phone's window, and deliberately nothing else. The page it loads is remote (remote.ginu.ai, tauri.ios.conf.json), and a capability grants a remote origin nothing unless it lists that origin under `remote` — which this one does not, on purpose. The pairing gate needs no Tauri IPC: it talks WebRTC and WebCrypto, both of which are the browser's, so the shell can stay a window with no doors in it.",
+  "platforms": ["iOS", "android"],
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

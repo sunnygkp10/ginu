@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "vori-audio-offscreen",
+  "identifier": "dev.vori.audiooffscreen",
+  "build": {
+    "frontendDist": "rig-frontend/soak"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "soak",
+        "title": "Ginu audio off-screen re-acquisition experiment",
+        "width": 320,
+        "height": 120,
+        "x": -5000,
+        "y": -5000,
+        "visible": false,
+        "focusable": false,
+        "backgroundThrottling": "disabled"
+      }
+    ]
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["voriaudiooffscreen"]
+      }
+    }
+  }
+}

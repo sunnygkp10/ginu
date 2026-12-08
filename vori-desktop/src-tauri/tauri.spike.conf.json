@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "vori-mic-spike",
+  "identifier": "dev.vori.micspike",
+  "build": {
+    "frontendDist": "../spike"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Ginu mic spike",
+        "width": 900,
+        "height": 700
+      }
+    ]
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["vorimicspike"]
+      }
+    }
+  }
+}

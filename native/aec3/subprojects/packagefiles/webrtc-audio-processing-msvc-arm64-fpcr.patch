@@ -1,0 +1,31 @@
+--- a/webrtc/system_wrappers/source/denormal_disabler.cc
++++ b/webrtc/system_wrappers/source/denormal_disabler.cc
+@@ -12,6 +12,10 @@
+ 
+ #include "rtc_base/checks.h"
+ 
++#if defined(_MSC_VER) && defined(_M_ARM64)
++#include <intrin.h>
++#endif
++
+ namespace webrtc {
+ namespace {
+ 
+@@ -45,6 +49,8 @@
+   asm volatile("stmxcsr %0" : "=m"(result));
+ #elif defined(WEBRTC_ARCH_ARM_FAMILY) && defined(WEBRTC_ARCH_32_BITS)
+   asm volatile("vmrs %[result], FPSCR" : [result] "=r"(result));
++#elif defined(_MSC_VER) && defined(_M_ARM64)
++  result = static_cast<int>(_ReadStatusReg(ARM64_FPCR));
+ #elif defined(WEBRTC_ARCH_ARM_FAMILY) && defined(WEBRTC_ARCH_64_BITS)
+   asm volatile("mrs %x[result], FPCR" : [result] "=r"(result));
+ #endif
+@@ -58,6 +64,8 @@
+   asm volatile("ldmxcsr %0" : : "m"(status_word));
+ #elif defined(WEBRTC_ARCH_ARM_FAMILY) && defined(WEBRTC_ARCH_32_BITS)
+   asm volatile("vmsr FPSCR, %[src]" : : [src] "r"(status_word));
++#elif defined(_MSC_VER) && defined(_M_ARM64)
++  _WriteStatusReg(ARM64_FPCR, static_cast<__int64>(status_word));
+ #elif defined(WEBRTC_ARCH_ARM_FAMILY) && defined(WEBRTC_ARCH_64_BITS)
+   asm volatile("msr FPCR, %x[src]" : : [src] "r"(status_word));
+ #endif

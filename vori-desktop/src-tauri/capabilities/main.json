@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "The one window. Nothing filesystem, nothing shell-execute (frontend-arch §8.2). The two dialog permissions are the whole of onboarding design §19.6's decision 6: `dialog:allow-message` for the native About and Check for Update dialogs (ON-42 wants the update check to work with no page loaded), and `dialog:allow-open` for the import step's folder picker, which is a directory chooser and nothing else. Neither can run a program; the posture is unchanged. The shell's own commands — first_run_state, accept_agreement, decline_agreement, arm_audio, audio_armed, open_privacy_settings, session_log_tail, restart_session, turn_on_voice, engine_health, open_editor_uri (a scheme-allowlisted editor link, one argument, never a shell), open_external_url (an http/https link parsed and opened in the default browser, one argument, never a shell) — are app commands rather than plugin commands, so they are not listed here; none of them takes a command line, which is what keeps 'nothing shell-execute' true of them. Desktop only: deep-link and global-shortcut are not registered in the iOS build (src/lib.rs), and a capability naming a permission whose plugin is absent fails the app at startup rather than at build.",
+  "platforms": ["macOS", "windows", "linux"],
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "core:event:allow-listen",
+    "core:event:allow-emit",
+    "deep-link:default",
+    "global-shortcut:allow-is-registered",
+    "dialog:allow-message",
+    "dialog:allow-open"
+  ]
+}

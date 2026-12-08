@@ -1,0 +1,2 @@
+#!/bin/sh
+open "$(dirname "$0")/vori-desktop/src-tauri/target/release/bundle/macos/vori.app"

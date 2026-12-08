@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "frontendDist": "https://remote.ginu.ai/r"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "url": "https://remote.ginu.ai/r"
+      }
+    ]
+  },
+  "bundle": {
+    "iOS": {
+      "minimumSystemVersion": "16.4"
+    }
+  }
+}

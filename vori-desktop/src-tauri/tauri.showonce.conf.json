@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "vori-audio-showonce",
+  "identifier": "dev.vori.audioshowonce",
+  "build": {
+    "frontendDist": "rig-frontend/soak"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "soak",
+        "title": "Ginu audio show-once experiment",
+        "width": 320,
+        "height": 120,
+        "visible": false,
+        "backgroundThrottling": "disabled"
+      }
+    ]
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["voriaudioshowonce"]
+      }
+    }
+  }
+}
