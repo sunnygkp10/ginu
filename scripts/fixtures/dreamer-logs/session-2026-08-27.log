@@ -1,0 +1,49 @@
+session start: general triage day, working through the open-tasks list
+user: what's still open on the tasks board
+five open: retry-debounce follow-up, pagination test, greeting pool size, css nit, embedding model question
+user: close the ones that are actually done
+closed retry-debounce follow-up and pagination test, both landed last session
+user: the css nit too, that shipped
+closed
+user: leave the other two open for now
+left greeting pool size and embedding model question open
+picked up a one-off report of a slow query in memory.search
+profiled it, the lexical layer is fine, the embedding query is the slow part on a cold encoder
+that's expected — the encoder lazy-loads and the first call pays for it
+user: not a bug then, just document it if anywhere
+noted informally, no doc change needed
+looked at whether the janitor's idle interval should change
+current value seems fine, no evidence it needs tuning
+user: agreed, leave it
+left it
+reviewed a PR from a teammate touching the worktree reaper predicate
+left two comments, both about test coverage for the orphaned-state exclusion
+user: did they respond
+not yet, will check back tomorrow
+spent time reading through docs/attention-model.md again for context
+nothing to act on there today
+user: any progress on the second CLI adapter question
+no, still just the Claude adapter, nothing scheduled
+user: fine, that's a someday thing
+someday, not now
+checked whether the embeddings manifest ever drifts from the vault head
+looked fine on this machine, no drift observed
+user: good, unrelated, can you check the disk usage under the worktrees directory
+checked, well under the threshold that would trigger the reaper sweep
+user: what's the current retention on session logs
+90 days for sessions, 30 for transcripts and awareness, agents keeps the newest 20 files
+user: and dreamer passes
+kept forever, per the retention table
+looked into a report that the landing page heading repeated two days running
+traced it to the small heading pool for the "away" bucket, only three options
+user: is that worth fixing
+maybe eventually, low priority, parked
+parked
+user: what does the merge survivor rule pick between two near-duplicate notes
+more confirmations wins, then older wins as the tiebreaker
+user: makes sense
+reviewed the retire-dead safe path in the dreamer once more, no changes needed
+user: anything else today
+nothing urgent, closing out
+session note: quiet triage day, no code changes, several open questions parked
+session end

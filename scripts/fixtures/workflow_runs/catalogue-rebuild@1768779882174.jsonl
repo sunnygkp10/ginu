@@ -1,0 +1,4 @@
+{"ts":1768779882.175189,"run":"catalogue-rebuild@1768779882174","ev":"run_started","by":"voice","def_hash":"sha256:af2bdbe1aa9b6ec1e2ade1d694f41fc71a831d0268e9891562113d8a62add1bf","inputs":{}}
+{"ts":1768779882.1755269,"run":"catalogue-rebuild@1768779882174","ev":"step_started","step":"b_p01","kind":"agent","attempt":1}
+{"ts":1768779882.372749,"run":"catalogue-rebuild@1768779882174","ev":"step_error","step":"b_p01","attempt":1,"error":"Which repo for catalogue-panel-site? one or two, or https://github.com/example/sample","action":"notify-and-stop"}
+{"ts":1768779882.373706,"run":"catalogue-rebuild@1768779882174","ev":"run_finished","status":"failed","terminal":"failed","message":"Which repo for catalogue-panel-site? one or two, or https://github.com/example/sample"}

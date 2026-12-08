@@ -1,0 +1,72 @@
+<article data-page="code-review" data-title="Review: token refresh">
+  <style>
+    .lede { color: var(--doc-ink-muted); }
+    .files { font-family: var(--font-label); color: var(--doc-label); }
+  </style>
+
+  <section id="summary" data-label="Summary">
+    <h2>Summary</h2>
+    <p class="lede">Moves the access-token refresh out of the request path, so a request that finds an expired token waits for one shared refresh instead of starting its own.</p>
+    <p>Three files, 148 lines added and 61 removed. One new test file.</p>
+    <p class="files">auth/session.py · auth/refresh.py · client/http.py · tests/test_refresh.py</p>
+  </section>
+
+  <section id="what-changed" data-label="What changed">
+    <h2>What changed</h2>
+    <div id="hunk-1" data-anchor data-label="One shared refresh" class="kit-card">
+      <h3>One shared refresh</h3>
+      <p>A lock and a future replace the per-request refresh. The first caller refreshes; the rest await the same result.</p>
+      <pre class="kit-code"><code>async def token(self) -&gt; str:
+    if self._token.expired():
+        async with self._lock:
+            if self._token.expired():
+                self._token = await self._refresh()
+    return self._token.value</code></pre>
+    </div>
+    <div id="hunk-2" data-anchor data-label="The refresh call" class="kit-card">
+      <h3>The refresh call</h3>
+      <p>Retries on a 5xx with a doubling delay, and gives up on a 4xx at once.</p>
+      <pre class="kit-code"><code>while True:
+    resp = await self._post("/oauth/token", data)
+    if resp.status &lt; 500:
+        return resp
+    await asyncio.sleep(delay)
+    delay *= 2</code></pre>
+    </div>
+    <div id="hunk-3" data-anchor data-label="Client wiring" class="kit-card">
+      <h3>Client wiring</h3>
+      <p>The HTTP client asks the session for a token per request instead of caching its own copy.</p>
+    </div>
+  </section>
+
+  <section id="risks" data-label="Risks">
+    <h2>Risks</h2>
+    <div id="risk-retry" data-anchor data-label="Unbounded retry" class="kit-card kit-risk-high">
+      <h3>Unbounded retry</h3>
+      <p>The retry loop has no attempt cap. If the auth server returns 503 for an hour, every waiting request waits an hour.</p>
+    </div>
+    <div id="risk-lock" data-anchor data-label="Lock held across the network" class="kit-card kit-risk-medium">
+      <h3>Lock held across the network</h3>
+      <p>The lock is held for the whole refresh. Fine for one process; the worker pool runs four.</p>
+    </div>
+    <div id="risk-clock" data-anchor data-label="Clock skew" class="kit-card kit-risk-low">
+      <h3>Clock skew</h3>
+      <p>Expiry is checked against local time with no margin.</p>
+    </div>
+  </section>
+
+  <section id="attention" data-label="Needs your call">
+    <h2>Needs your call</h2>
+    <ul>
+      <li id="ask-1" data-anchor data-label="Cap the retries">Cap the retries at five, or keep retrying while a request is waiting?</li>
+      <li id="ask-2" data-anchor data-label="Refresh margin">Refresh thirty seconds early to cover clock skew?</li>
+    </ul>
+  </section>
+
+  <section id="tests" data-label="Tests">
+    <h2>Tests</h2>
+    <p>Ran the new refresh tests and the client suite: all pass.</p>
+    <p>Not run: the integration suite against the staging auth server.</p>
+    <p>Missing: a test with two concurrent callers and an expired token.</p>
+  </section>
+</article>

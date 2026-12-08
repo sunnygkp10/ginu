@@ -1,0 +1,24 @@
+<article data-page="recording" data-title="Retry change" style="container-type: inline-size; aspect-ratio: 16 / 9">
+<style>
+  section { padding: 4cqw; transition: opacity var(--dur-enter) var(--ease-enter); }
+  h2 { font-family: var(--font-display); color: var(--doc-heading); margin: 0 0 2cqw; }
+  p { font-family: var(--font-prose); color: var(--doc-ink); max-width: 60cqw; }
+  .kit-code { font-family: var(--font-label); background: var(--doc-code-bg); padding: 1cqw; }
+</style>
+<section id="summary" data-label="Summary">
+  <h2>Summary</h2>
+  <p>The retry loop now backs off.</p>
+  <div id="risks" data-anchor data-label="The risk"><p>It can hide a real outage.</p></div>
+</section>
+<section id="hunk-1" data-label="The hunk">
+  <h2>The hunk</h2>
+  <pre class="kit-code">sleep(delay)</pre>
+  <div id="delay" data-anchor data-label="Delay"><p>A delay between attempts.</p></div>
+  <div id="cap" data-anchor data-label="Cap"><p>A cap on the count.</p></div>
+  <div id="wrap" data-anchor data-label="Wrap"><p>A flourish.</p></div>
+</section>
+<section id="closing" data-label="Closing">
+  <h2>Closing</h2>
+  <div id="end" data-anchor data-label="End"><p>Nothing else.</p></div>
+</section>
+</article>

@@ -1,0 +1,461 @@
+{
+ "v": 1,
+ "page": "p-00000001",
+ "title": "Local inference, part 1: the stack",
+ "scenes": [
+  {
+   "id": "stack-layers", "kicker": "Part one", "headline": "Four layers, each wrapping the one below",
+   "parts": [
+    {"kind": "layers", "at": {"mark": "s-file"}, "items": [
+     {"label": "Client", "note": "sends HTTP", "at": {"mark": "s-client"}},
+     {"label": "Server", "note": "manages the engine", "at": {"mark": "s-server"}},
+     {"label": "Engine", "note": "does the arithmetic", "at": {"mark": "s-engine"}},
+     {"label": "Model file", "note": "numbers on disk", "at": {"mark": "s-file"}}
+    ]},
+    {"kind": "note", "at": {"say": "Part two covers"}, "text": "Part two: the APIs, and how Ginu uses all of this"}
+   ]
+  },
+  {
+   "id": "stack-example", "kicker": "The running example", "headline": "Your own model, on your own Mac",
+   "at": {"say": "The running example"},
+   "parts": [
+    {"kind": "stats", "items": [
+     {"value": "Gemma 4", "label": "the model", "at": {"say": "Gemma 4"}},
+     {"value": "12 B", "label": "parameters", "at": {"say": "twelve billion parameters"}},
+     {"value": "Ollama", "label": "the server", "at": {"say": "served by Ollama"}}
+    ]},
+    {"kind": "note", "at": {"say": "Every number here"}, "text": "Every number: sample tests · one laptop, 24 GB"}
+   ]
+  },
+  {
+   "id": "file-function", "kicker": "The model file", "headline": "A model is a function full of fixed numbers",
+   "at": {"say": "Start with the file"},
+   "parts": [
+    {"kind": "flow", "at": {"say": "Each layer of the network"}, "items": [
+     {"label": "input"},
+     {"label": "layer", "note": "× weight matrices"},
+     {"label": "layer", "note": "× weight matrices"},
+     {"label": "output"}
+    ]},
+    {"kind": "stats", "at": {"say": "Twelve B means"}, "items": [
+     {"value": "≈ 12 B", "label": "weights, or parameters"},
+     {"value": "11.9 B", "label": "Gemma's exact count", "at": {"say": "eleven point nine"}}
+    ]},
+    {"kind": "note", "at": {"say": "Training chose the values"}, "text": "Training chose them. Inference only reads them."}
+   ]
+  },
+  {
+   "id": "file-storage", "kicker": "The model file", "headline": "At 16 bits a weight, it fills your Mac",
+   "at": {"say": "Storage is the first problem"},
+   "parts": [
+    {"kind": "bars", "unit": "GB", "at": {"mark": "f-bars"}, "items": [
+     {"label": "12 B weights × 16 bits", "value": 24, "text": "≈ 24 GB", "at": {"say": "At sixteen bits"}},
+     {"label": "your whole machine", "value": 24, "text": "24 GB", "at": {"say": "That's your whole machine"}}
+    ]}
+   ]
+  },
+  {
+   "id": "file-quant", "kicker": "Quantisation", "headline": "Fewer bits a weight, plus a scale per block",
+   "at": {"say": "So the weights are quantised"},
+   "parts": [
+    {"kind": "bars", "caption": "bits per weight", "items": [
+     {"label": "16-bit original", "value": 16, "text": "16"},
+     {"label": "Q8", "note": "very close to the original", "value": 8, "text": "8", "at": {"say": "Q-eight keeps"}},
+     {"label": "Q4_0", "note": "+ one 16-bit scale per 32", "value": 4.5, "text": "4 + scale", "at": {"say": "Q-four-zero keeps"}}
+    ]},
+    {"kind": "stats", "at": {"say": "Your Gemma file is"}, "items": [
+     {"value": "7.15 GB", "label": "your Gemma file"}
+    ]},
+    {"kind": "note", "at": {"say": "The price is rounding error"}, "text": "The price: rounding error. Every weight is slightly wrong."}
+   ]
+  },
+  {
+   "id": "file-qat", "kicker": "Quantisation", "headline": "QAT: trained to survive the rounding",
+   "at": {"mark": "f-qat"},
+   "parts": [
+    {"kind": "flow", "items": [
+     {"label": "train", "note": "knowing it will be 4-bit"},
+     {"label": "weights", "note": "that survive rounding", "at": {"say": "so it learned weights"}},
+     {"label": "smaller loss", "at": {"say": "so it learned weights"}}
+    ]},
+    {"kind": "segments", "caption": "the end of the tag", "at": {"say": "That's what the end of the tag"}, "items": [
+     {"label": "it", "note": "instruction-tuned", "at": {"say": "instruction-tuned"}},
+     {"label": "qat", "note": "quantisation-aware", "at": {"say": "tuned, Q-A-T"}}
+    ]}
+   ]
+  },
+  {
+   "id": "file-gguf", "kicker": "The model file", "headline": "GGUF: one self-describing file",
+   "at": {"mark": "f-gguf"},
+   "parts": [
+    {"kind": "segments", "at": {"say": "It's one file"}, "items": [
+     {"label": "header", "note": "metadata", "weight": 1, "at": {"say": "A header of metadata"}},
+     {"label": "tensors", "note": "memory-mapped from disk", "weight": 3, "at": {"say": "Then the tensors"}}
+    ]},
+    {"kind": "points", "caption": "the header holds", "at": {"say": "the architecture"}, "items": [
+     {"label": "architecture", "at": {"say": "the architecture"}},
+     {"label": "layer count", "at": {"say": "the layer count"}},
+     {"label": "tokeniser vocabulary", "at": {"say": "the tokeniser's vocabulary"}},
+     {"label": "chat template", "at": {"say": "the chat template"}}
+    ]},
+    {"kind": "note", "at": {"say": "Think of it as"}, "text": "Like a Parquet file holding one model"}
+   ]
+  },
+  {
+   "id": "engine-llama", "kicker": "The engine", "headline": "llama.cpp does the arithmetic",
+   "at": {"mark": "e-llama"},
+   "parts": [
+    {"kind": "flow", "items": [
+     {"label": "GGUF", "note": "the weights"},
+     {"label": "llama.cpp", "note": "C and C++, knows each architecture", "at": {"say": "It's a C and C++ library"}},
+     {"label": "backend", "note": "one per kind of hardware", "at": {"say": "It has a backend"}},
+     {"label": "Metal", "note": "GPU kernels", "at": {"say": "On Apple Silicon the backend is Metal"}}
+    ]}
+   ]
+  },
+  {
+   "id": "engine-unified", "kicker": "The engine", "headline": "Unified memory: no copy",
+   "at": {"mark": "e-unified"},
+   "parts": [
+    {"kind": "compare", "items": [
+     {"label": "PC with a graphics card", "at": {"say": "On a PC with a graphics card"}, "lines": [
+      {"label": "weights copied over PCIe"},
+      {"label": "card memory caps the model", "at": {"say": "caps the model size"}}
+     ]},
+     {"label": "Apple Silicon", "lines": [
+      {"label": "CPU and GPU share one RAM"},
+      {"label": "GPU reads the mapped pages", "at": {"say": "Here there is no copy"}}
+     ]}
+    ]}
+   ]
+  },
+  {
+   "id": "engine-budget", "kicker": "The engine", "headline": "The catch: one shared 24 GB",
+   "at": {"say": "The catch is that the budget is shared"},
+   "parts": [
+    {"kind": "segments", "caption": "24 GB holds all of it", "at": {"say": "Those twenty-four gigabytes"}, "items": [
+     {"label": "macOS", "at": {"say": "hold macOS"}},
+     {"label": "Ginu", "at": {"say": "Ginu, the speech"}},
+     {"label": "speech models", "at": {"say": "the speech models"}},
+     {"label": "the model", "weight": 2, "at": {"say": "and the model"}}
+    ]}
+   ]
+  },
+  {
+   "id": "engine-load", "kicker": "Loading", "headline": "Loading a model is four things",
+   "at": {"mark": "e-load"},
+   "parts": [
+    {"kind": "flow", "items": [
+     {"label": "map the file", "at": {"say": "Map the file"}},
+     {"label": "hand weights to Metal", "at": {"say": "Hand the weight buffers"}},
+     {"label": "allocate KV cache", "note": "and scratch space", "at": {"say": "Allocate the K-V cache"}},
+     {"label": "ready the kernels", "at": {"say": "get the GPU kernels ready"}}
+    ]},
+    {"kind": "stats", "at": {"say": "The tests measured"}, "items": [
+     {"value": "1.3 s", "label": "file in the page cache"},
+     {"value": "≈ 10 s", "label": "truly cold, from disk", "at": {"say": "about ten seconds"}}
+    ]},
+    {"kind": "note", "at": {"say": "Loading is cheap"}, "text": "Loading is cheap."}
+   ]
+  },
+  {
+   "id": "req-tokenise", "kicker": "One request · 1 of 4", "headline": "Tokenise: text becomes ids",
+   "at": {"say": "Now follow one request"},
+   "parts": [
+    {"kind": "flow", "at": {"mark": "r-tok"}, "focus": 0, "items": [
+     {"label": "tokenise"}
+    ]},
+    {"kind": "flow", "at": {"say": "Text becomes integer ids"}, "items": [
+     {"label": "text"},
+     {"label": "integer ids", "note": "from the file's vocabulary"}
+    ]},
+    {"kind": "note", "at": {"say": "A token is a word"}, "text": "A token is a word, or a piece of one."}
+   ]
+  },
+  {
+   "id": "req-prefill", "kicker": "One request · 2 of 4", "headline": "Prefill is compute-bound",
+   "at": {"mark": "r-prefill"},
+   "parts": [
+    {"kind": "flow", "focus": 1, "items": [
+     {"label": "tokenise"}, {"label": "prefill"}
+    ]},
+    {"kind": "points", "at": {"say": "pushes every prompt token"}, "items": [
+     {"label": "every prompt token, through every layer"},
+     {"label": "all known up front: one big matrix × matrix job", "at": {"say": "All the prompt tokens are known"}},
+     {"label": "the limit is the GPU's arithmetic", "at": {"say": "the limit is the GPU"}}
+    ]},
+    {"kind": "stats", "at": {"say": "Your Mac prefills"}, "items": [
+     {"value": "≈ 290", "label": "tokens a second, prefill"}
+    ]}
+   ]
+  },
+  {
+   "id": "req-decode", "kicker": "One request · 3 of 4", "headline": "Decode is bandwidth-bound",
+   "at": {"mark": "r-decode"},
+   "parts": [
+    {"kind": "flow", "focus": 2, "items": [
+     {"label": "tokenise"}, {"label": "prefill"}, {"label": "decode"}
+    ]},
+    {"kind": "points", "at": {"say": "produces one token"}, "items": [
+     {"label": "one token, append it, run again"},
+     {"label": "every step reads every weight: ≈ 7 GB", "at": {"say": "it still has to read every weight"}},
+     {"label": "tiny arithmetic; the reading is the cost", "at": {"say": "The arithmetic is tiny"}}
+    ]},
+    {"kind": "stats", "at": {"say": "Yours does fourteen"}, "items": [
+     {"value": "14–15", "label": "tokens a second, decode"}
+    ]}
+   ]
+  },
+  {
+   "id": "req-detok", "kicker": "One request · 4 of 4", "headline": "Detokenise, and stream",
+   "at": {"mark": "r-detok"},
+   "parts": [
+    {"kind": "flow", "focus": 3, "items": [
+     {"label": "tokenise"}, {"label": "prefill"}, {"label": "decode"}, {"label": "detokenise"}
+    ]},
+    {"kind": "flow", "at": {"say": "Each new id maps back"}, "items": [
+     {"label": "new id"},
+     {"label": "text"},
+     {"label": "client", "note": "as it arrives", "at": {"say": "streams to the client"}}
+    ]}
+   ]
+  },
+  {
+   "id": "req-two-numbers", "kicker": "Two numbers", "headline": "Two speeds, two causes",
+   "at": {"mark": "r-numbers"},
+   "parts": [
+    {"kind": "compare", "items": [
+     {"label": "Time to first token", "at": {"say": "Time to first token"}, "lines": [
+      {"label": "mostly prefill"},
+      {"label": "grows with prompt length", "at": {"say": "it grows with the length"}}
+     ]},
+     {"label": "Tokens per second", "at": {"say": "Tokens per second is decode"}, "lines": [
+      {"label": "decode"},
+      {"label": "roughly constant, set by bandwidth", "at": {"say": "roughly constant"}}
+     ]}
+    ]}
+   ]
+  },
+  {
+   "id": "req-example", "kicker": "Two numbers", "headline": "Twenty seconds before the first word",
+   "at": {"say": "A five-and-a-half-thousand-token prompt"},
+   "parts": [
+    {"kind": "segments", "caption": "a 5,500-token prompt", "items": [
+     {"label": "prefill ≈ 20 s", "note": "at 290 a second", "weight": 2, "at": {"say": "is about twenty seconds"}},
+     {"label": "then 15 a second", "note": "either way", "weight": 1, "at": {"say": "After that"}}
+    ]},
+    {"kind": "note", "at": {"say": "So when someone quotes"}, "text": "One speed quoted? Ask which one they mean."}
+   ]
+  },
+  {
+   "id": "kv-what", "kicker": "The KV cache", "headline": "Attention needs a key and a value per token",
+   "at": {"mark": "k-what"},
+   "parts": [
+    {"kind": "flow", "caption": "each token looks back at every earlier one", "items": [
+     {"label": "token 1", "note": "K · V"},
+     {"label": "token 2", "note": "K · V"},
+     {"label": "token 3", "note": "K · V"},
+     {"label": "new token", "note": "looks back", "at": {"say": "it needs two vectors"}}
+    ]},
+    {"kind": "points", "at": {"say": "a key, and a value"}, "items": [
+     {"label": "two vectors per earlier token, in every layer"},
+     {"label": "recomputing them each step: hopeless", "at": {"say": "would be hopeless"}}
+    ]},
+    {"kind": "note", "at": {"say": "So the engine keeps them"}, "text": "So the engine keeps them: the KV cache."}
+   ]
+  },
+  {
+   "id": "kv-grow", "kicker": "The KV cache", "headline": "It grows with the context",
+   "at": {"mark": "k-grow"},
+   "parts": [
+    {"kind": "bars", "caption": "cache size, linear in context", "items": [
+     {"label": "short context", "value": 1},
+     {"label": "longer", "value": 2, "at": {"say": "its size is linear"}},
+     {"label": "the whole window", "note": "reserved up front: num_ctx", "value": 4, "at": {"say": "reserves it up front"}}
+    ]},
+    {"kind": "note", "at": {"say": "A bigger window is memory"}, "text": "A bigger window is memory spent before you've said a word."}
+   ]
+  },
+  {
+   "id": "kv-quant", "kicker": "The KV cache", "headline": "Store the cache smaller",
+   "at": {"mark": "k-quant"},
+   "parts": [
+    {"kind": "points", "items": [
+     {"label": "your server: q8_0 cache", "at": {"say": "Your server stores it"}},
+     {"label": "flash attention: tiles that stay on the chip", "at": {"say": "Flash attention computes"}},
+     {"label": "no full table of token-to-token scores", "at": {"say": "instead of writing out"}},
+     {"label": "in llama.cpp, what allows a quantised cache", "at": {"say": "it's also what allows"}}
+    ]}
+   ]
+  },
+  {
+   "id": "kv-tests", "kicker": "The KV cache · measured", "headline": "q8_0 cache: less memory, more speed",
+   "at": {"say": "The test's numbers"},
+   "parts": [
+    {"kind": "stats", "items": [
+     {"value": "+1.1 GB", "label": "16-bit cache at 16k, no speed bought", "at": {"say": "a sixteen-bit cache costs"}}
+    ]},
+    {"kind": "bars", "caption": "decode at a 64k window, tokens a second", "at": {"say": "At sixty-four thousand"}, "items": [
+     {"label": "16-bit cache", "value": 9, "text": "≈ 9"},
+     {"label": "q8_0 cache", "value": 14, "text": "14", "at": {"say": "against fourteen"}}
+    ]},
+    {"kind": "note", "at": {"say": "Both settings were already on"}, "text": "Both settings were already on."}
+   ]
+  },
+  {
+   "id": "kv-reuse", "kicker": "The KV cache", "headline": "Its second job: prefix reuse",
+   "at": {"mark": "k-reuse"},
+   "parts": [
+    {"kind": "segments", "caption": "every turn resends the whole conversation", "at": {"say": "Every chat turn resends"}, "items": [
+     {"label": "matches the cache", "note": "skipped", "weight": 4, "at": {"say": "the engine skips them"}},
+     {"label": "new", "note": "prefilled", "weight": 1, "at": {"say": "prefills only the new part"}}
+    ]},
+    {"kind": "stats", "at": {"say": "That's why a warm turn"}, "items": [
+     {"value": "≈ 0.5 s", "label": "a warm turn starts"},
+     {"value": "≈ 20 s", "label": "instead of", "at": {"say": "not twenty"}}
+    ]}
+   ]
+  },
+  {
+   "id": "kv-restart", "kicker": "The KV cache", "headline": "A restart throws it away",
+   "at": {"mark": "k-restart"},
+   "parts": [
+    {"kind": "bars", "caption": "re-reading the whole prompt", "unit": "s", "at": {"say": "That's about twenty seconds"}, "items": [
+     {"label": "talk-only prompt", "value": 20, "text": "≈ 20 s"},
+     {"label": "full mode, 26k tokens", "value": 150, "text": "≈ 150 s", "at": {"say": "about a hundred and fifty"}}
+    ]},
+    {"kind": "note", "at": {"say": "Changing num-context"}, "text": "Changing num_ctx, cache type or batch size forces the restart."}
+   ]
+  },
+  {
+   "id": "ollama-server", "kicker": "Ollama", "headline": "Ollama: a server around the engine",
+   "at": {"mark": "o-server"},
+   "parts": [
+    {"kind": "layers", "items": [
+     {"label": "Ollama", "note": "a server, written in Go"},
+     {"label": "llama.cpp", "note": "the engine, not driven by hand", "at": {"say": "wraps this engine"}}
+    ]}
+   ]
+  },
+  {
+   "id": "ollama-pull", "kicker": "Ollama", "headline": "pull works like a container image",
+   "at": {"mark": "o-registry"},
+   "parts": [
+    {"kind": "flow", "at": {"say": "Ollama pull fetches"}, "items": [
+     {"label": "registry"},
+     {"label": "manifest", "at": {"say": "fetches a manifest"}},
+     {"label": "blobs", "note": "content-addressed, the GGUF among them", "at": {"say": "content-addressed blobs"}}
+    ]}
+   ]
+  },
+  {
+   "id": "ollama-modelfile", "kicker": "Ollama", "headline": "A Modelfile is the Dockerfile here",
+   "at": {"mark": "o-modelfile"},
+   "parts": [
+    {"kind": "code", "caption": "Modelfile", "items": [
+     {"label": "FROM <base model>", "at": {"say": "from a base model"}},
+     {"label": "PARAMETER num_ctx 65536", "at": {"say": "then parameters"}}
+    ]},
+    {"kind": "stats", "at": {"say": "It creates a tag"}, "items": [
+     {"value": "gemma4-ginu", "label": "same base, 64k window baked in"}
+    ]},
+    {"kind": "note", "at": {"say": "Only a new manifest"}, "text": "Only a new manifest is written; the weights are shared."}
+   ]
+  },
+  {
+   "id": "ollama-runner", "kicker": "Ollama", "headline": "One runner per loaded model",
+   "at": {"mark": "o-runner"},
+   "parts": [
+    {"kind": "flow", "items": [
+     {"label": "request", "note": "names a model"},
+     {"label": "scheduler", "note": "starts a runner", "at": {"say": "scheduler starts a runner"}},
+     {"label": "runner", "note": "llama.cpp + weights + KV cache", "at": {"say": "a separate process"}}
+    ]},
+    {"kind": "note", "at": {"say": "One runner per loaded model"}, "text": "The server passes requests through to it."}
+   ]
+  },
+  {
+   "id": "ollama-keep", "kicker": "Ollama", "headline": "keep_alive: how long it stays warm",
+   "at": {"mark": "o-keep"},
+   "parts": [
+    {"kind": "bars", "unit": "min", "items": [
+     {"label": "Ollama's default", "value": 5, "text": "5 min", "at": {"say": "Ollama's default"}},
+     {"label": "Ginu sends", "value": 30, "text": "30 min", "at": {"say": "Ginu sends thirty"}}
+    ]},
+    {"kind": "note", "at": {"say": "When it does expire"}, "text": "Expired: the runner exits, and you pay the cold start again."}
+   ]
+  },
+  {
+   "id": "speed-where", "kicker": "Speed", "headline": "Where the time goes",
+   "at": {"mark": "sp-where"},
+   "parts": [
+    {"kind": "compare", "items": [
+     {"label": "Decode", "at": {"say": "decode sits at"}, "lines": [
+      {"label": "≈ 15 tokens a second"},
+      {"label": "bounded by bandwidth", "at": {"say": "bounded by bandwidth"}}
+     ]},
+     {"label": "Cold prefill", "at": {"say": "The real pain"}, "lines": [
+      {"label": "20 s or more"},
+      {"label": "the real pain for voice"}
+     ]}
+    ]},
+    {"kind": "note", "at": {"say": "The fix there"}, "text": "Fix: avoid restarts, keep the prompt short."}
+   ]
+  },
+  {
+   "id": "speed-quant", "kicker": "Lever 1", "headline": "A smaller quant",
+   "at": {"mark": "sp-quant"},
+   "parts": [
+    {"kind": "flow", "at": {"say": "Fewer bytes per weight"}, "items": [
+     {"label": "fewer bytes a weight"},
+     {"label": "fewer bytes per token", "at": {"say": "fewer bytes to stream"}},
+     {"label": "faster decode", "note": "quality pays", "at": {"say": "decode gets faster"}}
+    ]},
+    {"kind": "note", "at": {"say": "You're already at four bits"}, "text": "Already at 4 bits, no other quant on disk: not measured."}
+   ]
+  },
+  {
+   "id": "speed-spec", "kicker": "Lever 2", "headline": "Speculative decoding",
+   "at": {"mark": "sp-spec"},
+   "parts": [
+    {"kind": "flow", "items": [
+     {"label": "draft model", "note": "guesses a few tokens, cheaply", "at": {"say": "A small draft model"}},
+     {"label": "big model", "note": "checks all in one pass", "at": {"say": "The big model checks"}},
+     {"label": "keep the matches", "note": "output unchanged", "at": {"say": "It keeps the guesses"}}
+    ]},
+    {"kind": "note", "at": {"say": "because the weights are read once"}, "text": "One pass reads the weights once: barely more than one step."}
+   ]
+  },
+  {
+   "id": "speed-spec-tests", "kicker": "Lever 2 · measured", "headline": "About thirty percent, honestly",
+   "at": {"say": "The tests ran llama-server"},
+   "parts": [
+    {"kind": "bars", "caption": "decode, tokens a second", "items": [
+     {"label": "llama-server alone", "value": 12, "text": "≈ 12", "at": {"say": "It went from about twelve"}},
+     {"label": "+ M-T-P drafter", "note": "about half the guesses accepted", "value": 19, "text": "≈ 19", "at": {"say": "to about nineteen"}},
+     {"label": "Ollama today", "value": 14.5, "text": "14.5", "at": {"say": "Against Ollama's own"}}
+    ]},
+    {"kind": "note", "at": {"say": "And the installed Ollama"}, "text": "Prefill unchanged, and the installed Ollama can't do it with your GGUF."}
+   ]
+  },
+  {
+   "id": "speed-mlx", "kicker": "Lever 3", "headline": "A different engine: MLX",
+   "at": {"mark": "sp-mlx"},
+   "parts": [
+    {"kind": "points", "items": [
+     {"label": "Apple's array framework for its own chips"},
+     {"label": "MLX LM runs language models on it", "at": {"say": "runs language models on it"}},
+     {"label": "Ginu already uses MLX for Whisper", "at": {"say": "Ginu already uses"}}
+    ]},
+    {"kind": "note", "at": {"say": "Gemma on M-L-X"}, "text": "Gemma on MLX: not measured, no number to give."}
+   ]
+  },
+  {
+   "id": "end", "kicker": "End of part one", "headline": "Next: the APIs",
+   "at": {"say": "That's part one"},
+   "parts": [
+    {"kind": "note", "at": {"say": "Part two covers the APIs, and how Ginu calls"}, "text": "Part two: the APIs, and how Ginu calls every model it uses."}
+   ]
+  }
+ ]
+}

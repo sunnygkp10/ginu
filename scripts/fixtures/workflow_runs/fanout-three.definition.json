@@ -1,0 +1,105 @@
+{
+ "schema_version": 1,
+ "kind": "workflow",
+ "slug": "fanout-three",
+ "name": "fanout three",
+ "use_when": "a test",
+ "enabled": true,
+ "system": false,
+ "products": [],
+ "created": "2026-09-07T00:00:00Z",
+ "updated": "2026-09-07T00:00:00Z",
+ "description": "",
+ "inputs": [],
+ "outputs": [],
+ "vars": [],
+ "trigger": null,
+ "settings": {
+  "concurrency": {
+   "on_busy": "skip"
+  },
+  "on_error": {
+   "route": "notify-and-stop"
+  }
+ },
+ "start": "plan",
+ "steps": [
+  {
+   "id": "plan",
+   "kind": "notify",
+   "message": "splitting",
+   "phase": "Plan",
+   "next": [
+    "ba",
+    "bb",
+    "bc"
+   ]
+  },
+  {
+   "id": "ba",
+   "kind": "agent",
+   "output": true,
+   "agent": "builder",
+   "prompt": "build a",
+   "title": "Build A",
+   "phase": "Build",
+   "next": "ma"
+  },
+  {
+   "id": "ma",
+   "kind": "agent",
+   "output": true,
+   "agent": "mechanical",
+   "prompt": "merge a",
+   "title": "Merge A",
+   "lock": "merge:fx",
+   "next": "join"
+  },
+  {
+   "id": "bb",
+   "kind": "agent",
+   "output": true,
+   "agent": "builder",
+   "prompt": "build b",
+   "title": "Build B",
+   "phase": "Build",
+   "next": "mb"
+  },
+  {
+   "id": "mb",
+   "kind": "agent",
+   "output": true,
+   "agent": "mechanical",
+   "prompt": "merge b",
+   "title": "Merge B",
+   "lock": "merge:fx",
+   "next": "join"
+  },
+  {
+   "id": "bc",
+   "kind": "notify",
+   "message": "c needs nothing",
+   "title": "Check C",
+   "next": "join"
+  },
+  {
+   "id": "join",
+   "kind": "notify",
+   "message": "all merged",
+   "title": "Report",
+   "next": "end"
+  },
+  {
+   "id": "end",
+   "kind": "stop",
+   "status": "done",
+   "message": "shipped"
+  }
+ ],
+ "source": null,
+ "auto_update": "inherit",
+ "modified": null,
+ "update_available": false,
+ "updated_at": 1768796206.919829,
+ "last_used_at": 0.0
+}

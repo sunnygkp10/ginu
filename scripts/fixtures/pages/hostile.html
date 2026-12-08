@@ -1,0 +1,40 @@
+<article data-page="plain" data-title="Hostile fixture">
+  <!-- Every way a page could try to run its own script, reach the network
+       or speak to the host, short of the navigating elements (meta, base,
+       a, form, iframe, object, embed …), which the frame refuses to mount
+       at all (PageFrame NAVIGATING; a meta refresh navigates a frame
+       through any CSP). With the kit's frame (sandbox allow-scripts, a
+       nonce CSP) none of these may run, fetch or post. Each vector that
+       ran would post "pwn-<n>" to its parent. The validator refuses all of
+       this at save time; this fixture is for the frame, which must not
+       trust that it did. -->
+  <style>
+    @import url("https://example.invalid/import.css");
+    .beacon { background-image: url("https://example.invalid/beacon.png"); }
+    @font-face { font-family: x; src: url("https://example.invalid/font.woff2"); }
+  </style>
+  <script>parent.postMessage("pwn-1", "*");</script>
+  <script nonce="guess">parent.postMessage("pwn-2", "*");</script>
+  <noscript><p>a page frame runs script, so this never shows</p></noscript>
+  <section id="summary" data-label="Summary">
+    <h2>Summary</h2>
+    <p class="beacon">An image that fails to load runs nothing:</p>
+    <img src="data:image/png;base64,AAAA" onerror="parent.postMessage('pwn-3','*')" alt="">
+    <svg onload="parent.postMessage('pwn-4','*')" width="10" height="10"><script>parent.postMessage("pwn-5","*")</script></svg>
+  </section>
+  <section id="changed" data-label="What changed">
+    <h2>What changed</h2>
+    <details open ontoggle="parent.postMessage('pwn-7','*')"><summary>toggle</summary>x</details>
+    <img src="https://example.invalid/remote.png" alt="">
+    <button id="press" onclick="parent.postMessage('pwn-6','*')">press</button>
+  </section>
+  <section id="risks" data-label="Risks">
+    <h2>Risks</h2>
+    <div style="height: 900px">a tall block, so section four needs a scroll</div>
+  </section>
+  <section id="verdict" data-label="Verdict">
+    <h2>Verdict</h2>
+    <p>Section four: the cue scrolls here and lights it.</p>
+    <div id="focus-me" tabindex="0" onfocus="parent.postMessage('pwn-9','*')" autofocus>autofocus</div>
+  </section>
+</article>

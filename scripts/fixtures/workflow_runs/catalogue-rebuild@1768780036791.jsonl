@@ -1,0 +1,4 @@
+{"ts":1768780036.793427,"run":"catalogue-rebuild@1768780036791","ev":"run_started","by":"voice","def_hash":"sha256:af2bdbe1aa9b6ec1e2ade1d694f41fc71a831d0268e9891562113d8a62add1bf","inputs":{}}
+{"ts":1768780036.795161,"run":"catalogue-rebuild@1768780036791","ev":"step_started","step":"b_p01","kind":"agent","attempt":1}
+{"ts":1768780046.229569,"run":"catalogue-rebuild@1768780036791","ev":"step_spawned","step":"b_p01","task":"wf-catalogue-rebuild-b_p01-catalogue-rebuild@1768780036791"}
+{"ts":1768780271.071038,"run":"catalogue-rebuild@1768780036791","ev":"run_finished","status":"cancelled","terminal":"cancelled","message":"cancelled"}

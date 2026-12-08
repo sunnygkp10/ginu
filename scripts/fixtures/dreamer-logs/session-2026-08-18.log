@@ -1,0 +1,41 @@
+session start: resuming the transport-swap branch, checking what's left
+user: let's finish the websocket reconnect logic before lunch
+ran pnpm install after pulling — never use npm install in this repo, it desyncs the lockfile
+picked up test_transport_swap.py, three cases still red
+fixed the backoff timer, tests green now
+user: run the full suite before you push anything
+ran pnpm test — all green
+user: good, pnpm run build too, just to be safe
+pnpm run build — clean, no type errors
+committed the reconnect fix
+user: what's the state of the memory design doc?
+read through design.md section 3, the on_memory verb looks straightforward
+user: don't start that yet, we're still on transport work
+noted, staying on transport
+opened vori-web to sanity check the reconnect banner
+checked the running instance on port 8765 — banner still shows the old copy
+that's the stale prebuilt bundle again, 8765 always serves dist/, not live changes
+switched to the dev server on 5173 to actually see the fix
+confirmed on 5173: banner updates correctly, reconnect works
+user: remember that — 8765 is always stale, 5173 is the one to trust for UI checks
+noted as a convention
+back to test_transport_swap.py, added a case for the double-reconnect race
+pnpm test again — new case passes
+user: nice. what's next on the board?
+picked up the TTS question that's been open
+user: we looked at swapping Kokoro for something with more emotional range
+compared latency numbers: Kokoro is meaningfully faster on this hardware
+user: the speed matters more than the emotion right now, especially mid-conversation
+decided: TTS stays Kokoro, revisit only if a per-utterance emotion dial shows up
+wrote that decision down in the session notes
+user: don't forget — always pnpm, we got burned once when someone ran npm and it broke the workspace links
+right, pnpm only, noted again
+ran pnpm lint before wrapping up — clean
+session note: transport-swap branch is green, ready for review
+user: one more thing, double check the build date on 8765 before you ever trust what it shows
+right — check the build timestamp on 8765, don't assume it's current
+verified: dist/ on 8765 was built two days ago, well behind HEAD
+user: yeah, that's the trap, 5173 for anything you're actually verifying
+agreed, 5173 for verification, 8765 only for demoing the packaged build
+wrapping up for the day
+session end: transport-swap ready, memory design read but not started

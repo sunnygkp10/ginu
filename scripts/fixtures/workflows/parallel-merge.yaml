@@ -1,0 +1,96 @@
+# A sample workflow: two phases built in parallel, each verified, each
+# merged into one shared branch under a lock, then one report.
+# scripts/test_workflow_sample.py validates it and runs it end to end.
+name: parallel merge sample
+slug: parallel-merge
+use_when: building two independent phases at once and merging both into a shared branch
+enabled: false
+inputs:
+  - name: shared
+    default: wf-build
+settings:
+  concurrency: {on_busy: skip}
+  on_error: {route: notify-and-stop}
+  parallel_max: 2
+start: plan
+steps:
+  - id: plan
+    kind: notify
+    phase: Plan
+    title: Start both phases
+    message: "Building phases A and B in parallel into {{input.shared}}"
+    on_branch_error: wait_all
+    next: [build_a, build_b]
+
+  # ── branch A ──
+  - id: build_a
+    kind: agent
+    phase: Phase A
+    title: Build phase A
+    agent: builder
+    prompt: "Build phase A. Commit each task. Answer with your branch."
+    output: true
+    touches: ["vori/extensions/*.py"]
+    next: merge_a
+  - id: merge_a
+    kind: agent
+    phase: Phase A
+    title: Merge phase A
+    agent: mechanical
+    lock: "merge:{{input.shared}}"
+    prompt: "Merge {{steps.build_a.json.branch}} into {{input.shared}}."
+    output: true
+    next: gate_a
+  - id: gate_a
+    kind: branch
+    title: Did A merge?
+    cases:
+      - when: {left: "{{steps.merge_a.json.pass}}", op: is, right: "yes"}
+        next: join
+    else: fail_a
+  - id: fail_a
+    kind: notify
+    title: Phase A did not merge
+    message: "Phase A did not merge: {{steps.merge_a.json.why}}"
+    fail: true
+    next: join
+
+  # ── branch B ──
+  - id: build_b
+    kind: agent
+    phase: Phase B
+    title: Build phase B
+    agent: builder
+    prompt: "Build phase B. Commit each task. Answer with your branch."
+    output: true
+    touches: ["vori-web/src/**"]
+    next: merge_b
+  - id: merge_b
+    kind: agent
+    phase: Phase B
+    title: Merge phase B
+    agent: mechanical
+    lock: "merge:{{input.shared}}"
+    prompt: "Merge {{steps.build_b.json.branch}} into {{input.shared}}."
+    output: true
+    next: gate_b
+  - id: gate_b
+    kind: branch
+    title: Did B merge?
+    cases:
+      - when: {left: "{{steps.merge_b.json.pass}}", op: is, right: "yes"}
+        next: join
+    else: fail_b
+  - id: fail_b
+    kind: notify
+    title: Phase B did not merge
+    message: "Phase B did not merge: {{steps.merge_b.json.why}}"
+    fail: true
+    next: join
+
+  # ── after both ──
+  - id: join
+    kind: notify
+    phase: Report
+    title: Report
+    message: "Both phases are merged into {{input.shared}}"

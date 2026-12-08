@@ -1,0 +1,37 @@
+session start: picking up the on_memory verb from the design doc
+user: go ahead and start on the verb layer now
+read handlers.py to see how on_docs is wired, copying that shape
+pnpm install before touching vori-web, keeping the lockfile honest
+never run npm here — same lockfile-desync problem as last week
+drafted the nine actions: search, read, history, remember, edit, forget, confirm, reindex, dreamer
+user: run the python tests as you go, not just at the end
+ran the memory handler tests — passing
+user: check your UI changes on the dev server, not the packaged one
+right, 5173 for anything visual, 8765 is stale by definition
+opened localhost:5173, confirmed the note pane renders
+tried localhost:8765 out of curiosity — old layout, as expected, it's just the old dist bundle
+user: exactly, that bundle doesn't rebuild itself
+noted: 8765 serves dist/, only rebuilds on an explicit build step
+wired the search action through memory.search
+pnpm test again after the wiring change — all green
+user: someone tried npm again on the shared machine and broke node_modules, please just always use pnpm
+understood, pnpm is the only package manager here, permanently
+fixed a bug where forget didn't pop the confirm key
+user: did you check that on 5173?
+yes, verified live on 5173, the packaged 8765 bundle wouldn't have shown the fix at all
+user: what did we decide about the TTS again?
+Kokoro stays — faster than the alternatives we looked at, emotion trade-off accepted for now
+user: right, and that only changes if we get a per-utterance dial
+agreed, that's the one condition that reopens it
+committed the verb layer draft
+pnpm build to make sure nothing broke package-wise
+build clean
+user: good. remember: pnpm always, npm never, it's not a style preference, it broke prod once
+got it, treating that as a hard rule going forward
+picked up the taskctl usage block, added the memory verb entry
+double-checked the port 8765 build date again before writing anything about the UI
+still two days stale, confirms 5173 is the only server worth trusting mid-session
+session note: verb layer drafted, TTS decision reaffirmed, pnpm rule reaffirmed
+user: one more pass tomorrow and this should be done
+sounds good, stopping here
+session end

@@ -1,0 +1,54 @@
+session start: unrelated bug hunt in the retry-wrapper code
+user: the ingest retry wrapper is double-firing on 429s, can you look
+traced it to a missing debounce on the retry queue
+added a debounce, wrote a regression test for the double-fire case
+user: good, also the confirm button on the note pane looks misaligned
+that's a one-off css nit, not a pattern, fixed the flex alignment
+user: thanks. can you check why the greeting cache sometimes repeats the same line twice in a row
+looked at pick_greeting, it's a random.choice over the pool, small pools repeat sometimes
+user: fine, not a bug then, leave it
+noted, no action needed
+user: the worktree reaper measured 9GB across 79 worktrees last week, did that ever get addressed
+yes, that shipped — the predicate refuses on any uncommitted or unmerged state
+user: good. separately, what's the timeout on the classify retry loop
+classify.py retries once, two attempts total, then falls back to new
+user: and the merge cosine threshold for consolidation
+0.85, deliberately loose since the classifier is the real arbiter
+user: one-off question, does the vault lock block a second session entirely
+yes, exclusive non-blocking flock, second process gets BootstrapRefused
+user: pnpm install after that pull, same as always
+right, pnpm only
+user: what's the retry budget on a slow network for the CLAUDE_BIN subprocess call
+20 seconds by default for the janitor's calls, the classifier uses 25
+fixed an off-by-one in the pagination on dreamer.passes
+wrote a test for the pagination fix
+user: don't forget to check that on the dev server before you call it done
+checked on 5173, pagination renders correctly page over page
+the packaged 8765 build still shows the old pager, unrelated, it just hasn't been rebuilt
+user: right, that's expected, 8765 only updates on a real build
+looked into why the continuity note sometimes says NOTHING literally
+found the punctuation bug in _is_nothing, trailing period broke the compare
+fixed by stripping trailing punctuation before comparing
+user: nice catch. unrelated — did we ever revisit the TTS engine question
+no change since last time, Kokoro stays, speed still wins over emotional range
+user: agreed, only reopen if a per-utterance dial shows up
+noted, same condition as before
+spent an hour on an unrelated flaky test in test_state_bus.py
+turned out to be a race between two threads writing the same pen
+added a lock around the write, flaky test now passes 50/50 runs
+user: run pnpm test one more time before you commit that
+pnpm test, all green
+user: never npm on this box, it's caused real breakage twice now
+understood, pnpm is the standing rule, not optional
+looked at an unrelated request to support a second embedding model
+decided against it for now, out of scope for this cycle
+user: fine, park it
+parked
+checked disk usage under ~/.vori/cache, nothing alarming
+user: one more thing, what port do you use to actually verify UI changes
+5173, the dev server — 8765 is a stale prebuilt bundle and shouldn't be trusted
+user: correct, keep that straight going forward
+will do
+session note: retry-wrapper fix landed, several unrelated one-off questions answered,
+the pnpm rule, the 5173-vs-8765 distinction, and the Kokoro decision all came up again
+session end

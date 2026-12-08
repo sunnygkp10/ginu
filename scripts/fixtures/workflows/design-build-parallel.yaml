@@ -1,0 +1,863 @@
+# A worked example of a long, phased build workflow with two parallel fan-outs.
+# Step prompts are shortened placeholders; only the workflow's shape matters here.
+name: design-build-parallel
+slug: design-build-parallel
+use_when: Build the design-system redesign, phases 3 to 14, running independent phases side by side and
+  merging each under a lock
+description: Parallel version of design-build. Cuts ds-build from task/sample-base, then phases 3 and
+  4 run side by side, phases 5 to 11 one at a time, phases 12 and 13 side by side, then phase 14. Every
+  phase is built by a specialist, verified by a reviewer, and merged into ds-build by a mechanical step
+  holding the lock merge:ds-build, so ds-build only ever moves to a tested commit and never by two steps
+  at once. If a side-by-side phase fails, the other finishes and keeps its work, then the run stops at
+  the join.
+settings:
+  concurrency:
+    on_busy: skip
+  on_error:
+    route: notify-and-stop
+  parallel_max: 2
+start: s_cut
+steps:
+- id: s_cut
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_cut
+  project: catalogue-panel-site
+  prompt: Set up the design-system integration branch `ds-build`.
+  phase: Setup
+  title: Cut ds-build
+- id: g_cut
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.s_cut.json.ok}}'
+      op: is
+      right: 'yes'
+    next: fan_a
+  else: fail_cut
+- id: fail_cut
+  kind: notify
+  message: 'The design build did not start: {{steps.s_cut.json.why}}'
+  next: halt
+- id: fan_a
+  kind: notify
+  phase: Phases 3 and 4
+  title: Start phases 3 and 4 side by side
+  message: Phases 3 (theme readers) and 4 (Divider and input outline) touch different files; building
+    both at once.
+  on_branch_error: wait_all
+  next:
+  - b_p03
+  - b_p04
+- id: b_p03
+  kind: agent
+  agent: standard
+  mode: worker
+  output: true
+  next: v_p03
+  project: catalogue-panel-site
+  prompt: 'Design-system redesign build:'
+  phase: 'Phase 3: Theme readers'
+  title: Build phase 3
+  touches:
+  - vori-web/src/editor/**
+  - vori-web/src/terminal/**
+  - vori-web/src/scratchpad/Mermaid.tsx
+  - vori-web/src/pages/**
+  - vori-web/src/extensions/surfaces/**
+  - vori-site/**
+- id: v_p03
+  kind: agent
+  agent: verify
+  mode: worker
+  output: true
+  next: g_vp03
+  project: catalogue-panel-site
+  prompt: 'Verify the design-system redesign build, phase 3 (everything else that reads the theme). Inputs:
+    {{steps.b_p03.json.branch}} {{steps.b_p03.text}}'
+  phase: 'Phase 3: Theme readers'
+  title: Verify phase 3
+- id: g_vp03
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.v_p03.json.pass}}'
+      op: is
+      right: 'yes'
+    next: m_p03
+  else: fail_vp03
+  title: Did phase 3 pass?
+  phase: 'Phase 3: Theme readers'
+- id: m_p03
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_mp03
+  project: catalogue-panel-site
+  prompt: 'Merge a verified design-system phase into the integration branch `ds-build`. Inputs: {{steps.v_p03.json.branch}}'
+  phase: 'Phase 3: Theme readers'
+  title: Merge phase 3
+  lock: merge:ds-build
+- id: g_mp03
+  kind: branch
+  title: Did phase 3 merge?
+  phase: 'Phase 3: Theme readers'
+  cases:
+  - when:
+      left: '{{steps.m_p03.json.pass}}'
+      op: is
+      right: 'yes'
+    next: join_a
+  else: fail_mp03
+- id: fail_vp03
+  kind: notify
+  phase: 'Phase 3: Theme readers'
+  fail: true
+  title: Phase 3 did not pass verification
+  message: 'Phase 3 failed verification: {{steps.v_p03.json.why}}'
+  next: join_a
+- id: fail_mp03
+  kind: notify
+  phase: 'Phase 3: Theme readers'
+  fail: true
+  title: Phase 3 did not merge
+  message: 'Phase 3 could not merge: {{steps.m_p03.json.why}}'
+  next: join_a
+- id: b_p04
+  kind: agent
+  agent: standard
+  mode: worker
+  output: true
+  next: v_p04
+  project: catalogue-panel-site
+  prompt: 'Design-system redesign build:'
+  phase: 'Phase 4: Divider and input outline'
+  title: Build phase 4
+  touches:
+  - vori-web/src/components/Divider.tsx
+  - vori-web/src/components/Field.tsx
+  - vori-web/src/app/**
+  - vori-web/src/components/VoiceBar.tsx
+  - vori-web/src/scratchpad/Scratchpad.tsx
+  - vori-web/src/screens/home/MachineFeed.tsx
+- id: v_p04
+  kind: agent
+  agent: verify
+  mode: worker
+  output: true
+  next: g_vp04
+  project: catalogue-panel-site
+  prompt: 'Verify the design-system redesign build, phase 4 (Divider and the input outline). Inputs: {{steps.b_p04.json.branch}}
+    {{steps.b_p04.text}}'
+  phase: 'Phase 4: Divider and input outline'
+  title: Verify phase 4
+- id: g_vp04
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.v_p04.json.pass}}'
+      op: is
+      right: 'yes'
+    next: m_p04
+  else: fail_vp04
+  title: Did phase 4 pass?
+  phase: 'Phase 4: Divider and input outline'
+- id: m_p04
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_mp04
+  project: catalogue-panel-site
+  prompt: 'Merge a verified design-system phase into the integration branch `ds-build`. Inputs: {{steps.v_p04.json.branch}}'
+  phase: 'Phase 4: Divider and input outline'
+  title: Merge phase 4
+  lock: merge:ds-build
+- id: g_mp04
+  kind: branch
+  title: Did phase 4 merge?
+  phase: 'Phase 4: Divider and input outline'
+  cases:
+  - when:
+      left: '{{steps.m_p04.json.pass}}'
+      op: is
+      right: 'yes'
+    next: join_a
+  else: fail_mp04
+- id: fail_vp04
+  kind: notify
+  phase: 'Phase 4: Divider and input outline'
+  fail: true
+  title: Phase 4 did not pass verification
+  message: 'Phase 4 failed verification: {{steps.v_p04.json.why}}'
+  next: join_a
+- id: fail_mp04
+  kind: notify
+  phase: 'Phase 4: Divider and input outline'
+  fail: true
+  title: Phase 4 did not merge
+  message: 'Phase 4 could not merge: {{steps.m_p04.json.why}}'
+  next: join_a
+- id: join_a
+  kind: notify
+  phase: Phases 3 and 4
+  title: Phases 3 and 4 are in
+  message: Phases 3 and 4 are merged into ds-build.
+  next: b_p05
+- id: b_p05
+  kind: agent
+  agent: standard
+  mode: worker
+  output: true
+  next: v_p05
+  project: catalogue-panel-site
+  prompt: 'Design-system redesign build:'
+  phase: 'Phase 5: Sheet, frame and Home'
+  title: Build phase 5
+- id: v_p05
+  kind: agent
+  agent: verify
+  mode: worker
+  output: true
+  next: g_vp05
+  project: catalogue-panel-site
+  prompt: 'Verify the design-system redesign build, phase 5 (Sheet, the frame and Home). Inputs: {{steps.b_p05.json.branch}}
+    {{steps.b_p05.text}}'
+  phase: 'Phase 5: Sheet, frame and Home'
+  title: Verify phase 5
+- id: g_vp05
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.v_p05.json.pass}}'
+      op: is
+      right: 'yes'
+    next: m_p05
+  else: fail_vp05
+  title: Did phase 5 pass?
+- id: m_p05
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_mp05
+  project: catalogue-panel-site
+  prompt: 'Merge a verified design-system phase into the integration branch `ds-build`. Inputs: {{steps.v_p05.json.branch}}'
+  phase: 'Phase 5: Sheet, frame and Home'
+  title: Merge phase 5
+  lock: merge:ds-build
+- id: g_mp05
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.m_p05.json.merged}}'
+      op: is
+      right: 'yes'
+    next: b_p06
+  else: fail_mp05
+  title: Did phase 5 merge?
+- id: fail_vp05
+  kind: notify
+  message: 'The design build stopped at phase 5, verification failed: {{steps.v_p05.json.why}}'
+  next: halt
+- id: fail_mp05
+  kind: notify
+  message: 'The design build stopped at phase 5: it passed verification but ds-build could not be advanced:
+    {{steps.m_p05.json.why}}'
+  next: halt
+- id: b_p06
+  kind: agent
+  agent: standard
+  mode: worker
+  output: true
+  next: v_p06
+  project: catalogue-panel-site
+  prompt: 'Design-system redesign build:'
+  phase: 'Phase 6: Pages, cards and Settings sheets'
+  title: Build phase 6
+- id: v_p06
+  kind: agent
+  agent: verify
+  mode: worker
+  output: true
+  next: g_vp06
+  project: catalogue-panel-site
+  prompt: 'Verify the design-system redesign build, phase 6 (pages, cards and Settings as sheets). Inputs:
+    {{steps.b_p06.json.branch}} {{steps.b_p06.text}}'
+  phase: 'Phase 6: Pages, cards and Settings sheets'
+  title: Verify phase 6
+- id: g_vp06
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.v_p06.json.pass}}'
+      op: is
+      right: 'yes'
+    next: m_p06
+  else: fail_vp06
+  title: Did phase 6 pass?
+- id: m_p06
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_mp06
+  project: catalogue-panel-site
+  prompt: 'Merge a verified design-system phase into the integration branch `ds-build`. Inputs: {{steps.v_p06.json.branch}}'
+  phase: 'Phase 6: Pages, cards and Settings sheets'
+  title: Merge phase 6
+  lock: merge:ds-build
+- id: g_mp06
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.m_p06.json.merged}}'
+      op: is
+      right: 'yes'
+    next: b_p07
+  else: fail_mp06
+  title: Did phase 6 merge?
+- id: fail_vp06
+  kind: notify
+  message: 'The design build stopped at phase 6, verification failed: {{steps.v_p06.json.why}}'
+  next: halt
+- id: fail_mp06
+  kind: notify
+  message: 'The design build stopped at phase 6: it passed verification but ds-build could not be advanced:
+    {{steps.m_p06.json.why}}'
+  next: halt
+- id: b_p07
+  kind: agent
+  agent: standard
+  mode: worker
+  output: true
+  next: v_p07
+  project: catalogue-panel-site
+  prompt: 'Design-system redesign build:'
+  phase: 'Phase 7: Overview restyle'
+  title: Build phase 7
+- id: v_p07
+  kind: agent
+  agent: verify
+  mode: worker
+  output: true
+  next: g_vp07
+  project: catalogue-panel-site
+  prompt: 'Verify the design-system redesign build, phase 7 (the overview restyle). Inputs: {{steps.b_p07.json.branch}}
+    {{steps.b_p07.text}}'
+  phase: 'Phase 7: Overview restyle'
+  title: Verify phase 7
+- id: g_vp07
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.v_p07.json.pass}}'
+      op: is
+      right: 'yes'
+    next: m_p07
+  else: fail_vp07
+  title: Did phase 7 pass?
+- id: m_p07
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_mp07
+  project: catalogue-panel-site
+  prompt: 'Merge a verified design-system phase into the integration branch `ds-build`. Inputs: {{steps.v_p07.json.branch}}'
+  phase: 'Phase 7: Overview restyle'
+  title: Merge phase 7
+  lock: merge:ds-build
+- id: g_mp07
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.m_p07.json.merged}}'
+      op: is
+      right: 'yes'
+    next: b_p08
+  else: fail_mp07
+  title: Did phase 7 merge?
+- id: fail_vp07
+  kind: notify
+  message: 'The design build stopped at phase 7, verification failed: {{steps.v_p07.json.why}}'
+  next: halt
+- id: fail_mp07
+  kind: notify
+  message: 'The design build stopped at phase 7: it passed verification but ds-build could not be advanced:
+    {{steps.m_p07.json.why}}'
+  next: halt
+- id: b_p08
+  kind: agent
+  agent: standard
+  mode: worker
+  output: true
+  next: v_p08
+  project: catalogue-panel-site
+  prompt: 'Design-system redesign build:'
+  phase: 'Phase 8: Modal: component and small/medium callers'
+  title: Build phase 8
+- id: v_p08
+  kind: agent
+  agent: verify
+  mode: worker
+  output: true
+  next: g_vp08
+  project: catalogue-panel-site
+  prompt: 'Verify the design-system redesign build, phase 8 (Modal: Inputs: {{steps.b_p08.json.branch}}
+    {{steps.b_p08.text}}'
+  phase: 'Phase 8: Modal: component and small/medium callers'
+  title: Verify phase 8
+- id: g_vp08
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.v_p08.json.pass}}'
+      op: is
+      right: 'yes'
+    next: m_p08
+  else: fail_vp08
+  title: Did phase 8 pass?
+- id: m_p08
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_mp08
+  project: catalogue-panel-site
+  prompt: 'Merge a verified design-system phase into the integration branch `ds-build`. Inputs: {{steps.v_p08.json.branch}}'
+  phase: 'Phase 8: Modal: component and small/medium callers'
+  title: Merge phase 8
+  lock: merge:ds-build
+- id: g_mp08
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.m_p08.json.merged}}'
+      op: is
+      right: 'yes'
+    next: b_p09
+  else: fail_mp08
+  title: Did phase 8 merge?
+- id: fail_vp08
+  kind: notify
+  message: 'The design build stopped at phase 8, verification failed: {{steps.v_p08.json.why}}'
+  next: halt
+- id: fail_mp08
+  kind: notify
+  message: 'The design build stopped at phase 8: it passed verification but ds-build could not be advanced:
+    {{steps.m_p08.json.why}}'
+  next: halt
+- id: b_p09
+  kind: agent
+  agent: standard
+  mode: worker
+  output: true
+  next: v_p09
+  project: catalogue-panel-site
+  prompt: 'Design-system redesign build:'
+  phase: 'Phase 9: Modal: large callers'
+  title: Build phase 9
+- id: v_p09
+  kind: agent
+  agent: verify
+  mode: worker
+  output: true
+  next: g_vp09
+  project: catalogue-panel-site
+  prompt: 'Verify the design-system redesign build, phase 9 (Modal: Inputs: {{steps.b_p09.json.branch}}
+    {{steps.b_p09.text}}'
+  phase: 'Phase 9: Modal: large callers'
+  title: Verify phase 9
+- id: g_vp09
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.v_p09.json.pass}}'
+      op: is
+      right: 'yes'
+    next: m_p09
+  else: fail_vp09
+  title: Did phase 9 pass?
+- id: m_p09
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_mp09
+  project: catalogue-panel-site
+  prompt: 'Merge a verified design-system phase into the integration branch `ds-build`. Inputs: {{steps.v_p09.json.branch}}'
+  phase: 'Phase 9: Modal: large callers'
+  title: Merge phase 9
+  lock: merge:ds-build
+- id: g_mp09
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.m_p09.json.merged}}'
+      op: is
+      right: 'yes'
+    next: b_p10
+  else: fail_mp09
+  title: Did phase 9 merge?
+- id: fail_vp09
+  kind: notify
+  message: 'The design build stopped at phase 9, verification failed: {{steps.v_p09.json.why}}'
+  next: halt
+- id: fail_mp09
+  kind: notify
+  message: 'The design build stopped at phase 9: it passed verification but ds-build could not be advanced:
+    {{steps.m_p09.json.why}}'
+  next: halt
+- id: b_p10
+  kind: agent
+  agent: standard
+  mode: worker
+  output: true
+  next: v_p10
+  project: catalogue-panel-site
+  prompt: 'Design-system redesign build:'
+  phase: 'Phase 10: Glass'
+  title: Build phase 10
+- id: v_p10
+  kind: agent
+  agent: verify
+  mode: worker
+  output: true
+  next: g_vp10
+  project: catalogue-panel-site
+  prompt: 'Verify the design-system redesign build, phase 10 (glass). Inputs: {{steps.b_p10.json.branch}}
+    {{steps.b_p10.text}}'
+  phase: 'Phase 10: Glass'
+  title: Verify phase 10
+- id: g_vp10
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.v_p10.json.pass}}'
+      op: is
+      right: 'yes'
+    next: m_p10
+  else: fail_vp10
+  title: Did phase 10 pass?
+- id: m_p10
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_mp10
+  project: catalogue-panel-site
+  prompt: 'Merge a verified design-system phase into the integration branch `ds-build`. Inputs: {{steps.v_p10.json.branch}}'
+  phase: 'Phase 10: Glass'
+  title: Merge phase 10
+  lock: merge:ds-build
+- id: g_mp10
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.m_p10.json.merged}}'
+      op: is
+      right: 'yes'
+    next: b_p11
+  else: fail_mp10
+  title: Did phase 10 merge?
+- id: fail_vp10
+  kind: notify
+  message: 'The design build stopped at phase 10, verification failed: {{steps.v_p10.json.why}}'
+  next: halt
+- id: fail_mp10
+  kind: notify
+  message: 'The design build stopped at phase 10: it passed verification but ds-build could not be advanced:
+    {{steps.m_p10.json.why}}'
+  next: halt
+- id: b_p11
+  kind: agent
+  agent: standard
+  mode: worker
+  output: true
+  next: v_p11
+  project: catalogue-panel-site
+  prompt: 'Design-system redesign build:'
+  phase: 'Phase 11: Home contents'
+  title: Build phase 11
+- id: v_p11
+  kind: agent
+  agent: verify
+  mode: worker
+  output: true
+  next: g_vp11
+  project: catalogue-panel-site
+  prompt: 'Verify the design-system redesign build, phase 11 (Home contents). Inputs: {{steps.b_p11.json.branch}}
+    {{steps.b_p11.text}}'
+  phase: 'Phase 11: Home contents'
+  title: Verify phase 11
+- id: g_vp11
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.v_p11.json.pass}}'
+      op: is
+      right: 'yes'
+    next: m_p11
+  else: fail_vp11
+  title: Did phase 11 pass?
+- id: m_p11
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_mp11
+  project: catalogue-panel-site
+  prompt: 'Merge a verified design-system phase into the integration branch `ds-build`. Inputs: {{steps.v_p11.json.branch}}'
+  phase: 'Phase 11: Home contents'
+  title: Merge phase 11
+  lock: merge:ds-build
+- id: g_mp11
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.m_p11.json.merged}}'
+      op: is
+      right: 'yes'
+    next: fan_b
+  else: fail_mp11
+  title: Did phase 11 merge?
+- id: fail_vp11
+  kind: notify
+  message: 'The design build stopped at phase 11, verification failed: {{steps.v_p11.json.why}}'
+  next: halt
+- id: fail_mp11
+  kind: notify
+  message: 'The design build stopped at phase 11: it passed verification but ds-build could not be advanced:
+    {{steps.m_p11.json.why}}'
+  next: halt
+- id: fan_b
+  kind: notify
+  phase: Phases 12 and 13
+  title: Start phases 12 and 13 side by side
+  message: Phases 12 (Tasks, Agents, Memory contents) and 13 (Settings, Extensions, Work) touch different
+    screens; building both at once.
+  on_branch_error: wait_all
+  next:
+  - b_p12
+  - b_p13
+- id: b_p12
+  kind: agent
+  agent: standard
+  mode: worker
+  output: true
+  next: v_p12
+  project: catalogue-panel-site
+  prompt: 'Design-system redesign build:'
+  phase: 'Phase 12: Tasks, Agents, Memory contents'
+  title: Build phase 12
+  touches:
+  - vori-web/src/screens/tasks/**
+  - vori-web/src/screens/agents/**
+  - vori-web/src/screens/memory/**
+- id: v_p12
+  kind: agent
+  agent: verify
+  mode: worker
+  output: true
+  next: g_vp12
+  project: catalogue-panel-site
+  prompt: 'Verify the design-system redesign build, phase 12 (Tasks, Agents and Memory contents). Inputs:
+    {{steps.b_p12.json.branch}} {{steps.b_p12.text}}'
+  phase: 'Phase 12: Tasks, Agents, Memory contents'
+  title: Verify phase 12
+- id: g_vp12
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.v_p12.json.pass}}'
+      op: is
+      right: 'yes'
+    next: m_p12
+  else: fail_vp12
+  title: Did phase 12 pass?
+  phase: 'Phase 12: Tasks, Agents, Memory contents'
+- id: m_p12
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_mp12
+  project: catalogue-panel-site
+  prompt: 'Merge a verified design-system phase into the integration branch `ds-build`. Inputs: {{steps.v_p12.json.branch}}'
+  phase: 'Phase 12: Tasks, Agents, Memory contents'
+  title: Merge phase 12
+  lock: merge:ds-build
+- id: g_mp12
+  kind: branch
+  title: Did phase 12 merge?
+  phase: 'Phase 12: Tasks, Agents, Memory contents'
+  cases:
+  - when:
+      left: '{{steps.m_p12.json.pass}}'
+      op: is
+      right: 'yes'
+    next: join_b
+  else: fail_mp12
+- id: fail_vp12
+  kind: notify
+  phase: 'Phase 12: Tasks, Agents, Memory contents'
+  fail: true
+  title: Phase 12 did not pass verification
+  message: 'Phase 12 failed verification: {{steps.v_p12.json.why}}'
+  next: join_b
+- id: fail_mp12
+  kind: notify
+  phase: 'Phase 12: Tasks, Agents, Memory contents'
+  fail: true
+  title: Phase 12 did not merge
+  message: 'Phase 12 could not merge: {{steps.m_p12.json.why}}'
+  next: join_b
+- id: b_p13
+  kind: agent
+  agent: standard
+  mode: worker
+  output: true
+  next: v_p13
+  project: catalogue-panel-site
+  prompt: 'Design-system redesign build:'
+  phase: 'Phase 13: Settings, Extensions, Work'
+  title: Build phase 13
+  touches:
+  - vori-web/src/screens/settings/**
+  - vori-web/src/screens/extensions/**
+  - vori-web/src/screens/work/**
+- id: v_p13
+  kind: agent
+  agent: verify
+  mode: worker
+  output: true
+  next: g_vp13
+  project: catalogue-panel-site
+  prompt: 'Verify the design-system redesign build, phase 13 (Settings, Extensions, Work and the rest).
+    Inputs: {{steps.b_p13.json.branch}} {{steps.b_p13.text}}'
+  phase: 'Phase 13: Settings, Extensions, Work'
+  title: Verify phase 13
+- id: g_vp13
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.v_p13.json.pass}}'
+      op: is
+      right: 'yes'
+    next: m_p13
+  else: fail_vp13
+  title: Did phase 13 pass?
+  phase: 'Phase 13: Settings, Extensions, Work'
+- id: m_p13
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_mp13
+  project: catalogue-panel-site
+  prompt: 'Merge a verified design-system phase into the integration branch `ds-build`. Inputs: {{steps.v_p13.json.branch}}'
+  phase: 'Phase 13: Settings, Extensions, Work'
+  title: Merge phase 13
+  lock: merge:ds-build
+- id: g_mp13
+  kind: branch
+  title: Did phase 13 merge?
+  phase: 'Phase 13: Settings, Extensions, Work'
+  cases:
+  - when:
+      left: '{{steps.m_p13.json.pass}}'
+      op: is
+      right: 'yes'
+    next: join_b
+  else: fail_mp13
+- id: fail_vp13
+  kind: notify
+  phase: 'Phase 13: Settings, Extensions, Work'
+  fail: true
+  title: Phase 13 did not pass verification
+  message: 'Phase 13 failed verification: {{steps.v_p13.json.why}}'
+  next: join_b
+- id: fail_mp13
+  kind: notify
+  phase: 'Phase 13: Settings, Extensions, Work'
+  fail: true
+  title: Phase 13 did not merge
+  message: 'Phase 13 could not merge: {{steps.m_p13.json.why}}'
+  next: join_b
+- id: join_b
+  kind: notify
+  phase: Phases 12 and 13
+  title: Phases 12 and 13 are in
+  message: Phases 12 and 13 are merged into ds-build.
+  next: b_p14
+- id: b_p14
+  kind: agent
+  agent: standard
+  mode: worker
+  output: true
+  next: v_p14
+  project: catalogue-panel-site
+  prompt: 'Design-system redesign build:'
+  phase: 'Phase 14: Phone pass, cleanup and rules'
+  title: Build phase 14
+- id: v_p14
+  kind: agent
+  agent: verify
+  mode: worker
+  output: true
+  next: g_vp14
+  project: catalogue-panel-site
+  prompt: 'Verify the design-system redesign build, phase 14 (phone pass, cleanup and the rules). Inputs:
+    {{steps.b_p14.json.branch}} {{steps.b_p14.text}}'
+  phase: 'Phase 14: Phone pass, cleanup and rules'
+  title: Verify phase 14
+- id: g_vp14
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.v_p14.json.pass}}'
+      op: is
+      right: 'yes'
+    next: m_p14
+  else: fail_vp14
+  title: Did phase 14 pass?
+- id: m_p14
+  kind: agent
+  agent: mechanical
+  mode: worker
+  output: true
+  next: g_mp14
+  project: catalogue-panel-site
+  prompt: 'Merge a verified design-system phase into the integration branch `ds-build`. Inputs: {{steps.v_p14.json.branch}}'
+  phase: 'Phase 14: Phone pass, cleanup and rules'
+  title: Merge phase 14
+  lock: merge:ds-build
+- id: g_mp14
+  kind: branch
+  cases:
+  - when:
+      left: '{{steps.m_p14.json.merged}}'
+      op: is
+      right: 'yes'
+    next: done
+  else: fail_mp14
+  title: Did phase 14 merge?
+- id: fail_vp14
+  kind: notify
+  message: 'The design build stopped at phase 14, verification failed: {{steps.v_p14.json.why}}'
+  next: halt
+- id: fail_mp14
+  kind: notify
+  message: 'The design build stopped at phase 14: it passed verification but ds-build could not be advanced:
+    {{steps.m_p14.json.why}}'
+  next: halt
+- id: done
+  kind: notify
+  message: The design build finished phases 3 to 14. ds-build is verified and ready to merge into task/sample-base.
+  next: halt
+- id: halt
+  kind: stop

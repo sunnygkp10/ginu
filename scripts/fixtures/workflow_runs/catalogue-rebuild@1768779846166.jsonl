@@ -1,0 +1,4 @@
+{"ts":1768779846.170871,"run":"catalogue-rebuild@1768779846166","ev":"run_started","by":"voice","def_hash":"sha256:af2bdbe1aa9b6ec1e2ade1d694f41fc71a831d0268e9891562113d8a62add1bf","inputs":{}}
+{"ts":1768779847.379854,"run":"catalogue-rebuild@1768779846166","ev":"step_started","step":"b_p01","kind":"agent","attempt":1}
+{"ts":1768779847.3995461,"run":"catalogue-rebuild@1768779846166","ev":"step_error","step":"b_p01","attempt":1,"error":"Which repo should this go in?","action":"notify-and-stop"}
+{"ts":1768779847.403994,"run":"catalogue-rebuild@1768779846166","ev":"run_finished","status":"failed","terminal":"failed","message":"Which repo should this go in?"}

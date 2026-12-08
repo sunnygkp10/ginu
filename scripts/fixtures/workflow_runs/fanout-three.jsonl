@@ -1,0 +1,32 @@
+{"ts":1768796206.926977,"run":"fanout-three@1768796206926","ev":"run_started","by":"voice","def_hash":"sha256:af2bdbe1aa9b6ec1e2ade1d694f41fc71a831d0268e9891562113d8a62add1bf","inputs":{}}
+{"ts":1768796206.927852,"run":"fanout-three@1768796206926","ev":"step_started","step":"plan","kind":"notify","attempt":1}
+{"ts":1768796206.928709,"run":"fanout-three@1768796206926","ev":"step_ok","step":"plan","ms":0,"result":{"text":"splitting","json":null}}
+{"ts":1768796206.928789,"run":"fanout-three@1768796206926","ev":"fan_started","step":"plan","branches":["ba","bb","bc"],"join":"join"}
+{"ts":1768796206.929599,"run":"fanout-three@1768796206926","ev":"step_started","branch":"ba","step":"ba","kind":"agent","attempt":1}
+{"ts":1768796206.966495,"run":"fanout-three@1768796206926","ev":"step_spawned","branch":"ba","step":"ba","task":"wf-fanout-three-ba-fanout-three@1768796206926"}
+{"ts":1768796206.967018,"run":"fanout-three@1768796206926","ev":"step_started","branch":"bb","step":"bb","kind":"agent","attempt":1}
+{"ts":1768796206.967336,"run":"fanout-three@1768796206926","ev":"step_spawned","branch":"bb","step":"bb","task":"wf-fanout-three-bb-fanout-three@1768796206926"}
+{"ts":1768796206.967881,"run":"fanout-three@1768796206926","ev":"step_started","branch":"bc","step":"bc","kind":"notify","attempt":1}
+{"ts":1768796206.967975,"run":"fanout-three@1768796206926","ev":"step_ok","branch":"bc","step":"bc","ms":0,"result":{"text":"c needs nothing","json":null}}
+{"ts":1768796206.9680178,"run":"fanout-three@1768796206926","ev":"branch_finished","branch":"bc","status":"done"}
+{"ts":1768796207.0229352,"run":"fanout-three@1768796206926","ev":"step_ok","branch":"ba","step":"ba","ms":0,"result":{"text":"Working on ba.","json":{"done":"yes","why":"ba is in"}}}
+{"ts":1768796207.02641,"run":"fanout-three@1768796206926","ev":"step_ok","branch":"bb","step":"bb","ms":0,"result":{"text":"Working on bb.","json":{"done":"yes","why":"bb is in"}}}
+{"ts":1768796207.027274,"run":"fanout-three@1768796206926","ev":"lock_taken","branch":"ba","step":"ma","lock":"merge:fx"}
+{"ts":1768796207.0278242,"run":"fanout-three@1768796206926","ev":"step_started","branch":"ba","step":"ma","kind":"agent","attempt":1}
+{"ts":1768796207.0281532,"run":"fanout-three@1768796206926","ev":"step_spawned","branch":"ba","step":"ma","task":"wf-fanout-three-ma-fanout-three@1768796206926"}
+{"ts":1768796207.028429,"run":"fanout-three@1768796206926","ev":"lock_waiting","branch":"bb","step":"mb","lock":"merge:fx","holder_run":"fanout-three@1768796206926","holder_step":"ma"}
+{"ts":1768796207.087915,"run":"fanout-three@1768796206926","ev":"lock_released","branch":"ba","step":"ma","lock":"merge:fx"}
+{"ts":1768796207.087998,"run":"fanout-three@1768796206926","ev":"step_ok","branch":"ba","step":"ma","ms":0,"result":{"text":"Working on ma.","json":{"done":"yes","why":"ma is in"}}}
+{"ts":1768796207.0880709,"run":"fanout-three@1768796206926","ev":"branch_finished","branch":"ba","status":"done"}
+{"ts":1768796207.0891461,"run":"fanout-three@1768796206926","ev":"lock_taken","branch":"bb","step":"mb","lock":"merge:fx"}
+{"ts":1768796207.089872,"run":"fanout-three@1768796206926","ev":"step_started","branch":"bb","step":"mb","kind":"agent","attempt":1}
+{"ts":1768796207.0902898,"run":"fanout-three@1768796206926","ev":"step_spawned","branch":"bb","step":"mb","task":"wf-fanout-three-mb-fanout-three@1768796206926"}
+{"ts":1768796207.141771,"run":"fanout-three@1768796206926","ev":"lock_released","branch":"bb","step":"mb","lock":"merge:fx"}
+{"ts":1768796207.1418629,"run":"fanout-three@1768796206926","ev":"step_ok","branch":"bb","step":"mb","ms":0,"result":{"text":"Working on mb.","json":{"done":"yes","why":"mb is in"}}}
+{"ts":1768796207.1419442,"run":"fanout-three@1768796206926","ev":"branch_finished","branch":"bb","status":"done"}
+{"ts":1768796207.142912,"run":"fanout-three@1768796206926","ev":"fan_joined","step":"plan","passed":["ba","bb","bc"],"failed":[]}
+{"ts":1768796207.143357,"run":"fanout-three@1768796206926","ev":"step_started","step":"join","kind":"notify","attempt":1}
+{"ts":1768796207.143567,"run":"fanout-three@1768796206926","ev":"step_ok","step":"join","ms":0,"result":{"text":"all merged","json":null}}
+{"ts":1768796207.14445,"run":"fanout-three@1768796206926","ev":"step_started","step":"end","kind":"stop","attempt":1}
+{"ts":1768796207.145024,"run":"fanout-three@1768796206926","ev":"step_ok","step":"end","ms":0,"result":{"text":"","json":null}}
+{"ts":1768796207.145633,"run":"fanout-three@1768796206926","ev":"run_finished","status":"done","terminal":"done","message":"shipped"}
