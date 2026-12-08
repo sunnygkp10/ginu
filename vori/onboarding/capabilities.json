@@ -1,0 +1,750 @@
+{
+  "schema": 1,
+  "platforms": ["darwin", "windows-x64", "windows-arm64", "linux"],
+
+  "capabilities": [
+    {
+      "id": "converse",
+      "label": "Talk to Ginu",
+      "spoken": "a coding CLI",
+      "level": "hard",
+      "engines": ["*"],
+      "needs_any": ["claude", "codex", "gemini"],
+      "fallback": "none: Ginu cannot start without one driveable, signed-in CLI"
+    },
+    {
+      "id": "memory",
+      "label": "Memory, projects and worktrees",
+      "spoken": "git",
+      "level": "hard",
+      "engines": ["*"],
+      "needs": ["git"],
+      "fallback": "no memory, projects, extensions or Work section"
+    },
+    {
+      "id": "shell",
+      "label": "Shell section",
+      "spoken": "the shell",
+      "level": "optional",
+      "engines": ["*"],
+      "needs": ["tmux"],
+      "fallback": "the Shell section and the in-app CLI sign-in are off"
+    },
+    {
+      "id": "node",
+      "label": "Node.js",
+      "spoken": "Node",
+      "level": "optional",
+      "hard_for_engines": ["codex", "gemini"],
+      "engines": ["*"],
+      "needs": ["node"],
+      "fallback": "Codex and Gemini can't be installed from here, and browsing is off, until Node is installed"
+    },
+    {
+      "id": "browse",
+      "label": "Browse the web",
+      "spoken": "browsing",
+      "triggers": ["browse", "web page", "website", "open the page", "click", "screenshot"],
+      "level": "optional",
+      "engines": ["claude"],
+      "offer_just_in_time": true,
+      "needs": ["node", "playwright-mcp"],
+      "needs_any": ["chromium", "chrome"],
+      "alternatives": [
+        {"for": "chromium", "use": "chrome", "platforms": ["darwin", "windows-x64", "windows-arm64", "linux"],
+         "mcp_args": ["--browser", "chrome"]},
+        {"for": "chromium", "use": "edge", "platforms": ["windows-x64", "windows-arm64"],
+         "mcp_args": ["--browser", "msedge"]}
+      ],
+      "fallback": "I can fetch the text of a page, but can't click, scroll or see it"
+    },
+    {
+      "id": "browser-debug",
+      "label": "Inspect a page's internals",
+      "spoken": "page inspection",
+      "level": "optional",
+      "engines": ["claude"],
+      "offer_just_in_time": false,
+      "needs": ["node", "chrome", "chrome-devtools-mcp"],
+      "fallback": "Playwright covers browsing; DevTools-level inspection needs Chrome"
+    }
+  ],
+
+  "tools": [
+    {
+      "id": "claude",
+      "label": "Claude Code",
+      "kind": "engine-cli",
+      "ask_text": "Claude Code",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "cli", "id": "claude"}],
+        "windows-x64": [{"kind": "cli", "id": "claude"}],
+        "windows-arm64": [{"kind": "cli", "id": "claude"}],
+        "linux": [{"kind": "cli", "id": "claude"}]
+      },
+      "install": {
+        "darwin": [
+          {"method": "cli-installer", "shell_command": "curl -fsSL https://claude.ai/install.sh | bash",
+           "visible": true, "post": ["fix-cli-path"]},
+          {"method": "copy-only", "command": "curl -fsSL https://claude.ai/install.sh | bash"}
+        ],
+        "windows-x64": [
+          {"method": "cli-installer", "shell_command": "powershell -NoProfile -NonInteractive -Command \"irm https://claude.ai/install.ps1 | iex\"",
+           "visible": true, "post": ["fix-cli-path"]},
+          {"method": "copy-only", "command": "irm https://claude.ai/install.ps1 | iex"}
+        ],
+        "windows-arm64": [
+          {"method": "cli-installer", "shell_command": "powershell -NoProfile -NonInteractive -Command \"irm https://claude.ai/install.ps1 | iex\"",
+           "visible": true, "post": ["fix-cli-path"]},
+          {"method": "copy-only", "command": "irm https://claude.ai/install.ps1 | iex"}
+        ],
+        "linux": [
+          {"method": "cli-installer", "visible": false, "timeout_s": 300.0, "post": ["fix-cli-path", "verify"],
+           "argv": ["sh", "-c", "curl -fsSL https://claude.ai/install.sh | bash"]},
+          {"method": "copy-only", "command": "curl -fsSL https://claude.ai/install.sh | bash"}
+        ]
+      }
+    },
+    {
+      "id": "codex",
+      "label": "Codex CLI",
+      "kind": "engine-cli",
+      "needs": ["node"],
+      "ask_text": "Codex CLI",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "cli", "id": "codex"}],
+        "windows-x64": [{"kind": "cli", "id": "codex"}],
+        "windows-arm64": [{"kind": "cli", "id": "codex"}],
+        "linux": [{"kind": "cli", "id": "codex"}]
+      },
+      "install": {
+        "darwin": [
+          {"method": "npm", "shell_command": "npm install -g @openai/codex", "visible": true},
+          {"method": "copy-only", "command": "npm install -g @openai/codex"}
+        ],
+        "windows-x64": [
+          {"method": "npm", "shell_command": "npm install -g @openai/codex", "visible": true},
+          {"method": "copy-only", "command": "npm install -g @openai/codex"}
+        ],
+        "windows-arm64": [
+          {"method": "npm", "shell_command": "npm install -g @openai/codex", "visible": true},
+          {"method": "copy-only", "command": "npm install -g @openai/codex"}
+        ],
+        "linux": [
+          {"method": "npm", "visible": false, "timeout_s": 300.0, "post": ["verify"],
+           "argv": ["sh", "-c", "npm install -g --prefix \"$HOME/.local\" @openai/codex"]},
+          {"method": "copy-only", "command": "npm install -g @openai/codex"}
+        ]
+      }
+    },
+    {
+      "id": "gemini",
+      "label": "Gemini CLI",
+      "kind": "engine-cli",
+      "needs": ["node"],
+      "ask_text": "Gemini CLI",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "cli", "id": "gemini"}],
+        "windows-x64": [{"kind": "cli", "id": "gemini"}],
+        "windows-arm64": [{"kind": "cli", "id": "gemini"}],
+        "linux": [{"kind": "cli", "id": "gemini"}]
+      },
+      "install": {
+        "darwin": [
+          {"method": "npm", "shell_command": "npm install -g @google/gemini-cli", "visible": true},
+          {"method": "copy-only", "hint": "see antigravity.google"}
+        ],
+        "windows-x64": [
+          {"method": "npm", "shell_command": "npm install -g @google/gemini-cli", "visible": true},
+          {"method": "copy-only", "hint": "see antigravity.google"}
+        ],
+        "windows-arm64": [
+          {"method": "npm", "shell_command": "npm install -g @google/gemini-cli", "visible": true},
+          {"method": "copy-only", "hint": "see antigravity.google"}
+        ],
+        "linux": [
+          {"method": "npm", "visible": false, "timeout_s": 300.0, "post": ["verify"],
+           "argv": ["sh", "-c", "npm install -g --prefix \"$HOME/.local\" @google/gemini-cli"]},
+          {"method": "copy-only", "command": "npm install -g @google/gemini-cli", "hint": "see antigravity.google"}
+        ]
+      },
+      "notes": ["The copy hint mirrors cli_discovery's install_hint, which disagrees with the npm package the Install button runs; reconcile in task 3, not here."]
+    },
+    {
+      "id": "kiro",
+      "label": "Kiro CLI",
+      "kind": "engine-cli",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "cli", "id": "kiro"}],
+        "windows-x64": [{"kind": "cli", "id": "kiro"}],
+        "windows-arm64": [{"kind": "cli", "id": "kiro"}],
+        "linux": [{"kind": "cli", "id": "kiro"}]
+      },
+      "install": {
+        "darwin": [{"method": "copy-only", "hint": "see kiro.dev/docs/cli/setup"}],
+        "windows-x64": [{"method": "copy-only", "hint": "see kiro.dev/docs/cli/setup"}],
+        "windows-arm64": [{"method": "copy-only", "hint": "see kiro.dev/docs/cli/setup"}],
+        "linux": [{"method": "copy-only", "hint": "see kiro.dev/docs/cli/setup"}]
+      },
+      "notes": ["Detected, not driveable: no models.REGISTRY adapter, so it is in no capability."]
+    },
+    {
+      "id": "git",
+      "label": "git",
+      "kind": "vcs",
+      "ask_text": "git",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "cmd", "argv": ["git", "--version"], "timeout_s": 5.0,
+                    "version_regex": "(\\d+)\\.(\\d+)(?:\\.\\S+)?", "min_version": "2.30"}],
+        "windows-x64": [{"kind": "cmd", "argv": ["git", "--version"], "timeout_s": 5.0,
+                         "version_regex": "(\\d+)\\.(\\d+)(?:\\.\\S+)?", "min_version": "2.30"}],
+        "windows-arm64": [{"kind": "cmd", "argv": ["git", "--version"], "timeout_s": 5.0,
+                           "version_regex": "(\\d+)\\.(\\d+)(?:\\.\\S+)?", "min_version": "2.30"}],
+        "linux": [{"kind": "cmd", "argv": ["git", "--version"], "timeout_s": 5.0,
+                   "version_regex": "(\\d+)\\.(\\d+)(?:\\.\\S+)?", "min_version": "2.30"}]
+      },
+      "install": {
+        "darwin": [
+          {"method": "copy-only", "command": "xcode-select --install",
+           "hint": "Ginu needs git 2.30 or newer. Install Apple's command line tools with `xcode-select --install`, or a current git with `brew install git`."}
+        ],
+        "windows-x64": [
+          {"method": "winget", "requires": ["winget"], "visible": false, "timeout_s": 300.0, "post": ["verify"],
+           "argv": ["winget", "install", "--id", "Git.Git", "-e", "--source", "winget",
+                    "--accept-package-agreements", "--accept-source-agreements",
+                    "--override", "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-"]},
+          {"method": "copy-only",
+           "command": "$a=(Invoke-RestMethod https://api.github.com/repos/git-for-windows/git/releases/latest).assets | Where-Object name -match '^Git-.*-64-bit\\.exe$' | Select-Object -First 1; Invoke-WebRequest $a.browser_download_url -OutFile \"$env:TEMP\\git.exe\" -UseBasicParsing; Start-Process \"$env:TEMP\\git.exe\" -ArgumentList '/VERYSILENT','/NORESTART','/SP-' -Wait",
+           "hint": "Ginu needs git 2.30 or newer. Install Git for Windows from git-scm.com, or copy the command below."}
+        ],
+        "windows-arm64": [
+          {"method": "winget", "requires": ["winget"], "visible": false, "timeout_s": 300.0, "post": ["verify"],
+           "argv": ["winget", "install", "--id", "Git.Git", "-e", "--source", "winget",
+                    "--accept-package-agreements", "--accept-source-agreements",
+                    "--override", "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-"]},
+          {"method": "copy-only",
+           "command": "$a=(Invoke-RestMethod https://api.github.com/repos/git-for-windows/git/releases/latest).assets | Where-Object name -match '^Git-.*-64-bit\\.exe$' | Select-Object -First 1; Invoke-WebRequest $a.browser_download_url -OutFile \"$env:TEMP\\git.exe\" -UseBasicParsing; Start-Process \"$env:TEMP\\git.exe\" -ArgumentList '/VERYSILENT','/NORESTART','/SP-' -Wait",
+           "hint": "Ginu needs git 2.30 or newer. Install Git for Windows from git-scm.com, or copy the command below."}
+        ],
+        "linux": [
+          {"method": "copy-only", "command": "sudo apt install -y git",
+           "hint": "Ginu needs git 2.30 or newer — `apt install git` on Debian and Ubuntu, `dnf install git` on Fedora."}
+        ]
+      },
+      "notes": ["Never bundled: git is GPL (installer.py docstring).",
+                "windows-arm64 mirrors today's behaviour exactly; the copy line fetches the 64-bit (x64) installer, which runs under Prism."]
+    },
+    {
+      "id": "tmux",
+      "label": "tmux",
+      "kind": "terminal",
+      "ask_text": "tmux",
+      "size_mb": null,
+      "detect": {
+        "darwin": [
+          {"kind": "cmd", "argv": ["tmux", "-V"], "timeout_s": 5.0,
+           "version_regex": "(\\d+)\\.(\\d+)", "min_version": "3.0"},
+          {"kind": "path", "paths": ["{bundle}/Resources/bin/tmux"]}
+        ],
+        "windows-x64": [{"kind": "not-here", "reason": "not available on Windows in this release"}],
+        "windows-arm64": [{"kind": "not-here", "reason": "not available on Windows in this release"}],
+        "linux": [
+          {"kind": "cmd", "argv": ["tmux", "-V"], "timeout_s": 5.0,
+           "version_regex": "(\\d+)\\.(\\d+)", "min_version": "3.0"}
+        ]
+      },
+      "install": {
+        "darwin": [
+          {"method": "bundled", "hint": "the packaged Mac app ships its own tmux (scripts/release.py step_tmux)"},
+          {"method": "copy-only", "command": "brew install tmux"}
+        ],
+        "windows-x64": [{"method": "not-here", "reason": "not available on Windows in this release"}],
+        "windows-arm64": [{"method": "not-here", "reason": "not available on Windows in this release"}],
+        "linux": [
+          {"method": "copy-only", "hint": "install it with your package manager",
+           "by_distro": {
+             "debian": "sudo apt install tmux", "ubuntu": "sudo apt install tmux",
+             "fedora": "sudo dnf install tmux", "rhel": "sudo dnf install tmux",
+             "centos": "sudo dnf install tmux", "rocky": "sudo dnf install tmux",
+             "almalinux": "sudo dnf install tmux",
+             "arch": "sudo pacman -S tmux", "manjaro": "sudo pacman -S tmux",
+             "opensuse": "sudo zypper install tmux", "suse": "sudo zypper install tmux",
+             "sles": "sudo zypper install tmux",
+             "alpine": "sudo apk add tmux"
+           }}
+        ]
+      }
+    },
+    {
+      "id": "node",
+      "label": "Node.js",
+      "kind": "runtime",
+      "ask_text": "Node.js",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "which", "names": ["node", "npm", "npx"]}],
+        "windows-x64": [{"kind": "which", "names": ["node", "npm", "npx"]}],
+        "windows-arm64": [{"kind": "which", "names": ["node", "npm", "npx"]}],
+        "linux": [{"kind": "which", "names": ["node", "npm", "npx"]}]
+      },
+      "install": {
+        "darwin": [
+          {"method": "brew", "requires": ["brew"], "argv": ["brew", "install", "node"],
+           "visible": false, "timeout_s": 600.0, "post": ["verify"]},
+          {"method": "copy-only", "command": "brew install node",
+           "hint": "Install Node.js LTS from nodejs.org, or with Homebrew."}
+        ],
+        "windows-x64": [
+          {"method": "winget", "requires": ["winget"], "visible": false, "needs_admin": true,
+           "timeout_s": 600.0, "post": ["verify"],
+           "argv": ["winget", "install", "--id", "OpenJS.NodeJS.LTS", "-e", "--source", "winget",
+                    "--accept-package-agreements", "--accept-source-agreements", "--silent"]},
+          {"method": "copy-only",
+           "command": "$v=((Invoke-RestMethod https://nodejs.org/dist/index.json) | Where-Object lts | Select-Object -First 1).version; Invoke-WebRequest \"https://nodejs.org/dist/$v/node-$v-x64.msi\" -OutFile \"$env:TEMP\\node.msi\" -UseBasicParsing; Start-Process msiexec -ArgumentList '/i',\"$env:TEMP\\node.msi\",'/qn' -Wait",
+           "hint": "Install Node.js LTS from nodejs.org, or copy the command below."}
+        ],
+        "windows-arm64": [
+          {"method": "winget", "requires": ["winget"], "visible": false, "needs_admin": true,
+           "timeout_s": 600.0, "post": ["verify"],
+           "argv": ["winget", "install", "--id", "OpenJS.NodeJS.LTS", "-e", "--source", "winget",
+                    "--accept-package-agreements", "--accept-source-agreements", "--silent"]},
+          {"method": "copy-only",
+           "command": "$v=((Invoke-RestMethod https://nodejs.org/dist/index.json) | Where-Object lts | Select-Object -First 1).version; Invoke-WebRequest \"https://nodejs.org/dist/$v/node-$v-arm64.msi\" -OutFile \"$env:TEMP\\node.msi\" -UseBasicParsing; Start-Process msiexec -ArgumentList '/i',\"$env:TEMP\\node.msi\",'/qn' -Wait",
+           "hint": "Install Node.js LTS from nodejs.org, or copy the command below."}
+        ],
+        "linux": [
+          {"method": "cli-installer", "visible": false, "timeout_s": 600.0, "post": ["verify"],
+           "argv": ["sh", "-c", "set -eu\ncase \"$(uname -m)\" in x86_64) a=x64;; aarch64|arm64) a=arm64;; *) echo \"no Node.js build for $(uname -m)\" >&2; exit 1;; esac\nbase=https://nodejs.org/dist/latest-v22.x\nd=\"$HOME/.local/share/ginu/node\"; t=\"$(mktemp -d)\"; trap 'rm -rf \"$t\"' EXIT\ncurl -fsSL \"$base/SHASUMS256.txt\" -o \"$t/sums\"\nf=\"$(grep -o \"node-v[0-9.]*-linux-$a\\.tar\\.xz\" \"$t/sums\" | head -1)\"\n[ -n \"$f\" ] || { echo \"no Node.js build found for $a\" >&2; exit 1; }\ncurl -fsSL \"$base/$f\" -o \"$t/$f\"\n(cd \"$t\" && grep \" $f\\$\" sums | sha256sum -c - >/dev/null) || { echo \"Node.js download failed its checksum\" >&2; exit 1; }\nrm -rf \"$d\"; mkdir -p \"$d\" \"$HOME/.local/bin\"\ntar -xJf \"$t/$f\" -C \"$d\" --strip-components=1\nfor b in node npm npx; do ln -sf \"$d/bin/$b\" \"$HOME/.local/bin/$b\"; done"]},
+          {"method": "copy-only", "hint": "Install Node.js LTS with your package manager, or from nodejs.org.",
+           "by_distro": {
+             "debian": "sudo apt install -y nodejs npm", "ubuntu": "sudo apt install -y nodejs npm",
+             "fedora": "sudo dnf install -y nodejs npm", "rhel": "sudo dnf install -y nodejs npm",
+             "centos": "sudo dnf install -y nodejs npm", "rocky": "sudo dnf install -y nodejs npm",
+             "almalinux": "sudo dnf install -y nodejs npm",
+             "arch": "sudo pacman -S nodejs npm", "manjaro": "sudo pacman -S nodejs npm",
+             "opensuse": "sudo zypper install nodejs npm", "suse": "sudo zypper install nodejs npm",
+             "sles": "sudo zypper install nodejs npm",
+             "alpine": "sudo apk add nodejs npm"
+           }}
+        ]
+      },
+      "notes": ["Installed on demand, never bundled.",
+                "winget id OpenJS.NodeJS.LTS and the native arm64 MSI are inferred; check on the Windows boxes.",
+                "The LTS MSI installs machine-wide, so expect a UAC prompt (needs_admin)."]
+    },
+    {
+      "id": "playwright-mcp",
+      "label": "Playwright MCP",
+      "kind": "mcp-server",
+      "needs": ["node"],
+      "ask_text": "Playwright's browser server",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "mcp-present", "server_name": "playwright"}],
+        "windows-x64": [{"kind": "mcp-present", "server_name": "playwright"}],
+        "windows-arm64": [{"kind": "mcp-present", "server_name": "playwright"}],
+        "linux": [{"kind": "mcp-present", "server_name": "playwright"}]
+      },
+      "install": {
+        "darwin": [
+          {"method": "npx", "visible": false, "timeout_s": 300.0,
+           "argv": ["npx", "-y", "@playwright/mcp@0.0.83", "--version"]}
+        ],
+        "windows-x64": [
+          {"method": "npx", "visible": false, "timeout_s": 300.0,
+           "argv": ["cmd", "/c", "npx", "-y", "@playwright/mcp@0.0.83", "--version"]}
+        ],
+        "windows-arm64": [
+          {"method": "npx", "visible": false, "timeout_s": 300.0,
+           "argv": ["cmd", "/c", "npx", "-y", "@playwright/mcp@0.0.83", "--version"]}
+        ],
+        "linux": [
+          {"method": "npx", "visible": false, "timeout_s": 300.0,
+           "argv": ["npx", "-y", "@playwright/mcp@0.0.83", "--version"]}
+        ]
+      },
+      "mcp": {
+        "server_name": "playwright",
+        "launch": {
+          "darwin": {"command": "npx", "args": ["-y", "@playwright/mcp@0.0.83", "--browser", "chromium"]},
+          "windows-x64": {"command": "cmd", "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.83", "--browser", "chromium"]},
+          "windows-arm64": {"command": "cmd", "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.83", "--browser", "chromium"]},
+          "linux": {"command": "npx", "args": ["-y", "@playwright/mcp@0.0.83", "--browser", "chromium"]}
+        }
+      },
+      "notes": ["Pinned, not @latest: this server is Ginu's, not the user's (brief §3.2). 0.0.83 depends on playwright 1.64.0-alpha-1790635538000.",
+                "--browser chromium is deliberate: without it @playwright/mcp launches the installed Google Chrome channel (playwright-core configFromCLIOptions/validateBrowserConfig: no browser given -> browserName chromium, channel \"chrome\"; profile dir mcp-chrome-<hash> under ms-playwright, read from 0.0.83's dependency 1.64.0-alpha-1790635538000, 2026-10-02). So `browse` is satisfied by playwright-mcp plus installed Chrome OR Playwright's Chromium; when Chrome is the satisfier the launch must use the chrome alternative's mcp_args, not --browser chromium.",
+                "Install is only a prefetch into the npx cache so the first spawn does not stall; the server itself runs from Ginu's MCP file (task 4).",
+                "The cmd /c wrapper on Windows is inferred (npx is npx.cmd)."]
+    },
+    {
+      "id": "chromium",
+      "label": "Playwright Chromium",
+      "kind": "browser",
+      "needs": ["node"],
+      "ask_text": "Playwright's own Chromium",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "path", "paths": ["${PLAYWRIGHT_BROWSERS_PATH}/chromium-*", "${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-*", "~/Library/Caches/ms-playwright/chromium-*", "~/Library/Caches/ms-playwright/chromium_headless_shell-*"]}],
+        "windows-x64": [{"kind": "path", "paths": ["${PLAYWRIGHT_BROWSERS_PATH}/chromium-*", "${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-*", "${LOCALAPPDATA}/ms-playwright/chromium-*", "${LOCALAPPDATA}/ms-playwright/chromium_headless_shell-*"]}],
+        "windows-arm64": [{"kind": "path", "paths": ["${PLAYWRIGHT_BROWSERS_PATH}/chromium-*", "${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-*", "${LOCALAPPDATA}/ms-playwright/chromium-*", "${LOCALAPPDATA}/ms-playwright/chromium_headless_shell-*"]}],
+        "linux": [{"kind": "path", "paths": ["${PLAYWRIGHT_BROWSERS_PATH}/chromium-*", "${PLAYWRIGHT_BROWSERS_PATH}/chromium_headless_shell-*", "~/.cache/ms-playwright/chromium-*", "~/.cache/ms-playwright/chromium_headless_shell-*"]}]
+      },
+      "install": {
+        "darwin": [
+          {"method": "npx", "visible": false, "timeout_s": 900.0, "post": ["verify"],
+           "argv": ["npx", "-y", "playwright@1.64.0-alpha-1790635538000", "install", "chromium"]}
+        ],
+        "windows-x64": [
+          {"method": "npx", "visible": false, "timeout_s": 900.0, "post": ["verify"],
+           "argv": ["cmd", "/c", "npx", "-y", "playwright@1.64.0-alpha-1790635538000", "install", "chromium"]}
+        ],
+        "windows-arm64": [
+          {"method": "npx", "visible": false, "timeout_s": 900.0, "post": ["verify"],
+           "argv": ["cmd", "/c", "npx", "-y", "playwright@1.64.0-alpha-1790635538000", "install", "chromium"]}
+        ],
+        "linux": [
+          {"method": "npx", "visible": false, "timeout_s": 900.0, "post": ["verify"],
+           "argv": ["npx", "-y", "playwright@1.64.0-alpha-1790635538000", "install", "chromium"]},
+          {"method": "copy-only", "command": "sudo npx -y playwright@1.64.0-alpha-1790635538000 install-deps chromium",
+           "hint": "Chromium also needs system libraries on Linux; Ginu never runs sudo, so this line is yours to run."}
+        ]
+      },
+      "notes": ["Detect globs chromium-* and chromium_headless_shell-*: the revision changes every Playwright release (1247 for this pin, 1234 on a dev Mac), so no revision is pinned and nothing needs bumping with the MCP pin.",
+                "size_mb is unmeasured: the ~200 MB figure is a web quote. Measure on the clean box (brief §1.4).",
+                "win-arm64 Chromium availability for this build is unverified; the x64 app runs under Prism and keys off detect_target()."]
+    },
+    {
+      "id": "chrome",
+      "label": "Google Chrome",
+      "kind": "browser",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "path", "paths": ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                                              "~/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]}],
+        "windows-x64": [{"kind": "path", "paths": ["${ProgramFiles}/Google/Chrome/Application/chrome.exe",
+                                                   "${ProgramFiles(x86)}/Google/Chrome/Application/chrome.exe",
+                                                   "${LOCALAPPDATA}/Google/Chrome/Application/chrome.exe"]}],
+        "windows-arm64": [{"kind": "path", "paths": ["${ProgramFiles}/Google/Chrome/Application/chrome.exe",
+                                                     "${ProgramFiles(x86)}/Google/Chrome/Application/chrome.exe",
+                                                     "${LOCALAPPDATA}/Google/Chrome/Application/chrome.exe"]}],
+        "linux": [{"kind": "which", "names": ["google-chrome"]},
+                  {"kind": "which", "names": ["google-chrome-stable"]}]
+      },
+      "install": {
+        "darwin": [{"method": "copy-only", "hint": "Install Google Chrome from google.com/chrome."}],
+        "windows-x64": [{"method": "copy-only", "hint": "Install Google Chrome from google.com/chrome."}],
+        "windows-arm64": [{"method": "copy-only", "hint": "Install Google Chrome from google.com/chrome."}],
+        "linux": [{"method": "copy-only", "hint": "Install Google Chrome from google.com/chrome."}]
+      },
+      "notes": ["Ginu never offers to install Chrome (brief §1.4); Playwright covers browsing."]
+    },
+    {
+      "id": "edge",
+      "label": "Microsoft Edge",
+      "kind": "browser",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "not-here", "reason": "Edge is only a declared alternative on Windows"}],
+        "windows-x64": [{"kind": "path", "paths": ["${ProgramFiles(x86)}/Microsoft/Edge/Application/msedge.exe",
+                                                   "${ProgramFiles}/Microsoft/Edge/Application/msedge.exe"]}],
+        "windows-arm64": [{"kind": "path", "paths": ["${ProgramFiles(x86)}/Microsoft/Edge/Application/msedge.exe",
+                                                     "${ProgramFiles}/Microsoft/Edge/Application/msedge.exe"]}],
+        "linux": [{"kind": "not-here", "reason": "Edge is only a declared alternative on Windows"}]
+      },
+      "install": {
+        "darwin": [{"method": "not-here", "reason": "Edge is only a declared alternative on Windows"}],
+        "windows-x64": [{"method": "system", "hint": "ships with Windows 10 and 11"}],
+        "windows-arm64": [{"method": "system", "hint": "ships with Windows 10 and 11"}],
+        "linux": [{"method": "not-here", "reason": "Edge is only a declared alternative on Windows"}]
+      },
+      "notes": ["Declared alternative to Playwright's Chromium (bundled Chromium is the default). evaluate() never counts it."]
+    },
+    {
+      "id": "chrome-devtools-mcp",
+      "label": "Chrome DevTools MCP",
+      "kind": "mcp-server",
+      "needs": ["node", "chrome"],
+      "ask_text": "the Chrome DevTools server",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "mcp-present", "server_name": "chrome-devtools"}],
+        "windows-x64": [{"kind": "mcp-present", "server_name": "chrome-devtools"}],
+        "windows-arm64": [{"kind": "mcp-present", "server_name": "chrome-devtools"}],
+        "linux": [{"kind": "mcp-present", "server_name": "chrome-devtools"}]
+      },
+      "install": {
+        "darwin": [
+          {"method": "npx", "visible": false, "timeout_s": 300.0,
+           "argv": ["npx", "-y", "chrome-devtools-mcp@1.10.1", "--version"]}
+        ],
+        "windows-x64": [
+          {"method": "npx", "visible": false, "timeout_s": 300.0,
+           "argv": ["cmd", "/c", "npx", "-y", "chrome-devtools-mcp@1.10.1", "--version"]}
+        ],
+        "windows-arm64": [
+          {"method": "npx", "visible": false, "timeout_s": 300.0,
+           "argv": ["cmd", "/c", "npx", "-y", "chrome-devtools-mcp@1.10.1", "--version"]}
+        ],
+        "linux": [
+          {"method": "npx", "visible": false, "timeout_s": 300.0,
+           "argv": ["npx", "-y", "chrome-devtools-mcp@1.10.1", "--version"]}
+        ]
+      },
+      "mcp": {
+        "server_name": "chrome-devtools",
+        "launch": {
+          "darwin": {"command": "npx", "args": ["-y", "chrome-devtools-mcp@1.10.1"]},
+          "windows-x64": {"command": "cmd", "args": ["/c", "npx", "-y", "chrome-devtools-mcp@1.10.1"]},
+          "windows-arm64": {"command": "cmd", "args": ["/c", "npx", "-y", "chrome-devtools-mcp@1.10.1"]},
+          "linux": {"command": "npx", "args": ["-y", "chrome-devtools-mcp@1.10.1"]}
+        }
+      },
+      "notes": ["Pinned to the npm latest on 2026-10-02.", "Whether it answers --version is unverified; the prefetch only needs npx to fetch it."]
+    },
+    {
+      "id": "winget",
+      "label": "winget",
+      "kind": "package-manager",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "not-here", "reason": "winget is Windows-only"}],
+        "windows-x64": [{"kind": "which", "names": ["winget"]}],
+        "windows-arm64": [{"kind": "which", "names": ["winget"]}],
+        "linux": [{"kind": "not-here", "reason": "winget is Windows-only"}]
+      },
+      "install": {
+        "darwin": [{"method": "not-here", "reason": "winget is Windows-only"}],
+        "windows-x64": [{"method": "copy-only", "hint": "winget comes with App Installer from the Microsoft Store; Windows Server has none."}],
+        "windows-arm64": [{"method": "copy-only", "hint": "winget comes with App Installer from the Microsoft Store; Windows Server has none."}],
+        "linux": [{"method": "not-here", "reason": "winget is Windows-only"}]
+      }
+    },
+    {
+      "id": "brew",
+      "label": "Homebrew",
+      "kind": "package-manager",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "which", "names": ["brew"]}],
+        "windows-x64": [{"kind": "not-here", "reason": "Ginu uses Homebrew only on macOS"}],
+        "windows-arm64": [{"kind": "not-here", "reason": "Ginu uses Homebrew only on macOS"}],
+        "linux": [{"kind": "not-here", "reason": "Ginu uses Homebrew only on macOS"}]
+      },
+      "install": {
+        "darwin": [{"method": "copy-only",
+                    "command": "/bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"",
+                    "hint": "Homebrew's own installer, from brew.sh."}],
+        "windows-x64": [{"method": "not-here", "reason": "Ginu uses Homebrew only on macOS"}],
+        "windows-arm64": [{"method": "not-here", "reason": "Ginu uses Homebrew only on macOS"}],
+        "linux": [{"method": "not-here", "reason": "Ginu uses Homebrew only on macOS"}]
+      }
+    },
+
+    {
+      "id": "caffeinate",
+      "label": "caffeinate",
+      "kind": "os-helper",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "which", "names": ["caffeinate"]}],
+        "windows-x64": [{"kind": "not-here", "reason": "macOS only"}],
+        "windows-arm64": [{"kind": "not-here", "reason": "macOS only"}],
+        "linux": [{"kind": "not-here", "reason": "macOS only"}]
+      },
+      "install": {
+        "darwin": [{"method": "system", "hint": "ships with macOS at /usr/bin/caffeinate"}],
+        "windows-x64": [{"method": "not-here", "reason": "macOS only"}],
+        "windows-arm64": [{"method": "not-here", "reason": "macOS only"}],
+        "linux": [{"method": "not-here", "reason": "macOS only"}]
+      },
+      "notes": ["Keep-awake keeps its own availability seam (platform/darwin/keepawake.py); listed for the inventory only."]
+    },
+    {
+      "id": "systemd-inhibit",
+      "label": "systemd-inhibit",
+      "kind": "os-helper",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "not-here", "reason": "Linux only"}],
+        "windows-x64": [{"kind": "not-here", "reason": "Linux only"}],
+        "windows-arm64": [{"kind": "not-here", "reason": "Linux only"}],
+        "linux": [{"kind": "which", "names": ["systemd-inhibit"]}]
+      },
+      "install": {
+        "darwin": [{"method": "not-here", "reason": "Linux only"}],
+        "windows-x64": [{"method": "not-here", "reason": "Linux only"}],
+        "windows-arm64": [{"method": "not-here", "reason": "Linux only"}],
+        "linux": [{"method": "copy-only", "hint": "part of systemd; without it Ginu can't keep the machine awake"}]
+      },
+      "notes": ["Own seam: platform/linux/keepawake.py."]
+    },
+    {
+      "id": "pactl",
+      "label": "pactl",
+      "kind": "os-helper",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "not-here", "reason": "Linux only"}],
+        "windows-x64": [{"kind": "not-here", "reason": "Linux only"}],
+        "windows-arm64": [{"kind": "not-here", "reason": "Linux only"}],
+        "linux": [{"kind": "which", "names": ["pactl"]}]
+      },
+      "install": {
+        "darwin": [{"method": "not-here", "reason": "Linux only"}],
+        "windows-x64": [{"method": "not-here", "reason": "Linux only"}],
+        "windows-arm64": [{"method": "not-here", "reason": "Linux only"}],
+        "linux": [{"method": "copy-only", "command": "sudo apt install -y pulseaudio-utils",
+                   "hint": "pactl ships with PulseAudio's utilities; PipeWire systems use the same package."}]
+      },
+      "notes": ["Own seam: platform/linux/audio.py and devices.py."]
+    },
+    {
+      "id": "osascript",
+      "label": "osascript",
+      "kind": "os-helper",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "which", "names": ["osascript"]}],
+        "windows-x64": [{"kind": "not-here", "reason": "macOS only"}],
+        "windows-arm64": [{"kind": "not-here", "reason": "macOS only"}],
+        "linux": [{"kind": "not-here", "reason": "macOS only"}]
+      },
+      "install": {
+        "darwin": [{"method": "system", "hint": "ships with macOS"}],
+        "windows-x64": [{"method": "not-here", "reason": "macOS only"}],
+        "windows-arm64": [{"method": "not-here", "reason": "macOS only"}],
+        "linux": [{"method": "not-here", "reason": "macOS only"}]
+      },
+      "notes": ["Opens the visible Terminal window for sign-in and CLI installs (platform/darwin/login_console.py)."]
+    },
+    {
+      "id": "launchctl",
+      "label": "launchctl",
+      "kind": "os-helper",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "which", "names": ["launchctl"]}],
+        "windows-x64": [{"kind": "not-here", "reason": "macOS only"}],
+        "windows-arm64": [{"kind": "not-here", "reason": "macOS only"}],
+        "linux": [{"kind": "not-here", "reason": "macOS only"}]
+      },
+      "install": {
+        "darwin": [{"method": "system", "hint": "ships with macOS"}],
+        "windows-x64": [{"method": "not-here", "reason": "macOS only"}],
+        "windows-arm64": [{"method": "not-here", "reason": "macOS only"}],
+        "linux": [{"method": "not-here", "reason": "macOS only"}]
+      },
+      "notes": ["Start at login (platform/darwin/autostart.py)."]
+    },
+    {
+      "id": "cmd",
+      "label": "cmd.exe",
+      "kind": "os-helper",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "not-here", "reason": "Windows only"}],
+        "windows-x64": [{"kind": "which", "names": ["cmd"]}],
+        "windows-arm64": [{"kind": "which", "names": ["cmd"]}],
+        "linux": [{"kind": "not-here", "reason": "Windows only"}]
+      },
+      "install": {
+        "darwin": [{"method": "not-here", "reason": "Windows only"}],
+        "windows-x64": [{"method": "system", "hint": "ships with Windows"}],
+        "windows-arm64": [{"method": "system", "hint": "ships with Windows"}],
+        "linux": [{"method": "not-here", "reason": "Windows only"}]
+      },
+      "notes": ["Visible install/sign-in console (platform/windows/login_console.py) and the npx wrapper for MCP launches."]
+    },
+    {
+      "id": "ps",
+      "label": "ps",
+      "kind": "os-helper",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "which", "names": ["ps"]}],
+        "windows-x64": [{"kind": "not-here", "reason": "no ps on Windows; its callers read that as unknown"}],
+        "windows-arm64": [{"kind": "not-here", "reason": "no ps on Windows; its callers read that as unknown"}],
+        "linux": [{"kind": "which", "names": ["ps"]}]
+      },
+      "install": {
+        "darwin": [{"method": "system", "hint": "ships with macOS"}],
+        "windows-x64": [{"method": "not-here", "reason": "no ps on Windows; its callers read that as unknown"}],
+        "windows-arm64": [{"method": "not-here", "reason": "no ps on Windows; its callers read that as unknown"}],
+        "linux": [{"method": "copy-only", "command": "sudo apt install -y procps"}]
+      },
+      "notes": ["Worker liveness (workers.py) and the integration probe's process list (extensions/integration_probe.py)."]
+    },
+    {
+      "id": "lsof",
+      "label": "lsof",
+      "kind": "os-helper",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "which", "names": ["lsof"]}],
+        "windows-x64": [{"kind": "not-here", "reason": "no lsof on Windows; its caller reads that as unknown"}],
+        "windows-arm64": [{"kind": "not-here", "reason": "no lsof on Windows; its caller reads that as unknown"}],
+        "linux": [{"kind": "which", "names": ["lsof"]}]
+      },
+      "install": {
+        "darwin": [{"method": "system", "hint": "ships with macOS"}],
+        "windows-x64": [{"method": "not-here", "reason": "no lsof on Windows; its caller reads that as unknown"}],
+        "windows-arm64": [{"method": "not-here", "reason": "no lsof on Windows; its caller reads that as unknown"}],
+        "linux": [{"method": "copy-only", "command": "sudo apt install -y lsof"}]
+      },
+      "notes": ["Which worktree a stray worker pid sits in (workers.py _cwd_of)."]
+    },
+    {
+      "id": "sysctl",
+      "label": "sysctl",
+      "kind": "os-helper",
+      "detect_only": true,
+      "ask_text": "",
+      "size_mb": null,
+      "detect": {
+        "darwin": [{"kind": "which", "names": ["sysctl"]}],
+        "windows-x64": [{"kind": "not-here", "reason": "macOS only here; Linux reads /proc instead"}],
+        "windows-arm64": [{"kind": "not-here", "reason": "macOS only here; Linux reads /proc instead"}],
+        "linux": [{"kind": "not-here", "reason": "macOS only here; Linux reads /proc instead"}]
+      },
+      "install": {
+        "darwin": [{"method": "system", "hint": "ships with macOS"}],
+        "windows-x64": [{"method": "not-here", "reason": "macOS only here; Linux reads /proc instead"}],
+        "windows-arm64": [{"method": "not-here", "reason": "macOS only here; Linux reads /proc instead"}],
+        "linux": [{"method": "not-here", "reason": "macOS only here; Linux reads /proc instead"}]
+      },
+      "notes": ["Rosetta and boot-time probes (capability.py, inference/select.py, workers.py)."]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+# The pricing view's data (about brief §4). Lives in the repo, shipped with
+# the package, so the thinking survives when the About scaffolding is
+# stripped. Feature values: true = a check, false = a subdued dash, a
+# string = muted text.
+#
+# The rows are ordered in three bands, and the ordering is the argument:
+# everything Solo gets, then what paying adds, then what only Enterprise
+# gets. Read down a column and you can see what the money buys without
+# reading across. Anything not built yet says "roadmap" rather than
+# claiming a check — a pricing table that overstates the product is a
+# promise someone has to keep.
+title: Pricing
+tiers:
+  - id: solo
+    name: "Solo"          # provisional name, render as-is
+    price: "Free"
+    cadence: ""
+    tagline: "Complete on one machine"
+  - id: everywhere
+    name: "Everywhere"
+    price: "$9"
+    cadence: "/month"
+    alt_price: "$90/year"
+    tagline: "Your context follows you"
+    highlight: true        # exactly one tier may set this
+  - id: enterprise
+    name: "Enterprise"
+    price: "Contact us"
+    cadence: ""
+    tagline: "Your team's context, owned and governed by you"
+features:
+  # ── the whole product, free ──────────────────────────────────────────
+  - label: "Full product on one machine"
+    solo: true
+    everywhere: true
+    enterprise: true
+  - label: "All surfaces (CLI, desktop, VS Code)"
+    solo: true
+    everywhere: true
+    enterprise: true
+  - label: "Bring-your-own model credentials"
+    solo: true
+    everywhere: true
+    enterprise: true
+  - label: "Local memory vault you own (Git)"
+    solo: true
+    everywhere: true
+    enterprise: true
+  # ── what paying adds: the same assistant, off one machine ────────────
+  - label: "Sync your context across machines"
+    solo: false
+    everywhere: true
+    enterprise: true
+  - label: "Remote access from phone or laptop"
+    solo: false
+    everywhere: true
+    enterprise: true
+  - label: "Cloud backup of your memory vault"
+    solo: false
+    everywhere: true
+    enterprise: true
+  - label: "Multi-machine orchestration"
+    solo: false
+    everywhere: "roadmap"
+    enterprise: "roadmap"
+  # ── what only Enterprise gets: the team, and control of its data ─────
+  - label: "Seats and user management"
+    solo: false
+    everywhere: false
+    enterprise: "roadmap"
+  - label: "Single sign-on (SAML, SCIM)"
+    solo: false
+    everywhere: false
+    enterprise: "roadmap"
+  - label: "Dedicated server — your data never leaves it"
+    solo: false
+    everywhere: false
+    enterprise: "roadmap"
+  - label: "Centralised knowledge repository"
+    solo: false
+    everywhere: false
+    enterprise: "roadmap"
+  - label: "Centralised guardrails and data policy"
+    solo: false
+    everywhere: false
+    enterprise: "roadmap"
+  - label: "Audit export"
+    solo: false
+    everywhere: false
+    enterprise: "roadmap"
