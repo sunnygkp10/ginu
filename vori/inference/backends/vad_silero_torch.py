@@ -70,6 +70,11 @@ def _stub_torchaudio_if_absent() -> None:
     the JIT model and feeds it a tensor built from vori's own numpy frame
     (§2.3) — so the stub never needs to do anything beyond exist.
     """
+    if "torchaudio" in sys.modules:
+        # Already imported, or already stubbed by an earlier call. Asking
+        # find_spec about a stub raises ValueError (its __spec__ is None),
+        # the same trap `_stub_espeak_if_absent` guards against.
+        return
     if importlib.util.find_spec("torchaudio") is not None:
         return  # the real package is installed; nothing to stand in for
     sys.modules.setdefault("torchaudio", types.ModuleType("torchaudio"))

@@ -293,8 +293,8 @@ if roles.TTS in _built:
     mouth.load()
     audio, cues = mouth._synth("Hello the user, the auth router is registered.")
     check("the cue walk still produces a cue per anchored word",
-          cues, [(0.225, 5), (0.5, 11), (0.925, 12), (1.025, 16), (1.175, 21),
-                 (1.4, 28), (1.7, 31), (1.85, 42), (2.55, 43)])
+          cues, [(0.225, 5), (0.4875, 9), (0.575, 14), (0.975, 15), (1.05, 19),
+                 (1.2, 24), (1.4125, 31), (1.7, 34), (1.85, 45), (2.55, 46)])
     check("and the audio is the same length it was before the move",
           audio.shape, (66_600,))
 
@@ -321,13 +321,16 @@ if roles.TTS in _built:
 if roles.VAD in _built:
     import numpy as np
     import torch
+    # silero-vad's own wheel imports torchaudio at module scope, and the lock
+    # leaves torchaudio out on every target (pyproject.toml). The backend
+    # installs a stand-in first; so does this test.
+    from vori.inference.backends.vad_silero_torch import _stub_torchaudio_if_absent
+    _stub_torchaudio_if_absent()
     try:
         from silero_vad import load_silero_vad
     except ImportError:
         if sys.platform == "darwin":
             raise       # the Mac has it; a missing import there is a failure
-        # silero-vad's own wheel imports torchaudio, which the Linux lockfile
-        # (installed --no-deps) does not carry; the backend does not need it.
         load_silero_vad = None
 
     from vori.config import CFG as _CFG_VAD

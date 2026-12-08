@@ -111,6 +111,10 @@ else:
     }
 
 # -- the fake probe child ----------------------------------------------------
+# With PYTHONFAULTHANDLER set in the caller's environment, the crashing fake
+# prints a traceback to stderr and the reason quotes that instead of the exit
+# code. The real probe's children never set it; neither should the fake.
+os.environ.pop("PYTHONFAULTHANDLER", None)
 _child = Path(tempfile.mkdtemp(prefix="vori-cuda-matrix-child-")) / "probe.py"
 _child.write_text(textwrap.dedent('''\
     import json, os, sys, time

@@ -225,6 +225,10 @@ FAKE = textwrap.dedent('''\
     print(json.dumps({"ok": True, "why": "", "adapter": "Tesla T4",
                       "vendor_id": 4318, "device_id": 0, "driver": "550"}))
     ''')
+# With PYTHONFAULTHANDLER set in the caller's environment, the aborting fake
+# prints a traceback to stderr and the verdict quotes that instead of the
+# exit code. The probe's own children never set it; neither should the fake.
+os.environ.pop("PYTHONFAULTHANDLER", None)
 _fake = Path(tempfile.mkdtemp(prefix="vori-fake-cuda-")) / "probe.py"
 _fake.write_text(FAKE)
 _accel._PROBE_ARGV = [sys.executable, str(_fake)]
