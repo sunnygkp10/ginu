@@ -1,0 +1,18 @@
+.shortcuts-screen { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-2xl); padding-bottom: calc(var(--space-3xl) * 2); }
+.shortcuts-intro { display: flex; align-items: flex-start; gap: var(--space-lg); }
+.shortcuts-symbol { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid var(--edge); border-radius: var(--radius-surface); color: var(--fg-muted); }
+.shortcuts-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; }
+.shortcuts-confirm { display: inline-flex; align-items: center; gap: var(--space-sm); }
+.shortcuts-list { border: 1px solid var(--edge); border-radius: var(--radius-surface); overflow: hidden; }
+.shortcuts-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-lg); align-items: center; min-height: 64px; padding: var(--space-md) var(--space-lg); overflow-wrap: anywhere; border-bottom: 1px solid var(--line); transition: background-color var(--dur-micro) var(--ease-enter); }
+.shortcuts-row:last-child { border-bottom: 0; }
+.shortcuts-row[data-state="editing"] { background: var(--bg-raised); }
+.shortcuts-label { display: flex; flex-direction: column; gap: var(--space-3xs); min-width: 0; }
+.shortcuts-actions { display: flex; gap: var(--space-2xs); justify-content: flex-end; min-width: 64px; }
+.shortcuts-edit { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--space-sm); padding-top: var(--space-2xs); }
+.shortcuts-edit-actions { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+.shortcuts-problem { color: var(--error); }
+.shortcuts-key { display: inline-block; max-width: 100%; padding: var(--space-xs) var(--space-md); border: 1px solid var(--edge); border-bottom-width: 3px; border-radius: var(--radius-control); background: var(--bg-raised); overflow-wrap: anywhere; }
+@media (hover: hover) { .shortcuts-row:hover { background: var(--bg-hover); } }
+@container (max-width: 340px) { .shortcuts-intro { flex-direction: column; } .shortcuts-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); } .shortcuts-actions { justify-content: flex-start; } }
+@media (prefers-reduced-motion: reduce) { .shortcuts-screen * { transition: none !important; animation: none !important; } }

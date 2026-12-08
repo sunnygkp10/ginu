@@ -1,0 +1,29 @@
+{
+  "name": "list-suffix-kept",
+  "note": "a reorder that happens to leave a suffix intact is still a log op \u2014 the rule is mechanical and does not try to guess intent",
+  "before": {
+    "queue": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  "after": {
+    "queue": [
+      "c",
+      "b",
+      "a"
+    ]
+  },
+  "expected": {
+    "list": {
+      "queue": {
+        "drop_head": 2,
+        "append": [
+          "b",
+          "a"
+        ]
+      }
+    }
+  }
+}

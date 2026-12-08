@@ -1,0 +1,933 @@
+{
+ "schema_version": 1,
+ "kind": "workflow",
+ "slug": "design-build",
+ "name": "design-build",
+ "use_when": "Build the design-system redesign, phases 3 to 14, one verified phase at a time",
+ "enabled": true,
+ "system": false,
+ "products": [],
+ "created": "2026-11-15T03:06:23Z",
+ "updated": "2026-11-15T03:07:31Z",
+ "description": "Phases 3-14 of the design-system redesign (task/dsredesign, notes/design-syst...",
+ "inputs": [],
+ "outputs": [],
+ "vars": [],
+ "trigger": null,
+ "settings": {
+  "concurrency": {
+   "on_busy": "skip"
+  },
+  "on_error": {
+   "route": "notify-and-stop"
+  }
+ },
+ "start": "s_cut",
+ "steps": [
+  {
+   "id": "s_cut",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_cut",
+   "project": "catalogue-panel-site",
+   "prompt": "Set up the design-system integration branch `ds-build`. From your worktree do..."
+  },
+  {
+   "id": "g_cut",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.s_cut.json.ok}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "b_p03"
+    }
+   ],
+   "else": "fail_cut"
+  },
+  {
+   "id": "fail_cut",
+   "kind": "notify",
+   "message": "The design build did not start: {{steps.s_cut.json.why}}",
+   "next": "halt"
+  },
+  {
+   "id": "b_p03",
+   "kind": "agent",
+   "agent": "standard",
+   "mode": "worker",
+   "output": true,
+   "next": "v_p03",
+   "project": "catalogue-panel-site",
+   "prompt": "Design-system redesign build: phase 3 (everything else that reads the theme)...."
+  },
+  {
+   "id": "v_p03",
+   "kind": "agent",
+   "agent": "verify",
+   "mode": "worker",
+   "output": true,
+   "next": "g_vp03",
+   "project": "catalogue-panel-site",
+   "prompt": "Verify the design-system redesign build, phase 3 (everything else that reads ..."
+  },
+  {
+   "id": "g_vp03",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.v_p03.json.pass}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "m_p03"
+    }
+   ],
+   "else": "fail_vp03"
+  },
+  {
+   "id": "fail_vp03",
+   "kind": "notify",
+   "message": "The design build stopped at phase 3, verification failed: {{steps.v_p03.json....",
+   "next": "halt"
+  },
+  {
+   "id": "m_p03",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_mp03",
+   "project": "catalogue-panel-site",
+   "prompt": "Advance the design-system integration branch after phase 3 passed verificatio..."
+  },
+  {
+   "id": "g_mp03",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.m_p03.json.merged}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "b_p04"
+    }
+   ],
+   "else": "fail_mp03"
+  },
+  {
+   "id": "fail_mp03",
+   "kind": "notify",
+   "message": "The design build stopped at phase 3: it passed verification but ds-build coul...",
+   "next": "halt"
+  },
+  {
+   "id": "b_p04",
+   "kind": "agent",
+   "agent": "standard",
+   "mode": "worker",
+   "output": true,
+   "next": "v_p04",
+   "project": "catalogue-panel-site",
+   "prompt": "Design-system redesign build: phase 4 (Divider and the input outline). The sp..."
+  },
+  {
+   "id": "v_p04",
+   "kind": "agent",
+   "agent": "verify",
+   "mode": "worker",
+   "output": true,
+   "next": "g_vp04",
+   "project": "catalogue-panel-site",
+   "prompt": "Verify the design-system redesign build, phase 4 (Divider and the input outli..."
+  },
+  {
+   "id": "g_vp04",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.v_p04.json.pass}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "m_p04"
+    }
+   ],
+   "else": "fail_vp04"
+  },
+  {
+   "id": "fail_vp04",
+   "kind": "notify",
+   "message": "The design build stopped at phase 4, verification failed: {{steps.v_p04.json....",
+   "next": "halt"
+  },
+  {
+   "id": "m_p04",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_mp04",
+   "project": "catalogue-panel-site",
+   "prompt": "Advance the design-system integration branch after phase 4 passed verificatio..."
+  },
+  {
+   "id": "g_mp04",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.m_p04.json.merged}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "b_p05"
+    }
+   ],
+   "else": "fail_mp04"
+  },
+  {
+   "id": "fail_mp04",
+   "kind": "notify",
+   "message": "The design build stopped at phase 4: it passed verification but ds-build coul...",
+   "next": "halt"
+  },
+  {
+   "id": "b_p05",
+   "kind": "agent",
+   "agent": "standard",
+   "mode": "worker",
+   "output": true,
+   "next": "v_p05",
+   "project": "catalogue-panel-site",
+   "prompt": "Design-system redesign build: phase 5 (Sheet, the frame and Home). The spec i..."
+  },
+  {
+   "id": "v_p05",
+   "kind": "agent",
+   "agent": "verify",
+   "mode": "worker",
+   "output": true,
+   "next": "g_vp05",
+   "project": "catalogue-panel-site",
+   "prompt": "Verify the design-system redesign build, phase 5 (Sheet, the frame and Home)...."
+  },
+  {
+   "id": "g_vp05",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.v_p05.json.pass}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "m_p05"
+    }
+   ],
+   "else": "fail_vp05"
+  },
+  {
+   "id": "fail_vp05",
+   "kind": "notify",
+   "message": "The design build stopped at phase 5, verification failed: {{steps.v_p05.json....",
+   "next": "halt"
+  },
+  {
+   "id": "m_p05",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_mp05",
+   "project": "catalogue-panel-site",
+   "prompt": "Advance the design-system integration branch after phase 5 passed verificatio..."
+  },
+  {
+   "id": "g_mp05",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.m_p05.json.merged}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "b_p06"
+    }
+   ],
+   "else": "fail_mp05"
+  },
+  {
+   "id": "fail_mp05",
+   "kind": "notify",
+   "message": "The design build stopped at phase 5: it passed verification but ds-build coul...",
+   "next": "halt"
+  },
+  {
+   "id": "b_p06",
+   "kind": "agent",
+   "agent": "standard",
+   "mode": "worker",
+   "output": true,
+   "next": "v_p06",
+   "project": "catalogue-panel-site",
+   "prompt": "Design-system redesign build: phase 6 (pages, cards and Settings as sheets). ..."
+  },
+  {
+   "id": "v_p06",
+   "kind": "agent",
+   "agent": "verify",
+   "mode": "worker",
+   "output": true,
+   "next": "g_vp06",
+   "project": "catalogue-panel-site",
+   "prompt": "Verify the design-system redesign build, phase 6 (pages, cards and Settings a..."
+  },
+  {
+   "id": "g_vp06",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.v_p06.json.pass}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "m_p06"
+    }
+   ],
+   "else": "fail_vp06"
+  },
+  {
+   "id": "fail_vp06",
+   "kind": "notify",
+   "message": "The design build stopped at phase 6, verification failed: {{steps.v_p06.json....",
+   "next": "halt"
+  },
+  {
+   "id": "m_p06",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_mp06",
+   "project": "catalogue-panel-site",
+   "prompt": "Advance the design-system integration branch after phase 6 passed verificatio..."
+  },
+  {
+   "id": "g_mp06",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.m_p06.json.merged}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "b_p07"
+    }
+   ],
+   "else": "fail_mp06"
+  },
+  {
+   "id": "fail_mp06",
+   "kind": "notify",
+   "message": "The design build stopped at phase 6: it passed verification but ds-build coul...",
+   "next": "halt"
+  },
+  {
+   "id": "b_p07",
+   "kind": "agent",
+   "agent": "standard",
+   "mode": "worker",
+   "output": true,
+   "next": "v_p07",
+   "project": "catalogue-panel-site",
+   "prompt": "Design-system redesign build: phase 7 (the overview restyle). The spec is /Us..."
+  },
+  {
+   "id": "v_p07",
+   "kind": "agent",
+   "agent": "verify",
+   "mode": "worker",
+   "output": true,
+   "next": "g_vp07",
+   "project": "catalogue-panel-site",
+   "prompt": "Verify the design-system redesign build, phase 7 (the overview restyle). The ..."
+  },
+  {
+   "id": "g_vp07",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.v_p07.json.pass}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "m_p07"
+    }
+   ],
+   "else": "fail_vp07"
+  },
+  {
+   "id": "fail_vp07",
+   "kind": "notify",
+   "message": "The design build stopped at phase 7, verification failed: {{steps.v_p07.json....",
+   "next": "halt"
+  },
+  {
+   "id": "m_p07",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_mp07",
+   "project": "catalogue-panel-site",
+   "prompt": "Advance the design-system integration branch after phase 7 passed verificatio..."
+  },
+  {
+   "id": "g_mp07",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.m_p07.json.merged}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "b_p08"
+    }
+   ],
+   "else": "fail_mp07"
+  },
+  {
+   "id": "fail_mp07",
+   "kind": "notify",
+   "message": "The design build stopped at phase 7: it passed verification but ds-build coul...",
+   "next": "halt"
+  },
+  {
+   "id": "b_p08",
+   "kind": "agent",
+   "agent": "standard",
+   "mode": "worker",
+   "output": true,
+   "next": "v_p08",
+   "project": "catalogue-panel-site",
+   "prompt": "Design-system redesign build: phase 8 (Modal: the component and the small and..."
+  },
+  {
+   "id": "v_p08",
+   "kind": "agent",
+   "agent": "verify",
+   "mode": "worker",
+   "output": true,
+   "next": "g_vp08",
+   "project": "catalogue-panel-site",
+   "prompt": "Verify the design-system redesign build, phase 8 (Modal: the component and th..."
+  },
+  {
+   "id": "g_vp08",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.v_p08.json.pass}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "m_p08"
+    }
+   ],
+   "else": "fail_vp08"
+  },
+  {
+   "id": "fail_vp08",
+   "kind": "notify",
+   "message": "The design build stopped at phase 8, verification failed: {{steps.v_p08.json....",
+   "next": "halt"
+  },
+  {
+   "id": "m_p08",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_mp08",
+   "project": "catalogue-panel-site",
+   "prompt": "Advance the design-system integration branch after phase 8 passed verificatio..."
+  },
+  {
+   "id": "g_mp08",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.m_p08.json.merged}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "b_p09"
+    }
+   ],
+   "else": "fail_mp08"
+  },
+  {
+   "id": "fail_mp08",
+   "kind": "notify",
+   "message": "The design build stopped at phase 8: it passed verification but ds-build coul...",
+   "next": "halt"
+  },
+  {
+   "id": "b_p09",
+   "kind": "agent",
+   "agent": "standard",
+   "mode": "worker",
+   "output": true,
+   "next": "v_p09",
+   "project": "catalogue-panel-site",
+   "prompt": "Design-system redesign build: phase 9 (Modal: the large callers). The spec is..."
+  },
+  {
+   "id": "v_p09",
+   "kind": "agent",
+   "agent": "verify",
+   "mode": "worker",
+   "output": true,
+   "next": "g_vp09",
+   "project": "catalogue-panel-site",
+   "prompt": "Verify the design-system redesign build, phase 9 (Modal: the large callers). ..."
+  },
+  {
+   "id": "g_vp09",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.v_p09.json.pass}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "m_p09"
+    }
+   ],
+   "else": "fail_vp09"
+  },
+  {
+   "id": "fail_vp09",
+   "kind": "notify",
+   "message": "The design build stopped at phase 9, verification failed: {{steps.v_p09.json....",
+   "next": "halt"
+  },
+  {
+   "id": "m_p09",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_mp09",
+   "project": "catalogue-panel-site",
+   "prompt": "Advance the design-system integration branch after phase 9 passed verificatio..."
+  },
+  {
+   "id": "g_mp09",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.m_p09.json.merged}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "b_p10"
+    }
+   ],
+   "else": "fail_mp09"
+  },
+  {
+   "id": "fail_mp09",
+   "kind": "notify",
+   "message": "The design build stopped at phase 9: it passed verification but ds-build coul...",
+   "next": "halt"
+  },
+  {
+   "id": "b_p10",
+   "kind": "agent",
+   "agent": "standard",
+   "mode": "worker",
+   "output": true,
+   "next": "v_p10",
+   "project": "catalogue-panel-site",
+   "prompt": "Design-system redesign build: phase 10 (glass). The spec is /Users/alex/.vor..."
+  },
+  {
+   "id": "v_p10",
+   "kind": "agent",
+   "agent": "verify",
+   "mode": "worker",
+   "output": true,
+   "next": "g_vp10",
+   "project": "catalogue-panel-site",
+   "prompt": "Verify the design-system redesign build, phase 10 (glass). The spec is /Users..."
+  },
+  {
+   "id": "g_vp10",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.v_p10.json.pass}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "m_p10"
+    }
+   ],
+   "else": "fail_vp10"
+  },
+  {
+   "id": "fail_vp10",
+   "kind": "notify",
+   "message": "The design build stopped at phase 10, verification failed: {{steps.v_p10.json...",
+   "next": "halt"
+  },
+  {
+   "id": "m_p10",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_mp10",
+   "project": "catalogue-panel-site",
+   "prompt": "Advance the design-system integration branch after phase 10 passed verificati..."
+  },
+  {
+   "id": "g_mp10",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.m_p10.json.merged}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "b_p11"
+    }
+   ],
+   "else": "fail_mp10"
+  },
+  {
+   "id": "fail_mp10",
+   "kind": "notify",
+   "message": "The design build stopped at phase 10: it passed verification but ds-build cou...",
+   "next": "halt"
+  },
+  {
+   "id": "b_p11",
+   "kind": "agent",
+   "agent": "standard",
+   "mode": "worker",
+   "output": true,
+   "next": "v_p11",
+   "project": "catalogue-panel-site",
+   "prompt": "Design-system redesign build: phase 11 (Home contents). The spec is /Users/alex/..."
+  },
+  {
+   "id": "v_p11",
+   "kind": "agent",
+   "agent": "verify",
+   "mode": "worker",
+   "output": true,
+   "next": "g_vp11",
+   "project": "catalogue-panel-site",
+   "prompt": "Verify the design-system redesign build, phase 11 (Home contents). The spec i..."
+  },
+  {
+   "id": "g_vp11",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.v_p11.json.pass}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "m_p11"
+    }
+   ],
+   "else": "fail_vp11"
+  },
+  {
+   "id": "fail_vp11",
+   "kind": "notify",
+   "message": "The design build stopped at phase 11, verification failed: {{steps.v_p11.json...",
+   "next": "halt"
+  },
+  {
+   "id": "m_p11",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_mp11",
+   "project": "catalogue-panel-site",
+   "prompt": "Advance the design-system integration branch after phase 11 passed verificati..."
+  },
+  {
+   "id": "g_mp11",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.m_p11.json.merged}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "b_p12"
+    }
+   ],
+   "else": "fail_mp11"
+  },
+  {
+   "id": "fail_mp11",
+   "kind": "notify",
+   "message": "The design build stopped at phase 11: it passed verification but ds-build cou...",
+   "next": "halt"
+  },
+  {
+   "id": "b_p12",
+   "kind": "agent",
+   "agent": "standard",
+   "mode": "worker",
+   "output": true,
+   "next": "v_p12",
+   "project": "catalogue-panel-site",
+   "prompt": "Design-system redesign build: phase 12 (Tasks, Agents and Memory contents). T..."
+  },
+  {
+   "id": "v_p12",
+   "kind": "agent",
+   "agent": "verify",
+   "mode": "worker",
+   "output": true,
+   "next": "g_vp12",
+   "project": "catalogue-panel-site",
+   "prompt": "Verify the design-system redesign build, phase 12 (Tasks, Agents and Memory c..."
+  },
+  {
+   "id": "g_vp12",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.v_p12.json.pass}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "m_p12"
+    }
+   ],
+   "else": "fail_vp12"
+  },
+  {
+   "id": "fail_vp12",
+   "kind": "notify",
+   "message": "The design build stopped at phase 12, verification failed: {{steps.v_p12.json...",
+   "next": "halt"
+  },
+  {
+   "id": "m_p12",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_mp12",
+   "project": "catalogue-panel-site",
+   "prompt": "Advance the design-system integration branch after phase 12 passed verificati..."
+  },
+  {
+   "id": "g_mp12",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.m_p12.json.merged}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "b_p13"
+    }
+   ],
+   "else": "fail_mp12"
+  },
+  {
+   "id": "fail_mp12",
+   "kind": "notify",
+   "message": "The design build stopped at phase 12: it passed verification but ds-build cou...",
+   "next": "halt"
+  },
+  {
+   "id": "b_p13",
+   "kind": "agent",
+   "agent": "standard",
+   "mode": "worker",
+   "output": true,
+   "next": "v_p13",
+   "project": "catalogue-panel-site",
+   "prompt": "Design-system redesign build: phase 13 (Settings, Extensions, Work and the re..."
+  },
+  {
+   "id": "v_p13",
+   "kind": "agent",
+   "agent": "verify",
+   "mode": "worker",
+   "output": true,
+   "next": "g_vp13",
+   "project": "catalogue-panel-site",
+   "prompt": "Verify the design-system redesign build, phase 13 (Settings, Extensions, Work..."
+  },
+  {
+   "id": "g_vp13",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.v_p13.json.pass}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "m_p13"
+    }
+   ],
+   "else": "fail_vp13"
+  },
+  {
+   "id": "fail_vp13",
+   "kind": "notify",
+   "message": "The design build stopped at phase 13, verification failed: {{steps.v_p13.json...",
+   "next": "halt"
+  },
+  {
+   "id": "m_p13",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_mp13",
+   "project": "catalogue-panel-site",
+   "prompt": "Advance the design-system integration branch after phase 13 passed verificati..."
+  },
+  {
+   "id": "g_mp13",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.m_p13.json.merged}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "b_p14"
+    }
+   ],
+   "else": "fail_mp13"
+  },
+  {
+   "id": "fail_mp13",
+   "kind": "notify",
+   "message": "The design build stopped at phase 13: it passed verification but ds-build cou...",
+   "next": "halt"
+  },
+  {
+   "id": "b_p14",
+   "kind": "agent",
+   "agent": "standard",
+   "mode": "worker",
+   "output": true,
+   "next": "v_p14",
+   "project": "catalogue-panel-site",
+   "prompt": "Design-system redesign build: phase 14 (phone pass, cleanup and the rules). T..."
+  },
+  {
+   "id": "v_p14",
+   "kind": "agent",
+   "agent": "verify",
+   "mode": "worker",
+   "output": true,
+   "next": "g_vp14",
+   "project": "catalogue-panel-site",
+   "prompt": "Verify the design-system redesign build, phase 14 (phone pass, cleanup and th..."
+  },
+  {
+   "id": "g_vp14",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.v_p14.json.pass}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "m_p14"
+    }
+   ],
+   "else": "fail_vp14"
+  },
+  {
+   "id": "fail_vp14",
+   "kind": "notify",
+   "message": "The design build stopped at phase 14, verification failed: {{steps.v_p14.json...",
+   "next": "halt"
+  },
+  {
+   "id": "m_p14",
+   "kind": "agent",
+   "agent": "mechanical",
+   "mode": "worker",
+   "output": true,
+   "next": "g_mp14",
+   "project": "catalogue-panel-site",
+   "prompt": "Advance the design-system integration branch after phase 14 passed verificati..."
+  },
+  {
+   "id": "g_mp14",
+   "kind": "branch",
+   "cases": [
+    {
+     "when": {
+      "left": "{{steps.m_p14.json.merged}}",
+      "op": "is",
+      "right": "yes"
+     },
+     "next": "done"
+    }
+   ],
+   "else": "fail_mp14"
+  },
+  {
+   "id": "fail_mp14",
+   "kind": "notify",
+   "message": "The design build stopped at phase 14: it passed verification but ds-build cou...",
+   "next": "halt"
+  },
+  {
+   "id": "done",
+   "kind": "notify",
+   "message": "The design build finished phases 3 to 14. ds-build is verified and ready to m...",
+   "next": "halt"
+  },
+  {
+   "id": "halt",
+   "kind": "stop"
+  }
+ ]
+}

@@ -1,0 +1,448 @@
+{
+ "run_id": "fanout-three@1",
+ "status": "done",
+ "by": "voice",
+ "started_at": 1768796206.926977,
+ "finished_at": 1768796207.145633,
+ "duration_s": 0.219,
+ "steps_done": 8,
+ "steps_total": 8,
+ "current": [],
+ "reason": "shipped",
+ "reopened": 0,
+ "got_going": true,
+ "pause": "",
+ "slug": "fanout-three",
+ "timeline": [
+  {
+   "type": "event",
+   "event": "run_started",
+   "started_at": 1768796206.926977,
+   "ended_at": 1768796206.926977,
+   "text": "Started by voice",
+   "step": "",
+   "branch": ""
+  },
+  {
+   "type": "step",
+   "step": "plan",
+   "title": "",
+   "kind": "notify",
+   "agent": "",
+   "phase": "Plan",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768796206.927852,
+   "ended_at": 1768796206.928709,
+   "duration_s": 0.001,
+   "state": "ok",
+   "verdict": "splitting",
+   "tags": [],
+   "error": "",
+   "next_action": "",
+   "task": ""
+  },
+  {
+   "type": "fan",
+   "step": "plan",
+   "join": "join",
+   "started_at": 1768796206.928789,
+   "ended_at": 1768796207.142912,
+   "duration_s": 0.214,
+   "state": "joined",
+   "passed": [
+    "ba",
+    "bb",
+    "bc"
+   ],
+   "failed": [],
+   "lanes": [
+    {
+     "branch": "ba",
+     "state": "done",
+     "error": "",
+     "rows": [
+      {
+       "type": "step",
+       "step": "ba",
+       "title": "Build A",
+       "kind": "agent",
+       "agent": "builder",
+       "phase": "Build",
+       "branch": "ba",
+       "attempt": 1,
+       "started_at": 1768796206.929599,
+       "ended_at": 1768796207.0229352,
+       "duration_s": 0.093,
+       "state": "ok",
+       "verdict": "ba is in",
+       "tags": [
+        {
+         "key": "done",
+         "value": "yes"
+        }
+       ],
+       "error": "",
+       "next_action": "",
+       "task": "wf-fanout-three-ba-fanout-three@1768796206926"
+      },
+      {
+       "type": "event",
+       "event": "lock_taken",
+       "started_at": 1768796207.027274,
+       "ended_at": 1768796207.027274,
+       "text": "Took the merge:fx lock",
+       "step": "ma",
+       "branch": "ba",
+       "lock": "merge:fx"
+      },
+      {
+       "type": "step",
+       "step": "ma",
+       "title": "Merge A",
+       "kind": "agent",
+       "agent": "mechanical",
+       "phase": "",
+       "branch": "ba",
+       "attempt": 1,
+       "started_at": 1768796207.0278242,
+       "ended_at": 1768796207.087998,
+       "duration_s": 0.06,
+       "state": "ok",
+       "verdict": "ma is in",
+       "tags": [
+        {
+         "key": "done",
+         "value": "yes"
+        }
+       ],
+       "error": "",
+       "next_action": "",
+       "task": "wf-fanout-three-ma-fanout-three@1768796206926"
+      },
+      {
+       "type": "event",
+       "event": "lock_released",
+       "started_at": 1768796207.087915,
+       "ended_at": 1768796207.087915,
+       "text": "Let go of the merge:fx lock",
+       "step": "ma",
+       "branch": "ba",
+       "lock": "merge:fx"
+      },
+      {
+       "type": "event",
+       "event": "branch_finished",
+       "started_at": 1768796207.0880709,
+       "ended_at": 1768796207.0880709,
+       "text": "Branch ba: done",
+       "step": "",
+       "branch": "ba",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "branch": "bb",
+     "state": "done",
+     "error": "",
+     "rows": [
+      {
+       "type": "step",
+       "step": "bb",
+       "title": "Build B",
+       "kind": "agent",
+       "agent": "builder",
+       "phase": "Build",
+       "branch": "bb",
+       "attempt": 1,
+       "started_at": 1768796206.967018,
+       "ended_at": 1768796207.02641,
+       "duration_s": 0.059,
+       "state": "ok",
+       "verdict": "bb is in",
+       "tags": [
+        {
+         "key": "done",
+         "value": "yes"
+        }
+       ],
+       "error": "",
+       "next_action": "",
+       "task": "wf-fanout-three-bb-fanout-three@1768796206926"
+      },
+      {
+       "type": "event",
+       "event": "lock_waiting",
+       "started_at": 1768796207.028429,
+       "ended_at": 1768796207.028429,
+       "text": "Waiting for the merge:fx lock, held by fanout-three@1768796206926",
+       "step": "mb",
+       "branch": "bb",
+       "lock": "merge:fx"
+      },
+      {
+       "type": "event",
+       "event": "lock_taken",
+       "started_at": 1768796207.0891461,
+       "ended_at": 1768796207.0891461,
+       "text": "Took the merge:fx lock",
+       "step": "mb",
+       "branch": "bb",
+       "lock": "merge:fx"
+      },
+      {
+       "type": "step",
+       "step": "mb",
+       "title": "Merge B",
+       "kind": "agent",
+       "agent": "mechanical",
+       "phase": "",
+       "branch": "bb",
+       "attempt": 1,
+       "started_at": 1768796207.089872,
+       "ended_at": 1768796207.1418629,
+       "duration_s": 0.052,
+       "state": "ok",
+       "verdict": "mb is in",
+       "tags": [
+        {
+         "key": "done",
+         "value": "yes"
+        }
+       ],
+       "error": "",
+       "next_action": "",
+       "task": "wf-fanout-three-mb-fanout-three@1768796206926"
+      },
+      {
+       "type": "event",
+       "event": "lock_released",
+       "started_at": 1768796207.141771,
+       "ended_at": 1768796207.141771,
+       "text": "Let go of the merge:fx lock",
+       "step": "mb",
+       "branch": "bb",
+       "lock": "merge:fx"
+      },
+      {
+       "type": "event",
+       "event": "branch_finished",
+       "started_at": 1768796207.1419442,
+       "ended_at": 1768796207.1419442,
+       "text": "Branch bb: done",
+       "step": "",
+       "branch": "bb",
+       "status": "done"
+      }
+     ]
+    },
+    {
+     "branch": "bc",
+     "state": "done",
+     "error": "",
+     "rows": [
+      {
+       "type": "step",
+       "step": "bc",
+       "title": "Check C",
+       "kind": "notify",
+       "agent": "",
+       "phase": "",
+       "branch": "bc",
+       "attempt": 1,
+       "started_at": 1768796206.967881,
+       "ended_at": 1768796206.967975,
+       "duration_s": 0.0,
+       "state": "ok",
+       "verdict": "c needs nothing",
+       "tags": [],
+       "error": "",
+       "next_action": "",
+       "task": ""
+      },
+      {
+       "type": "event",
+       "event": "branch_finished",
+       "started_at": 1768796206.9680178,
+       "ended_at": 1768796206.9680178,
+       "text": "Branch bc: done",
+       "step": "",
+       "branch": "bc",
+       "status": "done"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "event",
+   "event": "fan_joined",
+   "started_at": 1768796207.142912,
+   "ended_at": 1768796207.142912,
+   "text": "All 3 branches passed \u2014 joined",
+   "step": "plan",
+   "branch": "",
+   "passed": [
+    "ba",
+    "bb",
+    "bc"
+   ],
+   "failed": []
+  },
+  {
+   "type": "step",
+   "step": "join",
+   "title": "Report",
+   "kind": "notify",
+   "agent": "",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768796207.143357,
+   "ended_at": 1768796207.143567,
+   "duration_s": 0.0,
+   "state": "ok",
+   "verdict": "all merged",
+   "tags": [],
+   "error": "",
+   "next_action": "",
+   "task": ""
+  },
+  {
+   "type": "step",
+   "step": "end",
+   "title": "",
+   "kind": "stop",
+   "agent": "",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768796207.14445,
+   "ended_at": 1768796207.145024,
+   "duration_s": 0.001,
+   "state": "ok",
+   "verdict": "",
+   "tags": [],
+   "error": "",
+   "next_action": "",
+   "task": ""
+  },
+  {
+   "type": "event",
+   "event": "run_finished",
+   "started_at": 1768796207.145633,
+   "ended_at": 1768796207.145633,
+   "text": "Done: shipped",
+   "step": "",
+   "branch": "",
+   "status": "done"
+  }
+ ],
+ "definition": {
+  "schema_version": 1,
+  "kind": "workflow",
+  "slug": "fanout-three",
+  "name": "fanout three",
+  "use_when": "a test",
+  "enabled": true,
+  "system": false,
+  "products": [],
+  "created": "2026-09-07T00:00:00Z",
+  "updated": "2026-09-07T00:00:00Z",
+  "description": "",
+  "inputs": [],
+  "outputs": [],
+  "vars": [],
+  "trigger": null,
+  "settings": {
+   "concurrency": {
+    "on_busy": "skip"
+   },
+   "on_error": {
+    "route": "notify-and-stop"
+   }
+  },
+  "start": "plan",
+  "steps": [
+   {
+    "id": "plan",
+    "kind": "notify",
+    "message": "splitting",
+    "phase": "Plan",
+    "next": [
+     "ba",
+     "bb",
+     "bc"
+    ]
+   },
+   {
+    "id": "ba",
+    "kind": "agent",
+    "output": true,
+    "agent": "builder",
+    "prompt": "build a",
+    "title": "Build A",
+    "phase": "Build",
+    "next": "ma"
+   },
+   {
+    "id": "ma",
+    "kind": "agent",
+    "output": true,
+    "agent": "mechanical",
+    "prompt": "merge a",
+    "title": "Merge A",
+    "lock": "merge:fx",
+    "next": "join"
+   },
+   {
+    "id": "bb",
+    "kind": "agent",
+    "output": true,
+    "agent": "builder",
+    "prompt": "build b",
+    "title": "Build B",
+    "phase": "Build",
+    "next": "mb"
+   },
+   {
+    "id": "mb",
+    "kind": "agent",
+    "output": true,
+    "agent": "mechanical",
+    "prompt": "merge b",
+    "title": "Merge B",
+    "lock": "merge:fx",
+    "next": "join"
+   },
+   {
+    "id": "bc",
+    "kind": "notify",
+    "message": "c needs nothing",
+    "title": "Check C",
+    "next": "join"
+   },
+   {
+    "id": "join",
+    "kind": "notify",
+    "message": "all merged",
+    "title": "Report",
+    "next": "end"
+   },
+   {
+    "id": "end",
+    "kind": "stop",
+    "status": "done",
+    "message": "shipped"
+   }
+  ],
+  "source": null,
+  "auto_update": "inherit",
+  "modified": null,
+  "update_available": false,
+  "updated_at": 1768796206.919829,
+  "last_used_at": 0.0
+ },
+ "older_version": false
+}

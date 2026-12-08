@@ -1,0 +1,22 @@
+{
+  "name": "dict-field-appears",
+  "note": "a level-1 field that was not there at all arrives whole",
+  "before": {
+    "mode": "normal"
+  },
+  "after": {
+    "mode": "normal",
+    "remote": {
+      "state": "open",
+      "capability": "audio"
+    }
+  },
+  "expected": {
+    "replace": {
+      "remote": {
+        "state": "open",
+        "capability": "audio"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "list-unmatched",
+  "note": "nothing of the old list survives in the new one, so no k leaves anything behind and the field is replaced",
+  "before": {
+    "queue": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  "after": {
+    "queue": [
+      "x",
+      "y"
+    ]
+  },
+  "expected": {
+    "replace": {
+      "queue": [
+        "x",
+        "y"
+      ]
+    }
+  }
+}

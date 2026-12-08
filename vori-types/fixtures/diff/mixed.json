@@ -1,0 +1,64 @@
+{
+  "name": "mixed",
+  "note": "one flush that touched four things at once \u2014 the sections are independent",
+  "before": {
+    "agents": {
+      "a": {
+        "n": 1
+      },
+      "b": {
+        "n": 2
+      }
+    },
+    "scratchpad": {
+      "open": false
+    },
+    "lines": [
+      "x"
+    ],
+    "note": "old"
+  },
+  "after": {
+    "agents": {
+      "a": {
+        "n": 9
+      }
+    },
+    "scratchpad": {
+      "open": true
+    },
+    "lines": [
+      "x",
+      "y"
+    ],
+    "note": "new"
+  },
+  "expected": {
+    "set": {
+      "agents": {
+        "a": {
+          "n": 9
+        }
+      },
+      "scratchpad": {
+        "open": true
+      }
+    },
+    "del": {
+      "agents": [
+        "b"
+      ]
+    },
+    "replace": {
+      "note": "new"
+    },
+    "list": {
+      "lines": {
+        "drop_head": 0,
+        "append": [
+          "y"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    // design-tokens.json is the one generated token list (design §3.6.5.1);
+    // the surface sandbox injects it into the iframe, and importing it beats
+    // a fifth hand-kept copy of the same names.
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "vori-types": ["../vori-types/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts", "vite-env.d.ts"]
+}

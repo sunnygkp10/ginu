@@ -1,0 +1,79 @@
+{
+ "runs": [
+  {
+   "run_id": "catalogue-rebuild@1768779846166",
+   "status": "failed",
+   "by": "voice",
+   "started_at": 1768779846.170871,
+   "finished_at": 1768779847.403994,
+   "duration_s": 1.233,
+   "steps_done": 0,
+   "steps_total": 22,
+   "current": [],
+   "reason": "Which repo should this go in?",
+   "reopened": 0,
+   "got_going": false,
+   "pause": ""
+  },
+  {
+   "run_id": "catalogue-rebuild@1768779882174",
+   "status": "failed",
+   "by": "voice",
+   "started_at": 1768779882.175189,
+   "finished_at": 1768779882.373706,
+   "duration_s": 0.199,
+   "steps_done": 0,
+   "steps_total": 22,
+   "current": [],
+   "reason": "Which repo for catalogue-panel-site? one or two, or https://github.com/example/sample",
+   "reopened": 0,
+   "got_going": false,
+   "pause": ""
+  },
+  {
+   "run_id": "catalogue-rebuild@1768779903816",
+   "status": "failed",
+   "by": "voice",
+   "started_at": 1768779903.81735,
+   "finished_at": 1768779904.028314,
+   "duration_s": 0.211,
+   "steps_done": 0,
+   "steps_total": 22,
+   "current": [],
+   "reason": "Which repo for catalogue-panel-site? one or two, or https://github.com/example/sample",
+   "reopened": 0,
+   "got_going": false,
+   "pause": ""
+  },
+  {
+   "run_id": "catalogue-rebuild@1768780036791",
+   "status": "cancelled",
+   "by": "voice",
+   "started_at": 1768780036.793427,
+   "finished_at": 1768780271.071038,
+   "duration_s": 234.278,
+   "steps_done": 0,
+   "steps_total": 22,
+   "current": [],
+   "reason": "cancelled",
+   "reopened": 0,
+   "got_going": true,
+   "pause": ""
+  },
+  {
+   "run_id": "catalogue-rebuild@1768780276277",
+   "status": "done",
+   "by": "voice",
+   "started_at": 1768780276.2787352,
+   "finished_at": 1768784904.952302,
+   "duration_s": 4628.674,
+   "steps_done": 14,
+   "steps_total": 22,
+   "current": [],
+   "reason": "",
+   "reopened": 0,
+   "got_going": true,
+   "pause": ""
+  }
+ ]
+}

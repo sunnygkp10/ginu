@@ -1,0 +1,34 @@
+/* SignInDoors and EmailSignIn mount on two screens (Profile and
+   Connections), each with its own scoped stylesheet, so the handful of
+   rules they need travel with the component instead of depending on
+   whichever screen happens to be hosting it. Where these selectors overlap
+   profile.css's (`.profile-actions`,
+   `.profile-add-email-form`, `.profile-feedback`), the two declarations are
+   identical and harmlessly redundant on the Profile screen, which loads
+   both. */
+.profile-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.profile-add-email-form { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-sm); width: 100%; }
+.profile-email-signin { display: flex; flex-direction: column; gap: var(--space-sm); width: 100%; }
+.profile-feedback { padding-top: var(--space-md); }
+
+/* The sign-in doors: a two-column grid of equal-height buttons with the logo
+   at a fixed inset, so logos line up down each column. It collapses to one
+   column at the 420px container width the other settings screens narrow at,
+   and is its own container because the doors sit beside a label column on
+   wide screens, so the screen's width says little about their room. The open
+   email panel spans the row. Brand colours arrive inline from
+   themes/providerBrand (a provider's guidelines, not a theme token); the
+   email door has none and takes the theme's own ink. */
+.signin-doors { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(44px, auto); gap: var(--space-sm); width: 100%; max-width: 480px; }
+.signin-doors > .profile-email-signin { grid-column: 1 / -1; grid-row: auto; }
+.signin-door { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: var(--space-md); width: 100%; min-height: 44px; padding: var(--space-sm) var(--space-lg); border: 1px solid var(--line); border-radius: var(--radius-control); transition: opacity var(--dur-micro) var(--ease-enter), background-color var(--dur-micro) var(--ease-enter); }
+.signin-door > .vori-button-label { display: inline-flex; align-items: center; gap: var(--space-md); }
+.signin-door svg { flex-shrink: 0; }
+.signin-door:disabled { cursor: not-allowed; opacity: var(--disabled-opacity); }
+.signin-door-email { background: var(--bg); color: var(--fg); border-color: var(--fg-muted); }
+@media (hover: hover) {
+  .signin-door:hover:not(:disabled) { opacity: .88; }
+  .signin-door-email:hover:not(:disabled) { opacity: 1; background: var(--bg-hover); }
+}
+@container (max-width: 420px) { .signin-doors { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .signin-door { transition: none !important; } }

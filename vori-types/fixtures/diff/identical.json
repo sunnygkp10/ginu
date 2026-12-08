@@ -1,0 +1,19 @@
+{
+  "name": "identical",
+  "note": "vitals rewriting the same numbers: the version moved, the content did not, and nothing at all goes on the wire",
+  "before": {
+    "mode": "normal",
+    "cpu_pct": 12.5,
+    "vault": {
+      "ok": true
+    }
+  },
+  "after": {
+    "mode": "normal",
+    "cpu_pct": 12.5,
+    "vault": {
+      "ok": true
+    }
+  },
+  "expected": null
+}

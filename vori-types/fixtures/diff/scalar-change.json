@@ -1,0 +1,19 @@
+{
+  "name": "scalar-change",
+  "note": "session.activity \u2014 the most frequent patch there is, ~100 bytes after this",
+  "before": {
+    "mode": "normal",
+    "activity": "listening",
+    "turn_count": 3
+  },
+  "after": {
+    "mode": "normal",
+    "activity": "thinking",
+    "turn_count": 3
+  },
+  "expected": {
+    "replace": {
+      "activity": "thinking"
+    }
+  }
+}

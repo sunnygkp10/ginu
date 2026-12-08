@@ -1,0 +1,267 @@
+/* The page kit's base stylesheet — see kitCss.ts for what it is and the
+ * rules it keeps. Plain CSS, injected into the page frame as text. */
+html, body { margin: 0; padding: 0; }
+body {
+  background: transparent;
+  color: var(--doc-ink);
+  font-family: var(--font-prose);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+article {
+  box-sizing: border-box;
+  max-width: calc(var(--fs-body) * 46);
+  margin-inline: auto;
+  padding: 0 var(--space-xs) var(--space-3xl);
+  counter-reset: kit-section;
+}
+*, *::before, *::after { box-sizing: border-box; }
+img, svg, video { max-width: 100%; height: auto; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--doc-heading);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  margin: var(--space-xl) 0 var(--space-sm);
+}
+h1 { font-size: var(--fs-display); }
+h2 { font-size: var(--fs-heading); }
+h3 { font-size: var(--fs-subhead); }
+h4 { font-size: var(--fs-body); }
+
+article > section {
+  counter-increment: kit-section;
+  border-top: 1px solid var(--doc-rule);
+  margin-top: var(--space-3xl);
+  padding-top: var(--space-lg);
+}
+article > section:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+article > section > h2 { margin-top: 0; }
+article > section > h2::before {
+  content: counter(kit-section, decimal-leading-zero);
+  display: block;
+  margin-bottom: var(--space-2xs);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  color: var(--doc-label);
+}
+
+p, li { color: var(--doc-ink); }
+p { margin: 0 0 var(--space-md); }
+ul, ol { margin: 0 0 var(--space-md); padding-left: var(--space-xl); }
+li + li { margin-top: var(--space-2xs); }
+small, .kit-muted { color: var(--doc-ink-muted); }
+hr { border: 0; border-top: 1px solid var(--doc-rule); margin: var(--space-xl) 0; }
+a, area { pointer-events: none; color: var(--doc-link); }
+
+code, kbd, samp {
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+}
+:not(pre) > code {
+  background: var(--doc-code-bg);
+  border: 1px solid var(--doc-rule);
+  border-radius: var(--radius-control);
+  padding: 0 var(--space-3xs);
+}
+.kit-code, pre {
+  display: block;
+  margin: 0 0 var(--space-md);
+  padding: var(--space-md);
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  background: var(--doc-code-bg);
+  border: 1px solid var(--doc-rule);
+  border-radius: var(--radius-surface);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  line-height: 1.55;
+  color: var(--doc-ink);
+}
+.kit-code code, pre code { background: transparent; border: 0; padding: 0; }
+
+.kit-card {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--doc-rule);
+  border-radius: var(--radius-surface);
+}
+.kit-card > :first-child { margin-top: 0; }
+.kit-card > :last-child { margin-bottom: 0; }
+.kit-card > h3 { font-size: var(--fs-subhead); }
+
+.kit-risk-high, .kit-risk-medium, .kit-risk-low { border-left-color: var(--doc-heading); }
+.kit-risk-high { border-left-width: var(--space-2xs); }
+.kit-risk-medium { border-left-width: var(--space-3xs); }
+.kit-risk-low { border-left-style: dashed; }
+.kit-risk-high::before, .kit-risk-medium::before, .kit-risk-low::before {
+  display: block;
+  margin-bottom: var(--space-2xs);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  color: var(--doc-label);
+}
+.kit-risk-high::before { content: "HIGH RISK"; }
+.kit-risk-medium::before { content: "MEDIUM RISK"; }
+.kit-risk-low::before { content: "LOW RISK"; }
+
+.kit-callout {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-left: var(--space-2xs) solid var(--doc-quote-bar);
+  background: var(--doc-quote-tint);
+  border-radius: 0 var(--radius-surface) var(--radius-surface) 0;
+}
+.kit-callout > :last-child { margin-bottom: 0; }
+
+.kit-figure { margin: 0 0 var(--space-md); }
+.kit-figure figcaption, .kit-figure .kit-caption {
+  margin-top: var(--space-xs);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  color: var(--doc-ink-muted);
+}
+
+.kit-before-after {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-md);
+  margin: 0 0 var(--space-md);
+}
+.kit-before-after > * { min-width: 0; }
+
+table { width: 100%; border-collapse: collapse; margin: 0 0 var(--space-md); }
+th {
+  text-align: left;
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  color: var(--doc-label);
+  border-bottom: 1px solid var(--doc-rule);
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) 0;
+}
+td {
+  border-bottom: 1px solid var(--doc-rule);
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) 0;
+  vertical-align: top;
+}
+
+@media (max-width: 560px) {
+  article { padding-inline: 0; }
+  .kit-before-after { grid-template-columns: minmax(0, 1fr); }
+  .kit-card, .kit-callout { padding: var(--space-sm) var(--space-md); }
+}
+
+/* The voice's highlight (design §6.4): the anchor the explanation is on
+ * carries data-state="current". Drawn as a soft fill with a bar, on a layer
+ * behind the anchor's own content, and faded with opacity only — the one
+ * property the page motion rule lets a highlight move. The section holding
+ * a current card carries no state, so only the card lights. */
+article > section, [data-anchor] { position: relative; isolation: isolate; }
+article > section::after, [data-anchor]::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--space-xs) * -1);
+  z-index: -1;
+  border-left: var(--space-3xs) solid var(--doc-quote-bar);
+  border-radius: var(--radius-surface);
+  background: var(--doc-quote-tint);
+  opacity: 0;
+  pointer-events: none;
+}
+article > section[data-state="current"]::after,
+[data-anchor][data-state="current"]::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  article > section::after, [data-anchor]::after {
+    transition: opacity var(--dur-exit) var(--ease-enter);
+  }
+  article > section[data-state="current"]::after,
+  [data-anchor][data-state="current"]::after {
+    transition: opacity var(--dur-enter) var(--ease-enter);
+  }
+}
+
+/* Pointed at (design §6.5): the anchor the user tapped or selected in, until
+ * Ginu's next reply. An outline, so it never reads as the voice's tint. */
+[data-pointed] {
+  outline: var(--space-3xs) dashed var(--doc-heading);
+  outline-offset: var(--space-3xs);
+  border-radius: var(--radius-surface);
+}
+
+/* SLIDE MODE (an explainer's default; `data-layout="scroll"` opts out). The
+ * kit script marks the article `data-slides` only once it is running, so a
+ * frame whose kit never started shows every section, never a blank page.
+ * One section is on at a time: `data-active`. Its page animations are
+ * scoped under it, so they play as the slide enters, and again on every
+ * return. The section it replaces carries `data-leaving` for one exit,
+ * faster than the enter, then goes. Numbers come from `data-n` because a
+ * hidden section does not count. Text before the first section (the title)
+ * belongs to slide one. */
+article[data-slides] { position: relative; }
+body[data-kit-slides] { min-height: 100vh; display: flex; flex-direction: column; }
+body[data-kit-slides] > article { flex: 1 0 auto; width: 100%; }
+body[data-kit-slides] > .kit-nav { width: 100%; }
+article[data-slides] > section {
+  border-top: 0; margin-top: 0; padding-top: 0;
+}
+article[data-slides] > section > h2::before { content: attr(data-n); }
+article[data-slides] > section:not([data-active]):not([data-leaving]) { display: none; }
+article[data-slides]:not([data-slide="1"]) > :not(section) { display: none; }
+article[data-slides] > section::after { display: none; }
+article[data-slides] > section[data-leaving] {
+  position: absolute; top: 0; left: 0; right: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes kit-slide-in {
+    from { opacity: 0; transform: translateY(var(--space-md)); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes kit-slide-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  article[data-slides] > section[data-active] {
+    animation: kit-slide-in var(--dur-enter) var(--ease-enter) both;
+  }
+  article[data-slides] > section[data-leaving] {
+    animation: kit-slide-out var(--dur-exit) var(--ease-enter) both;
+  }
+}
+
+.kit-nav {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  max-width: calc(var(--fs-body) * 46);
+  margin-inline: auto;
+  padding: var(--space-sm) var(--space-xs);
+  background: var(--doc-card);
+  border-top: 1px solid var(--doc-rule);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  color: var(--doc-ink-muted);
+}
+.kit-nav-count { letter-spacing: 0.08em; text-align: center; flex: 1; }
+.kit-nav button {
+  font: inherit;
+  letter-spacing: 0.08em;
+  color: var(--doc-heading);
+  background: transparent;
+  border: 1px solid var(--doc-rule);
+  border-radius: var(--radius-control);
+  padding: var(--space-xs) var(--space-md);
+  cursor: pointer;
+}
+.kit-nav button:disabled { color: var(--doc-ink-muted); cursor: default; border-style: dashed; }
+.kit-nav button:focus-visible { outline: var(--space-3xs) solid var(--doc-heading); outline-offset: var(--space-3xs); }

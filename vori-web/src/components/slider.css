@@ -1,0 +1,51 @@
+/* The shared Slider (components/Slider.tsx): a native range input, drawn once.
+   Track in --line, filled part in the accent, thumb in --accent-fill with the
+   global focus ring. Sizes are spacing tokens; motion is the micro token. */
+.vori-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: var(--space-3xl);
+  background: transparent;
+  cursor: pointer;
+  --fill: 0%;
+}
+.vori-slider:disabled { opacity: var(--disabled-opacity); cursor: default; }
+.vori-slider::-webkit-slider-runnable-track {
+  height: var(--space-2xs);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to right, var(--accent-fill) var(--fill), var(--line) var(--fill));
+}
+.vori-slider::-moz-range-track {
+  height: var(--space-2xs);
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+.vori-slider::-moz-range-progress {
+  height: var(--space-2xs);
+  border-radius: var(--radius-pill);
+  background: var(--accent-fill);
+}
+.vori-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--space-xl);
+  height: var(--space-xl);
+  margin-top: calc((var(--space-2xs) - var(--space-xl)) / 2);
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--accent-fill);
+  background: var(--bg);
+  transition: transform var(--dur-micro) var(--ease-enter);
+}
+.vori-slider::-moz-range-thumb {
+  width: var(--space-xl);
+  height: var(--space-xl);
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--accent-fill);
+  background: var(--bg);
+  transition: transform var(--dur-micro) var(--ease-enter);
+}
+@media (hover: hover) {
+  .vori-slider:hover::-webkit-slider-thumb { transform: scale(1.12); }
+  .vori-slider:hover::-moz-range-thumb { transform: scale(1.12); }
+}

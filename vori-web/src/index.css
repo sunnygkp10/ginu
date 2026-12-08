@@ -1,0 +1,1319 @@
+/* the two bases (dark.css also carries :root), the VS Code mapping (not a
+ * selectable theme), then the beta tag */
+@import './themes/dark.css';
+@import './themes/light.css';
+@import './themes/vscode.css';
+@import './themes/beta.css';
+@import './glass.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Reduced motion, the person's override (Settings > Appearance > Motion).
+ * `data-motion="reduce"` is written on the root by the view store. It does for
+ * "always reduce" what the OS media queries below do for "follow the system":
+ * no animation, no transition. Absent (the default), the OS decides. */
+[data-motion='reduce'] *,
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* TAP TARGETS (mobile-view R6). 44×44 is the finger-sized minimum: the
+ * phone audit's own yardstick, and what the tab items and the board's
+ * run/check buttons already measure. This class adds hit area and
+ * nothing else — a 44×44 pseudo-element centred on the control, so the
+ * glyph inside keeps its size and the control keeps its layout box and
+ * its place beside its neighbours; only what a finger can land on grows.
+ * Shared, applied per control (InfoIcon first, then the audit's five). */
+.vori-tap-min {
+  position: relative;
+}
+.vori-tap-min::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+/* Text-field fill follows the surface level. A field is the
+ * surface it sits on, outlined by --control-edge, so in Dark it is no longer a
+ * pitch hole cut in a grey sheet. (A lift toward the ink was tried and breaks
+ * the 3:1 outline on raised and overlay.) --field-ground names the surface;
+ * --field-fill is declared on the same element so a nested Sheet re-derives
+ * it. Outside any Sheet the ground is the base. The --control-edge outline
+ * stays and is tested at 3:1 on the fill (themes/palettes.test.ts). */
+:root,
+[data-theme],
+[data-sheet] {
+  --field-fill: var(--field-ground, var(--bg));
+}
+[data-sheet='sheet'] { --field-ground: var(--bg-sheet); }
+[data-sheet='raised'] { --field-ground: var(--bg-raised); }
+[data-sheet='overlay'] { --field-ground: var(--bg-overlay); }
+[data-sheet='well'] { --field-ground: var(--bg-sunken); }
+
+/* Derived tokens (refinement pass §3) — defined once off the
+ * theme variables, so every theme gets them for free.
+ *
+ * `:root, [data-theme]`, not `:root` alone: a custom property's var()
+ * references resolve on the element that DECLARES it, so a token derived at
+ * :root has already been substituted with the ambient theme's colours before
+ * it inherits down into a nested scope (the scratchpad's paper). Declaring
+ * the derived ones on every theme scope as well makes any scope re-derive
+ * them against its own palette — and a future derived token only has to be
+ * added here, not copied into the scope that needs it (`--ide` was missing
+ * from the hand-kept copy and read dark inside paper). */
+:root,
+[data-theme] {
+  /* one step toward raised: the sanctioned hover surface */
+  --bg-hover: color-mix(in srgb, var(--bg) 55%, var(--bg-raised));
+  /* the same step, taken FROM raised (mobile chrome): the top
+   * bar and nav sit on --bg-raised now, and --bg-hover is darker than
+   * that surface by a hair — measured 1.2:1 on void, invisible. A hover
+   * on chrome goes one step further up the same ramp, toward --line,
+   * exactly as --bg-hover goes from --bg toward --bg-raised. Derived,
+   * never a literal, so every theme gets it. */
+  --bg-hover-raised: color-mix(in srgb, var(--bg-raised) 50%, var(--line));
+  /* VS Code's own colour (design §5): the kind a node or satellite is,
+   * read at a glance, while state is carried by fill. Derived from two
+   * state colours so every theme gets one with no literal; teal-blue sits
+   * between the running lane's blue and the listening green without being
+   * either. */
+  --ide: color-mix(in srgb, var(--thinking) 50%, var(--listening));
+  /* Selection and keyboard focus share the theme accent, not a voice state. */
+  --border-focus: var(--accent);
+}
+:root {
+  /* SPACE (frontend-arch §5.5.4): the only padding, margin and gap lengths
+   * that exist. Nine steps; 6px is kept as a real step because it is used
+   * more than 16px. Widths, heights and insets are sizing, not spacing. */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 6px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+  /* not a step: the floating voice bar's height, published by VoiceBar while it is docked */
+  --space-voice-bar: 0px;
+  /* motion (§4.1): built-in easings are too weak */
+  --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+  /* durations (formalised by the surface brief): the
+   * only four numbers a component may use — exits faster than enters */
+  --dur-enter: 220ms;
+  --dur-exit: 150ms;
+  --dur-swap: 140ms;
+  --dur-micro: 120ms;
+  /* the mobile sheet's pair (surface brief §2: a sheet is opaque, so it
+   * moves a little longer and never fades) */
+  --dur-sheet-enter: 240ms;
+  --dur-sheet-exit: 170ms;
+  /* the mark's travel, centre → right, once per session (home brief §3):
+   * the product's one expressive motion, a named exception to the
+   * standard durations */
+  --dur-arrive: 400ms;
+  /* METERS (the halo on the living mark; the plinth is the older sibling):
+   * a meter follows a live signal, it does not transition between states,
+   * so it needs a time constant, not a duration. Attack is quick — a
+   * syllable must land — and the release is deliberately the SLOWER of
+   * the two, the one place the app's exit-faster rule runs backwards: a
+   * meter that snaps shut reads as flicker, one that lets go reads as
+   * sound. Numbers are the 95%-settle time. The swell is the period of
+   * the thinking breath: slow enough to be a mood, not a pulse. */
+  --dur-meter-attack: 180ms;
+  --dur-meter-release: 700ms;
+  --dur-meter-swell: 3200ms;
+
+  /* TYPE (the typographic system) ------------------------------
+   * ONE base and ONE ratio. Every role below is derived from them, so the
+   * proportions between roles are a property of the scale rather than a
+   * list of numbers somebody picked — change the ratio and the whole ramp
+   * re-derives, change the scale and every role moves together while the
+   * proportions hold exactly. That last part is the point: a zoom
+   * preference sets --type-scale and nothing else.
+   *
+   * The base is 13px because that is what the conversation transcript
+   * already renders at, measured on the live page, and the conversation is
+   * the app's main reading surface.
+   * It is the anchor, not a guess: body type is defined as "the size the
+   * transcript is", and every other role is derived outward from it.
+   *
+   * --type-scale must NOT be moved to `html { font-size }`. Tailwind's
+   * spacing scale is rem-based, so scaling the root would drag every
+   * margin, gap and padding along with the text. Type scales; layout does
+   * not.
+   *
+   * Steps are base × ratio^n. The six roles sit on n = -1, 0, 1, 3, 5, 7:
+   * the UI band (label · body · subhead) takes consecutive steps because
+   * those three have to sit close together, and the heading band takes
+   * every second step, because one 1.125 step is invisible once type is
+   * large enough to be a heading. */
+  --type-scale: 1;
+  --type-ratio: 1.125;
+  --type-base: calc(13px * var(--type-scale));
+
+  /* n=-1 · 11.56px — the only step below body, and uppercase-only. Tracked
+   * caps have no descenders and a cap-height of 0.70em, so this renders
+   * 8.1px tall against body's 6.8px x-height: it reads as large as body
+   * despite the smaller number. Lowercase text never uses it. */
+  --fs-label: calc(var(--type-base) / var(--type-ratio));
+  /* n=0 · 13px — THE ANCHOR. Every sentence and every control: prose,
+   * descriptions, help text, the transcript, buttons, rows, inputs, code,
+   * metadata. The floor for running text — nothing you read a sentence of
+   * renders smaller than this. */
+  --fs-body: var(--type-base);
+  /* n=1 · 14.63px — the heading of a card, row or item inside a surface */
+  --fs-subhead: calc(var(--type-base) * var(--type-ratio));
+  /* n=3 · 18.51px — a section heading inside a long-form page */
+  --fs-heading: calc(var(--fs-subhead) * var(--type-ratio) * var(--type-ratio));
+  /* n=5 · 23.43px — the heading of a whole surface or page */
+  --fs-title: calc(var(--fs-heading) * var(--type-ratio) * var(--type-ratio));
+  /* n=7 · 29.66px — the mark, the hero; one per screen at most */
+  --fs-display: calc(var(--fs-title) * var(--type-ratio) * var(--type-ratio));
+}
+
+/* Long-form reading surfaces — .doc-prose (scratchpad markdown, onboarding
+ * and settings disclosure text). Same ratio, same six roles, a larger base.
+ * 13px is the right size for chrome you glance at and
+ * too small for a page you sit and read; this is the one place that trade
+ * goes the other way.
+ *
+ * The whole ramp is re-declared rather than just --type-base, and that is
+ * not redundancy. A custom property's var() references resolve on the
+ * element that DECLARES it, so :root's `--fs-body: var(--type-base)` has
+ * already computed to 13px before it inherits down here — overriding
+ * --type-base (or --type-scale) alone would change nothing. Re-deriving the
+ * roles in this scope is what actually moves them.
+ *
+ * --type-scale is still respected, so a zoom preference multiplies this
+ * surface exactly like every other. When .doc-prose is inside a .vori-pad-zoom
+ * wrapper (scratchpad markdown), --pad-zoom is folded in here to make the zoom
+ * work; the `, 1` default preserves the base size when used outside the
+ * scratchpad, where no --pad-zoom is set. */
+.doc-prose {
+  --type-base: calc(15.5px * var(--type-scale) * var(--pad-zoom, 1));
+  --fs-label: calc(var(--type-base) / var(--type-ratio));
+  --fs-body: var(--type-base);
+  --fs-subhead: calc(var(--type-base) * var(--type-ratio));
+  --fs-heading: calc(var(--fs-subhead) * var(--type-ratio) * var(--type-ratio));
+  --fs-title: calc(var(--fs-heading) * var(--type-ratio) * var(--type-ratio));
+  --fs-display: calc(var(--fs-title) * var(--type-ratio) * var(--type-ratio));
+  font-size: var(--fs-body);
+  line-height: 1.65;
+}
+
+/* LEGACY DOCUMENT FACES. Kept only for recorded pages (pages/kit.css,
+ * Captions, StepList, Player). The scratchpad does not use them: it is on the
+ * app faces and the Light/Dark sheet like everything else. */
+:root {
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-prose: Charter, 'Bitstream Charter', Cambria, Georgia, serif;
+  --font-label: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+/* .pad-doc sets no font-family: the pad inherits the app faces (Lexend, and
+ * IBM Plex Mono through font-mono for real code). The tokens above stay only
+ * for recorded pages (pages/kit.css and friends). */
+/* a small label: the document label colour, in the app face */
+.pad-doc .pad-label,
+.pad-doc .doc-kicker { color: var(--doc-label); }
+
+/* DOCUMENT TOKENS: the colour contract for anything that reads as a document
+ * (the scratchpad's pushed markdown, panels and review docs today; the
+ * explainer / page kit next). Generic names on purpose, no `pad-`: a surface
+ * opts in by wearing `.doc-scope` (the pad's `.pad-doc` is one) and then uses
+ * ONLY these for colour. Defined once, here, and derived from the ACTIVE
+ * theme's own tokens, so every theme gives the document its own character
+ * with no per-theme rule and no literal colour.
+ *
+ *   --doc-card        the paper: the sheet the document sits on (--bg-sheet),
+ *                     white in Light, near-black in Dark.
+ *   --doc-ink         body prose. Neutral: the theme's --fg, never tinted.
+ *   --doc-ink-muted   secondary text, captions, table cells' quiet text.
+ *   --doc-heading     h1/h2/h3: plain ink (--fg), never the accent.
+ *   --doc-label       small uppercase kickers, table headers, code-block
+ *                     language labels. Muted ink (--fg-muted).
+ *   --doc-link        links: the theme's accent at a legible shade;
+ *                     underlined by the renderer.
+ *   --doc-rule        1px dividers: h2 top rule, table row rules, card edge.
+ *   --doc-quote-bar   the blockquote's left bar.
+ *   --doc-quote-tint  the blockquote's soft fill (the bar colour, faint).
+ *   --doc-code-bg     inline code and code-block fill.
+ *
+ * LEGIBILITY IS BAKED INTO THE DERIVATION. The coloured text tokens start
+ * from the theme's --accent-text and are pushed to a lightness that clears
+ * WCAG AA on the card whatever the theme's hue: in a light theme no lighter
+ * than L 0.46 (>= 4.5:1 on white, so labels and links pass as well as large
+ * headings), in a dark theme no darker than L 0.76 (>= 4.5:1 on near-black).
+ * Hue and chroma are kept, only lightness is bounded. A browser without
+ * relative-colour syntax never sees that line and the tokens stay at the
+ * fallback: plain ink. */
+.doc-scope,
+.pad-doc {
+  --doc-card: var(--bg-sheet);
+  --doc-ink: var(--fg);
+  --doc-ink-muted: var(--fg-muted);
+  --doc-heading: var(--fg);
+  --doc-label: var(--fg-muted);
+  --doc-link: var(--fg);
+  --doc-rule: var(--line);
+  --doc-quote-bar: var(--line);
+  --doc-quote-tint: var(--bg-sunken);
+  --doc-code-bg: var(--bg-sunken);
+}
+@supports (color: oklch(from red l c h)) {
+  .doc-scope,
+  .pad-doc {
+    /* the shade: accent-text's hue, lightness bounded for AA on the card.
+     * s is 1 when accent-text is a light colour (a dark theme), else 0. */
+    --doc-tint: oklch(from var(--accent-text)
+      calc(clamp(0, (l - 0.6) * 1000, 1) * max(l, 0.76) + (1 - clamp(0, (l - 0.6) * 1000, 1)) * min(l, 0.46))
+      c h);
+    /* headings and labels stay ink (--fg, --fg-muted): the accent means
+     * selected, focused, a link or your side, and a heading is none of them. */
+    --doc-link: var(--doc-tint);
+    --doc-quote-bar: var(--doc-tint);
+    --doc-quote-tint: color-mix(in srgb, var(--doc-tint) 9%, transparent);
+    --doc-code-bg: color-mix(in srgb, var(--doc-ink) 5%, transparent);
+  }
+}
+
+/* RHYTHM. Prose breathes (1.7); headings sit tight (1.2) and carry the
+ * space ABOVE them: an h2 has a step more room before it than after. */
+.pad-doc .doc-measure { line-height: 1.7; }
+.pad-doc [data-h] { line-height: 1.2; color: var(--doc-heading); }
+.pad-doc [data-h='1'] { margin-bottom: var(--space-xs); }
+.pad-doc [data-h='2'] { margin-top: var(--space-3xl); margin-bottom: calc(var(--space-2xs) * -1); }
+.pad-doc [data-h='2']:first-child { margin-top: 0; }
+.pad-doc [data-h='2'], .pad-doc [data-h='3'] { border-top-color: var(--doc-rule); }
+.pad-doc .doc-blocks p, .pad-doc .doc-blocks li { color: var(--doc-ink); }
+.pad-doc .doc-blocks a { color: var(--doc-link); text-decoration-color: color-mix(in srgb, var(--doc-link) 45%, transparent); }
+.pad-doc .doc-blocks a:hover { text-decoration-color: var(--doc-link); }
+.pad-doc .doc-blocks hr { border-color: var(--doc-rule); }
+.pad-doc .doc-blocks code:not(pre code) { background: var(--doc-code-bg); border-color: var(--doc-rule); }
+.pad-doc .doc-blocks pre { background: var(--doc-code-bg); border-color: var(--doc-rule); }
+.pad-doc .doc-blocks blockquote {
+  border-left: var(--space-2xs) solid var(--doc-quote-bar);
+  background: var(--doc-quote-tint);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: 0 var(--radius-surface) var(--radius-surface) 0;
+}
+.pad-doc .doc-blocks blockquote > * + * { margin-top: var(--space-sm); }
+.pad-doc .doc-blocks th { border-bottom: 1px solid var(--doc-rule); color: var(--doc-label); }
+.pad-doc .doc-blocks td { border-bottom-color: var(--doc-rule); }
+.pad-doc .doc-blocks .doc-table, .pad-doc .doc-blocks .doc-fence { border-color: var(--doc-rule); }
+.pad-doc .doc-blocks .doc-fence-head { border-bottom: 1px solid var(--doc-rule); }
+
+/* ONE column on the scratchpad's documents. Prose, code fences, tables and
+ * diagrams all share the width of `.doc-measure`, so nothing sticks out past
+ * the text and every block has the same left and right edge. Capped in the
+ * BODY's own units (`ch` follows the element's own font, so a heading capped
+ * in ch would come out wider than the paragraph under it): 46 body-sizes is
+ * about 90 characters, wide enough for a table or a code line to breathe,
+ * and centred when the pane is wider (full screen). Opt-in, not part of
+ * .doc-prose: onboarding and settings text sit in columns of their own. */
+.doc-measure {
+  line-height: 1.55;
+  margin-inline: auto;
+  max-width: calc(var(--fs-body) * 46);
+}
+
+/* THE PAD CARD: a solid document sheet (--doc-card), no glass, no ground behind it. */
+.pad-card.pad-card { /* doubled so it outranks Card's bg-raised utility */
+  background-color: var(--doc-card);
+}
+
+/* scratchpad reading controls (padread) ------------------------------------
+ * LIGHT MODE: theming already scopes below :root — every theme file targets
+ * `[data-theme='X']`, an attribute selector that matches whichever element
+ * carries it, not just the root. So a wrapper that sets `data-theme="light-iris"`
+ * on itself (PadScope, padEngage.tsx) picks up the Light base's whole palette for
+ * free, inherited down through its subtree, with the rest of the app
+ * untouched above it. The derived tokens re-derive inside it because they are
+ * declared on `[data-theme]` too (the derived-tokens block above). */
+
+/* Secondary navigation is app chrome, never a document's reading scale.
+ * Names and descriptions are language: both use body, with weight and ink
+ * distinguishing the destination from the explanation. */
+.secondary-nav-label { font-family: Lexend, system-ui, sans-serif; font-weight: 500; }
+.secondary-nav-description { font-family: Lexend, system-ui, sans-serif; font-weight: 400; }
+
+/* ZOOM: the same re-derivation .doc-prose uses, scoped to the scratchpad's
+ * content instead of swapping the base. --pad-zoom is a plain multiplier
+ * (1 = unchanged) set inline by the zoom control, folded into --type-base
+ * alongside --type-scale rather than into --type-scale itself: a custom
+ * property that reads its OWN name inside its OWN declaration is a cycle
+ * per spec — verified live, it computes to nothing, not to the inherited
+ * value — which is exactly the trap `--type-base: calc(var(--type-base)
+ * * ...)` would have been. Reading --type-scale (a different property) is
+ * fine, so this still composes with a future global zoom preference: that
+ * preference moves --type-scale, this multiplies whatever it lands on. */
+.vori-pad-zoom {
+  --type-base: calc(13px * var(--type-scale) * var(--pad-zoom, 1));
+  --fs-label: calc(var(--type-base) / var(--type-ratio));
+  --fs-body: var(--type-base);
+  --fs-subhead: calc(var(--type-base) * var(--type-ratio));
+  --fs-heading: calc(var(--fs-subhead) * var(--type-ratio) * var(--type-ratio));
+  --fs-title: calc(var(--fs-heading) * var(--type-ratio) * var(--type-ratio));
+  --fs-display: calc(var(--fs-title) * var(--type-ratio) * var(--type-ratio));
+}
+
+/* the living mark (home brief §4): the dot grid over the whole mark side
+ * — the 60% box the scratchpad takes — never under text; the travel is
+ * transform-only and happens once */
+/* Home's glow behind the face — the phone icon's idea (a radial lift
+ * fading into the ground), built only from the active palette. The centre
+ * is --accent folded into a point most of the way from --bg up to
+ * --bg-raised, and it fades out over the pane's own --bg (it paints its
+ * ground, as the icon does). --bg-raised is the lighter step in every
+ * palette, so one formula gives a dark palette a dark, accent-tinted glow
+ * and a light palette a light one, with no per-theme value.
+ * Declared on [data-theme] so it resolves against the nearest palette.
+ * palettes.test.ts holds every text colour to AA on the centre colour. */
+:root,
+[data-theme] {
+  --home-glow-base: color-mix(in srgb, var(--bg-raised) 85%, var(--bg-sheet));
+  --home-glow: color-mix(in srgb, var(--accent) 6%, var(--home-glow-base));
+  --home-dot: color-mix(in srgb, var(--fg) 15%, transparent);
+}
+.vori-home-glow {
+  /* The ground is --bg, the conversation's own (the overview
+   * matches the conversation, not the scratchpad); the glow is the layer under the
+   * dots. The dots are texture, not pattern: --home-dot is about a seventh of
+   * --fg, drawn smaller and sparser than a grid line, because at --border
+   * strength they read as a loud lattice on the black and make the pane
+   * feel busy. A circle sized to the far corner scales with the pane, so a
+   * phone gets the same proportion as the desktop column. */
+  background-color: var(--bg-sheet);
+  background-image:
+    radial-gradient(var(--home-dot) 0.9px, transparent 1.25px),
+    radial-gradient(circle at center, var(--home-glow) 0%, transparent 72%);
+  background-size: 17px 17px, 100% 100%;
+  background-position: center, center;
+  background-repeat: repeat, no-repeat;
+}
+
+/* The workflow canvas ground: a very faint dot lattice so the graph reads as a
+ * canvas. Same recipe as the home dots, quieter still (a tenth of --fg), built
+ * from tokens so both themes follow. */
+.vori-canvas-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--fg) 10%, transparent) 0.9px, transparent 1.25px);
+  background-size: 20px 20px;
+  background-position: 10px 10px;
+}
+
+.vori-mark-travel {
+  transition: transform var(--dur-arrive) var(--ease-enter),
+              opacity var(--dur-arrive) var(--ease-enter);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vori-mark-travel {
+    transition: opacity var(--dur-arrive) var(--ease-enter) !important;
+    transform: none !important;
+  }
+}
+
+/* resume design §4.4: the resumed/divider/unanswered rows fade in once,
+ * on mount, and never exit — `@starting-style` (already the tooltip's and
+ * the toast's own enter mechanism above) needs no JS state for a row that
+ * is never removed, unlike that pair's own enter/exit dance. */
+.vori-mark-enter {
+  transition: opacity var(--dur-enter) var(--ease-enter);
+}
+@starting-style {
+  .vori-mark-enter {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vori-mark-enter {
+    transition: none !important;
+  }
+}
+
+/* The two folding panes that bracket Home's instrument — the owned-work
+ * register above it, the machine feed below. This is NavSplit's pattern
+ * below, turned ninety degrees, and for the same reason: the pane's REAL
+ * height is what transitions, so the instrument between them (a plain
+ * `flex-1`) re-measures on exactly the frames the pane does. One
+ * interpolation, two boxes, in lockstep by construction.
+ *
+ * It replaces a FLIP (a transform inverting an instant height switch),
+ * which was compositor-only and wrong. A transform can express a pane
+ * MOVING; it cannot express the instrument's height changing, so the
+ * instrument jumped to its final size on frame one and the pane slid in
+ * afterwards. Expanding the register, the
+ * dot grid went 451.7px → 329.3px within a single frame while the pane
+ * was still 122px from home. Two pops, which is what it looked like.
+ * The FLIP was also anchored backwards for the register — it is a
+ * TOP-anchored pane, so inverting its height delta as a translate pushed
+ * the whole strip 122px down into the instrument and flew it back up.
+ *
+ * Animating `height` does force layout every frame, which is why the
+ * FLIP was reached for. Measured, that fear does not survive contact:
+ * the heaviest case (the feed at 45%, log and all, with the orbital SVG
+ * re-laying out beside it) sampled a 18.1ms worst frame and zero frames
+ * over 20ms — and that sample was itself paying for two
+ * getBoundingClientRect calls per frame. Correct beats cheap here.
+ *
+ * `--pane-fold-dur` is set inline per toggle (exit collapsing, enter
+ * expanding — the standard asymmetry) so this class carries no duration
+ * of its own. */
+.vori-pane-fold {
+  transition: height var(--pane-fold-dur, var(--dur-enter)) var(--ease-move);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vori-pane-fold {
+    transition: none !important;
+  }
+}
+
+/* NavSplit's collapse/expand: the nav column's real `width` write
+ * transitions directly, and the content column beside it — a `flex-1` —
+ * follows every frame off that one interpolation, exactly as the
+ * instrument follows the fold above. `--navsplit-dur` is set inline per
+ * toggle (dur-exit collapsing, dur-enter expanding — the standard
+ * asymmetry). The class is dropped for the pointer drag, which writes the
+ * same style.width every frame and needs it instant, not chasing a
+ * transition behind the pointer. */
+.vori-navsplit-collapse {
+  transition: width var(--navsplit-dur, var(--dur-enter)) var(--ease-move);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vori-navsplit-collapse {
+    transition: none !important;
+  }
+}
+
+/* ONE height for every pane header (conversation, overview, scratchpad and its
+ * variants) so their rules land on the same y and the panes read as one panel.
+ * Sized to the tallest header content at desktop sizes (the scratchpad's
+ * bordered buttons, 26px) plus a little air. Contents centre vertically and
+ * never wrap: a header cannot grow taller. Fixed from md up only: below it
+ * the 44px touch targets (vori-tap-min) are taller than the header, so a
+ * phone header keeps growing to fit them rather than clipping a button. */
+:root,
+[data-theme] {
+  --pane-header-h: 2.25rem;
+  /* CONTROL HEIGHTS (design-system phase 4). Buttons are sized by these, as
+   * a min-height and never a fixed height, so a type zoom can still grow a
+   * control. Default 36 / compact 32 / touch 44. --control-h equals
+   * --pane-header-h, so a default button fills a pane header edge to edge:
+   * pane headers hold the compact size. */
+  --control-h: 2.25rem;
+  --control-h-compact: 2rem;
+  --control-h-touch: 2.75rem;
+  /* corner radius of every control (buttons, fields); tailwind's rounded-sm reads it */
+  --radius-control: 4px;
+  /* opacity of every disabled control; tailwind's disabled:opacity-50 matches it */
+  --disabled-opacity: 0.5;
+  /* cards, panels, popovers: tailwind's rounded-md */
+  --radius-surface: 6px;
+  /* the redesign's radii (phase 1: defined, not yet used by any component).
+   * Each level is smaller than the one holding it. --radius-control and
+   * --radius-surface keep today's values until the phases that move them. */
+  --radius-sheet: 12px;
+  --radius-raised: 8px;
+  --radius-glass-card: 10px;
+  /* chips and tags: tailwind's rounded-pill */
+  --radius-pill: 999px;
+}
+/* below md every default and compact control becomes the touch height: the
+ * one place the breakpoint lives */
+@media (max-width: 767.98px) {
+  :root,
+  [data-theme] {
+    --control-h: var(--control-h-touch);
+    --control-h-compact: var(--control-h-touch);
+  }
+}
+/* Applied by PaneHeader (src/components/Header.tsx) and nothing else: a
+ * screen that wants a pane header renders <PaneHeader>, it does not write
+ * this class. */
+.vori-pane-header {
+  box-sizing: border-box;
+  min-height: var(--pane-header-h);
+  flex-wrap: nowrap;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .vori-pane-header {
+    height: var(--pane-header-h);
+    overflow: hidden;
+  }
+}
+/* -- panel motion (rule 10: a panel ENTERS with movement) -------------------
+ * translateX(24px)+opacity in over --dur-enter, out over --dur-exit; the
+ * content fades in ~--dur-micro into the enter and fades FIRST on exit.
+ * All transitions, so a re-toggle mid-flight retargets (§4.6).
+ *
+ * The enter state is `@starting-style`, not a JS-driven `.vori-panel-enter`
+ * class held for a frame — motion audit A2: the old two-step (paint the
+ * enter class, wait a passive effect + rAF, flip to entered) cost 2-4
+ * frames of dead time on every open. `@starting-style` only applies to a
+ * freshly-inserted node — usePresence still unmounts on exit, so every
+ * open is a real insertion and this fires every time, not just once. */
+.vori-panel-motion {
+  height: 100%;
+  transition:
+    transform var(--dur-enter) var(--ease-enter),
+    opacity var(--dur-enter) var(--ease-enter);
+}
+@starting-style {
+  .vori-panel-motion.vori-panel-entered {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+.vori-panel-entered {
+  transform: none;
+  opacity: 1;
+}
+.vori-panel-exit {
+  transform: translateX(24px);
+  opacity: 0;
+  transition:
+    transform var(--dur-exit) var(--ease-enter) calc(var(--dur-micro) / 2),
+    opacity var(--dur-exit) var(--ease-enter) calc(var(--dur-micro) / 2);
+}
+.vori-panel-content {
+  height: 100%;
+  opacity: 1;
+  transition: opacity var(--dur-micro) var(--ease-enter) var(--dur-micro);
+}
+@starting-style {
+  .vori-panel-entered .vori-panel-content {
+    opacity: 0;
+  }
+}
+.vori-panel-exit .vori-panel-content {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+/* the mobile sheet: translateY(100%) → 0, no opacity (a sheet is opaque) */
+.vori-sheet-motion {
+  transition: transform var(--dur-sheet-enter) var(--ease-enter);
+}
+@starting-style {
+  .vori-sheet-motion.vori-sheet-entered {
+    transform: translateY(100%);
+  }
+}
+.vori-sheet-entered {
+  transform: none;
+}
+.vori-sheet-exit {
+  transform: translateY(100%);
+  transition-duration: var(--dur-sheet-exit);
+}
+
+/* the phone dropdown (attention panel): same sheet tokens, opposite
+ * direction — it hangs from the top bar rather than rising off the
+ * bottom edge. It starts a full top-bar above its resting place (it is
+ * painted over the bar, so it appears to come down from the very top of
+ * the screen, the way iOS Notification Centre does) rather than just its
+ * own height, which at --dur-sheet-enter with the strong ease-out read as
+ * a snap. Exits keep the shorter --dur-sheet-exit. */
+.vori-dropdown-motion {
+  transition: transform var(--dur-sheet-enter) var(--ease-enter);
+}
+@starting-style {
+  .vori-dropdown-motion.vori-dropdown-entered {
+    transform: translateY(calc(-100% - var(--phone-topbar-h, 56px)));
+  }
+}
+.vori-dropdown-entered {
+  transform: none;
+}
+.vori-dropdown-exit {
+  transform: translateY(calc(-100% - var(--phone-topbar-h, 56px)));
+  transition-duration: var(--dur-sheet-exit);
+}
+
+/* a hotkey or a spoken command applies instantly (motion rule 4) */
+.vori-instant,
+.vori-instant .vori-panel-content {
+  transition: none !important;
+}
+
+/* -- the overlay family (motion audit A6-A10) -------------------------------
+ * five surfaces — the unreachable takeover, two modals, two toasts — used to
+ * mount and vanish with no transition at all. All five now go through
+ * usePresence/phaseClass like everything else here, just with three
+ * different visual shapes. Reduced motion needs no special-casing: the
+ * generic rule below already strips `transform` from every transition list
+ * and keeps `opacity`, which is exactly "remove movement, keep the fade"
+ * for all three of these. */
+
+/* A6: a full-bleed takeover. Opacity only — there is no edge to move. */
+.vori-fade-motion {
+  transition: opacity var(--dur-enter) var(--ease-enter);
+}
+@starting-style {
+  .vori-fade-motion.vori-fade-entered {
+    opacity: 0;
+  }
+}
+.vori-fade-entered {
+  opacity: 1;
+}
+.vori-fade-exit {
+  opacity: 0;
+  transition-duration: var(--dur-exit);
+}
+
+/* THE SCRIM: the dim behind every modal dialog. `--scrim` is a theme token
+ * (themes/light.css, dark.css; design §4.6), so each base sets its own. */
+.vori-scrim {
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+/* A7/A8: a modal's scrim (opacity) and its dialog (§4.3: scale(0.95)+opacity). */
+.vori-modal-scrim-motion {
+  transition: opacity var(--dur-enter) var(--ease-enter);
+}
+@starting-style {
+  .vori-modal-scrim-motion.vori-modal-scrim-entered {
+    opacity: 0;
+  }
+}
+.vori-modal-scrim-entered {
+  opacity: 1;
+}
+.vori-modal-scrim-exit {
+  opacity: 0;
+  transition-duration: var(--dur-exit);
+}
+.vori-modal-dialog-motion {
+  transition:
+    transform var(--dur-enter) var(--ease-enter),
+    opacity var(--dur-enter) var(--ease-enter);
+}
+@starting-style {
+  .vori-modal-dialog-motion.vori-modal-dialog-entered {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+}
+.vori-modal-dialog-entered {
+  transform: scale(1);
+  opacity: 1;
+}
+.vori-modal-dialog-exit {
+  transform: scale(0.95);
+  opacity: 0;
+  transition-duration: var(--dur-exit);
+}
+
+/* the tooltip: Radix drives `data-state` itself and keeps the node
+ * mounted through the exit transition, so — unlike everything else in
+ * this file — it needs no usePresence/phaseClass wiring. Same shape as
+ * the modal dialog above (scale + opacity, exit faster than enter), just
+ * smaller. */
+.vori-tooltip-content {
+  transition: transform var(--dur-enter) var(--ease-enter), opacity var(--dur-enter) var(--ease-enter);
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+}
+@starting-style {
+  .vori-tooltip-content[data-state="delayed-open"],
+  .vori-tooltip-content[data-state="instant-open"] {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+.vori-tooltip-content[data-state="closed"] {
+  opacity: 0;
+  transform: scale(0.95);
+  transition-duration: var(--dur-exit);
+}
+
+/* A9/A10: a toast. translateY(8px)+opacity, the same shape both
+ * implementations get. */
+.vori-toast-motion {
+  transition:
+    transform var(--dur-enter) var(--ease-enter),
+    opacity var(--dur-enter) var(--ease-enter);
+}
+@starting-style {
+  .vori-toast-motion.vori-toast-entered {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+.vori-toast-entered {
+  transform: none;
+  opacity: 1;
+}
+.vori-toast-exit {
+  transform: translateY(8px);
+  opacity: 0;
+  transition-duration: var(--dur-exit);
+}
+
+/* the nav rail's active bar: one element, floats between items on
+ * transform. The enter curve (strong ease-out) rather than §4.1's move
+ * curve, and --dur-swap rather than --dur-enter: an ease-in start on a
+ * 2px bar over a short hop reads as lag, not motion — it should be gone
+ * from the old item the moment you click and settle on the new one.
+ * `-live` arms the transition only after the first measured paint so a
+ * reload never slides in from the top */
+.vori-rail-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;               /* above the active row's own background */
+  width: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.vori-rail-marker-live {
+  transition: transform var(--dur-swap) var(--ease-enter);
+}
+
+/* the Work section (10q): a row that just landed by voice flashes its
+ * row rule (ROW_RULE's ::after) --listening and settles over --dur-swap; the shelf scrolls
+ * sideways and snaps. Its scrollbar is the app-wide one below — setting
+ * `scrollbar-width: thin` here would override the 3px webkit bar in
+ * Chrome and Safari, where the standard property wins. */
+.vori-row-fresh::after {
+  animation: vori-row-fresh calc(var(--dur-swap) * 6) var(--ease-enter);
+}
+@keyframes vori-row-fresh {
+  0%, 60% {
+    background-color: var(--listening);
+  }
+  100% {
+    background-color: var(--line);
+  }
+}
+.vori-shelf {
+  scroll-snap-type: x proximity;
+}
+.vori-shelf > * {
+  scroll-snap-align: start;
+}
+
+/* content swap (rule 10): --dur-swap opacity crossfade, zero movement */
+.vori-swap {
+  transition: opacity var(--dur-swap) var(--ease-enter);
+}
+.vori-swap-delayed {
+  transition-delay: var(--dur-micro);
+}
+.vori-swap-out {
+  opacity: 1;
+  pointer-events: none;
+}
+.vori-swap-out.vori-gone {
+  opacity: 0;
+}
+
+/* the `/` command menu over the input row. It opens under the caret while
+ * the user is typing, not from an edge, so it rises the short way on --dur-swap —
+ * the token for content appearing in place. Same @starting-style trick as
+ * the panels: the enter state costs no JS and no extra frame. */
+.vori-cmdmenu {
+  transition:
+    transform var(--dur-swap) var(--ease-enter),
+    opacity var(--dur-swap) var(--ease-enter);
+}
+@starting-style {
+  .vori-cmdmenu {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+
+/* the bell count's tick (--dur-micro): outgoing digit up 3px and out,
+ * incoming digit in beneath it; the icon beside it never moves */
+.vori-tick {
+  transition:
+    transform var(--dur-micro) var(--ease-enter),
+    opacity var(--dur-micro) var(--ease-enter);
+}
+.vori-tick-in {
+  transform: translateY(3px);
+  opacity: 0;
+}
+.vori-tick-out {
+  transform: none;
+  opacity: 1;
+}
+.vori-tick-out.vori-gone {
+  transform: translateY(-3px);
+  opacity: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Phone page scrollers: a page shorter than its screen has nothing to scroll,
+ * and iOS only rubber-bands a scroller that has overflow. A 1px absolutely
+ * placed tail makes scrollHeight exceed clientHeight without moving content
+ * (absolute children add scrollable overflow but take no layout space), so a
+ * drag on a short page still bounces — inside the scroller only, leaving the
+ * top bar, voice strip and tabs where they are. */
+@media (max-width: 767.98px) {
+  .vori-bounce {
+    position: relative;
+    overscroll-behavior-y: auto;
+  }
+  .vori-bounce::after {
+    content: '';
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Lexend, system-ui, sans-serif;
+  /* the role, not a number — anything that inherits from body is body text */
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  border-color: var(--line);
+}
+
+::selection {
+  background: var(--accent-bg);
+  color: var(--fg);
+}
+
+.vori-selection { background:var(--accent-bg); box-shadow:inset 3px 0 var(--accent); }
+/* SubNavRow's quieter second state: showing elsewhere, not the selection */
+.vori-subnav-marked { box-shadow:inset 3px 0 var(--line); }
+
+/* -- scrollbars -------------------------------------------------------------
+ * Chrome only draws the thin fading overlay bar when the pointer is a
+ * trackpad; plug a mouse in and it falls back to the classic chunky one,
+ * arrows and all, which reads as a different decade from everything else
+ * on screen. So the bar is ours in every theme: no buttons, no track, a
+ * 3px thumb in --line that lifts to --fg-faint on hover — the
+ * same shape vori-site's guidefix pass landed (global.css). The standard
+ * `scrollbar-width`/`scrollbar-color` pair is Firefox's only route to this,
+ * but in Chrome and Safari (which support both the standard properties AND
+ * `::-webkit-scrollbar`) the standard property wins and overrides the
+ * webkit pixel width — so it's scoped to browsers that lack the pseudo-
+ * element entirely, never applied alongside it. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+}
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: var(--radius-surface);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-faint);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* the classic bar reserves its arrows a box each; we draw neither */
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* -- Mermaid's sankey, dragged onto the theme ------------------------------
+ * Two things Mermaid does unconditionally that only work on light paper.
+ * The ribbons carry `mix-blend-mode: multiply` inline, so on a dark theme
+ * every one of them multiplies down to black and the flow simply vanishes.
+ * And the nodes are painted from d3's fixed Tableau palette — a blue, an
+ * orange, a red — which ignores themeVariables entirely and reads as
+ * somebody else's chart dropped into ours. The inline style is why the
+ * blend rule needs !important; the fills are presentation attributes and
+ * do not. */
+[aria-roledescription='sankey'] .link {
+  mix-blend-mode: normal !important;
+}
+[aria-roledescription='sankey'] .node rect {
+  fill: var(--line);
+  stroke: var(--line);
+}
+[aria-roledescription='sankey'] .node text,
+[aria-roledescription='sankey'] text {
+  fill: var(--fg);
+}
+
+/* the typing field's live-transcript caret (export: teal block, 1.1s) */
+@keyframes vori-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* the tasks board's running dot (10k): a 3s opacity pulse, opacity only,
+ * ~0 cost; the reduced-motion block below stops it */
+@keyframes vori-task-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.vori-task-pulse {
+  animation: vori-task-pulse var(--dur-meter-swell) var(--ease-move) infinite;
+}
+
+/* the one loading placeholder (Skeleton): an opacity-only breath on the
+ * swell token, still under reduced motion */
+.vori-skeleton {
+  animation: vori-task-pulse var(--dur-meter-swell) var(--ease-move) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vori-skeleton { animation: none; }
+}
+
+/* the orbital instrument's running glyph (living mark): a slow pulse
+ * at the thinking-breath period to show the agent is alive, with smooth easing —
+ * the dot blinks between --listening and a dimmed --listening (never the card
+ * background: a dot that vanishes half the time does not read at a glance) */
+@keyframes vori-glyph-pulse {
+  0%, 100% {
+    background-color: var(--listening);
+  }
+  50% {
+    background-color: color-mix(in srgb, var(--listening) 40%, var(--bg-raised));
+  }
+}
+.vori-glyph-running {
+  display: inline-block;
+  border-radius: var(--radius-pill);
+  animation: vori-glyph-pulse var(--dur-meter-swell) steps(2, jump-end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vori-glyph-running {
+    animation: none;
+    background-color: var(--listening);
+  }
+}
+
+/* review overlays: the server-side selection anchor and the fading
+ * rewritten-span cue (export: "rewritten · mark fades") */
+.vori-selected-line {
+  border-left: 2px solid var(--accent);
+  margin-left: var(--space-2xs);
+}
+.vori-rewritten-line {
+  background: var(--bg-sunken);
+  outline: 1px solid var(--speaking);
+  transition: outline-color var(--dur-micro) var(--ease-enter);
+}
+
+/* pressables (§4.5): buttons, chips, tab items — press feedback under
+ * the enter curve, never on a disabled control */
+button {
+  transition: transform var(--dur-micro) var(--ease-enter);
+}
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* focus is a token, not an improvisation (§3.2) */
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -1px;
+}
+
+/* An embedded search or find field is borderless and sits in a band that
+ * already shows focus (the search header, the find bar): the caret and the
+ * band are the indication, so the field draws no ring of its own. The global
+ * rule above is (0,1,1); a plain utility such as outline-none is (0,1,0) and
+ * silently loses to it (the bare field's outline-none did exactly that). This
+ * class rule is (0,2,0) and wins. Set by SearchField `embedded`. */
+.vori-embedded-field:focus-visible {
+  outline: none;
+}
+
+/* Retained tab panels share a grid cell during their short exit. Hidden
+ * still controls accessibility; allow-discrete delays display removal. */
+.vori-tab-stack { display: grid; min-width: 0; align-items: start; }
+.vori-tab {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 1;
+  transition: opacity var(--dur-enter) var(--ease-enter),
+              display var(--dur-enter) var(--ease-enter) allow-discrete;
+}
+.vori-tab[hidden] {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: var(--dur-exit);
+}
+@starting-style { .vori-tab:not([hidden]) { opacity: 0; } }
+
+.vori-disclosure::details-content {
+  opacity: 0;
+  transition: opacity var(--dur-exit) var(--ease-enter),
+              content-visibility var(--dur-exit) var(--ease-enter) allow-discrete;
+}
+.vori-disclosure[open]::details-content {
+  opacity: 1;
+  transition-duration: var(--dur-enter);
+}
+
+/* Entry for fetched rows and newly mounted content; existing route and
+ * panel presence owns removal. Scoped away from Memory and transcripts. */
+.vori-content-enter, .vori-list-enter > * {
+  transition: opacity var(--dur-enter) var(--ease-enter),
+              background-color var(--dur-micro) var(--ease-enter),
+              border-color var(--dur-micro) var(--ease-enter),
+              color var(--dur-micro) var(--ease-enter);
+}
+@starting-style {
+  .vori-content-enter, .vori-list-enter > * { opacity: 0; }
+}
+
+/* Pending actions keep their original content and footprint underneath a
+ * shared progress glyph. No label swaps or disabled-opacity flash. */
+:where(.vori-pending-button) { position: relative; } /* :where, so a caller's own absolute/fixed still wins */
+.vori-pending-button > .vori-button-label { width: 100%; }
+.vori-button-label {
+  display: inherit;
+  flex-direction: inherit;
+  flex-wrap: inherit;
+  align-items: inherit;
+  justify-content: inherit;
+  gap: inherit;
+  min-width: 0;
+  transition: opacity var(--dur-micro) var(--ease-enter);
+}
+.vori-button-progress {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease-enter);
+}
+.vori-pending-button.vori-pending-button[aria-busy=true] { opacity: 1; cursor: progress; }
+.vori-pending-button[aria-busy=true] .vori-button-label { opacity: 0; }
+.vori-pending-button[aria-busy=true] .vori-button-progress { opacity: 1; }
+.vori-button-spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+.vori-pending-button[aria-busy=true] .vori-button-spinner {
+  animation: vori-button-spin var(--dur-meter-release) var(--ease-move) infinite;
+}
+@keyframes vori-button-spin { to { transform: rotate(1turn); } }
+
+/* the standalone loader (Loaders.tsx): the button spinner's ring, and the
+ * thin bar a held-but-stale surface wears while it catches up */
+.vori-spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: vori-button-spin var(--dur-meter-release) var(--ease-move) infinite;
+}
+.vori-updating-bar {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  background: var(--line);
+}
+.vori-updating-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: var(--fg-faint);
+  animation: vori-bar-slide var(--dur-meter-swell) var(--ease-move) infinite;
+}
+@keyframes vori-bar-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+/* reduced, not zero (§4.9): colour/opacity fades stay, movement goes.
+ * (The voice indicator is the one thing that moves at rest; it stops
+ * too when the user asks for stillness.) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-name: none !important;
+  }
+  * {
+    transition-property: color, background-color, border-color,
+      outline-color, opacity !important;
+  }
+  button:active:not(:disabled) {
+    transform: none;
+  }
+  /* surface brief §2, per case: the panel itself lands instantly (the
+   * layout is instant too — the grid transition above is stripped), its
+   * content still fades opacity-only; the swap uses --dur-micro; the
+   * bell digit swaps without the rise */
+  .vori-panel-motion,
+  .vori-sheet-motion,
+  .vori-dropdown-motion {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .vori-panel-content {
+    transition-delay: 0ms !important;
+  }
+  .vori-swap {
+    transition-duration: var(--dur-micro) !important;
+    transition-delay: 0ms !important;
+  }
+  /* the menu appears with no rise: the property filter above would strip
+   * the transform transition but leave @starting-style's offset to snap,
+   * which is a one-frame jump rather than no motion */
+  .vori-cmdmenu {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Find in panel (search design §4.1). The Custom Highlight API paints Ranges
+ * without touching React's nodes. A match is set in --fg, so the two tokens
+ * only have to leave --fg readable (palettes.test.ts holds them to AA). Where the API is missing, the current match's element is outlined
+ * instead (engine.ts sets the attribute). */
+::highlight(find) { background-color: var(--find); color: var(--fg); }
+::highlight(find-current) { background-color: var(--find-current); color: var(--fg); }
+[data-find-current] { outline: 1px solid var(--find-current); outline-offset: 1px; }
+
+/* The full-screen image view eases only the toggled zoom (click, double-tap,
+ * the +/− buttons) — a wheel, pinch or drag is direct manipulation and takes
+ * no transition. Zooming in is an enter, back to fit an exit. */
+.image-zoom-in {
+  transition: transform var(--dur-enter) var(--ease-enter);
+}
+.image-zoom-out {
+  transition: transform var(--dur-exit) var(--ease-enter);
+}
+@media (prefers-reduced-motion: reduce) {
+  .image-zoom-in,
+  .image-zoom-out {
+    transition: none !important;
+  }
+}
+
+/* Guided tours. The ring outlines the
+ * step's target; its own box-shadow is the scrim, lighter than a modal's
+ * because the page stays interactive under it (no pointer events). Moving
+ * between targets uses the swap beat; the global reduced-motion block
+ * strips the geometry transition, so there it is a plain state change. */
+.vori-tour-ring {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 9999px color-mix(in srgb, var(--bg) 45%, transparent);
+  transition: top var(--dur-swap) var(--ease-move), left var(--dur-swap) var(--ease-move),
+              width var(--dur-swap) var(--ease-move), height var(--dur-swap) var(--ease-move);
+}
+/* desktop: a card in the lower right, clear of the voice bar */
+.vori-tour-card {
+  right: 1.5rem;
+  bottom: 5.5rem;
+  width: min(340px, calc(100vw - 2rem));
+}
+/* phone (§4): a compact strip docked above the tab bar, never the 70%
+ * sheet the info panel uses — that would cover the thing being shown */
+.vori-tour-card.vori-tour-strip {
+  left: 0;
+  right: 0;
+  width: auto;
+  bottom: var(--phone-tabbar-h, 0px);
+  max-height: 30vh;
+  overflow-y: auto;
+  border-left: 0;
+  border-right: 0;
+}
+
+/* VOICE WAVEFORM (Plinth, Face.tsx): bars centred on a midline. Height
+ * follows the live level with the meter attack constant; the reduced-motion
+ * block below drops the easing so the bars just set. */
+.vori-wave-bar { transition: height var(--dur-meter-attack) var(--ease-enter); }
+@media (prefers-reduced-motion: reduce) { .vori-wave-bar { transition: none; } }
+
+/* MIC METER (MicMeter.tsx): a row of LED blocks. Green, then a yellow made
+ * from the theme's own green and red so it follows the palette, then red.
+ * Lit and unlit differ by opacity only, so an unlit block stays visible.
+ * Attack and release reuse the meter time constants; none are new. */
+.mic-led {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: var(--radius-control);
+  background: var(--ok);
+  opacity: 0.2;
+  transition: opacity var(--dur-meter-release) var(--ease-enter);
+}
+.mic-led[data-zone='yellow'] { background: color-mix(in oklch, var(--ok) 45%, var(--error)); }
+.mic-led[data-zone='red'] { background: var(--error); }
+.mic-led[data-lit='true'] {
+  opacity: 1;
+  transition-duration: var(--dur-meter-attack);
+}
+[data-dimmed='true'] > .mic-led { background: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .mic-led, .mic-led[data-lit='true'] { transition: none; }
+}
+
+/* A page keeps its bottom padding plus the floating voice bar's height, so the
+   last row of any scroller can always scroll clear of it. VoiceBar publishes
+   --space-voice-bar only while the bar is docked near the bottom edge; it is
+   unset on Home and on a phone, so the inset is 0 there. Written after the
+   utilities and one attribute more specific than Tailwind's md:py-xl (its media rule is
+   emitted after this one), so it replaces Page's own bottom edge. */
+[data-sheet].page-voice-inset { padding-bottom: calc(var(--space-lg) + var(--space-voice-bar)); }
+@media (min-width: 768px) {
+  [data-sheet].page-voice-inset { padding-bottom: calc(var(--space-xl) + var(--space-voice-bar)); }
+}
+
+/* SPLIT VIEW (components/SplitView.tsx): the list narrows to 30% and the reader
+ * opens in the rest. Enter at --dur-enter, exit faster at --dur-exit; the
+ * reader's content fades in a beat after its pane starts opening. */
+.vori-split { display:flex; min-width:0; min-height:0; }
+@media (min-width:768px) { .vori-split-list { overflow-y:auto; } }
+.vori-split-list { flex:0 0 100%; min-width:0; transition:flex-basis var(--dur-exit) var(--ease-move), margin-right var(--dur-exit) var(--ease-move); }
+.vori-split-reader { flex:0 0 auto; width:0; min-width:0; overflow:hidden; opacity:0; transition:width var(--dur-exit) var(--ease-move), opacity var(--dur-micro) var(--ease-enter); }
+.vori-split[data-open=true] { height:100%; }
+.vori-split[data-open=true] .vori-split-list { flex-basis:30%; margin-right:var(--space-lg); overflow-y:auto; transition-duration:var(--dur-enter); }
+.vori-split[data-open=true] .vori-split-reader { width:calc(70% - var(--space-lg)); opacity:1; transition-duration:var(--dur-enter); transition-delay:0s, var(--dur-micro); }
+@media (max-width:767px) {
+  .vori-split[data-open=true] .vori-split-list { display:none; }
+  .vori-split[data-open=true] .vori-split-reader { width:100%; }
+  .vori-split-list, .vori-split-reader { transition:none; }
+}
+@media (prefers-reduced-motion: reduce) { .vori-split-list, .vori-split-reader { transition:none !important; } }

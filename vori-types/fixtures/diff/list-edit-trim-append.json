@@ -1,0 +1,19 @@
+{
+  "name": "list-edit-trim-append",
+  "note": "a bounded list at its limit: one off the head, an item changed in place, one on the tail — edit indexes count in the retained list",
+  "before": {
+    "lines": ["a", "b", "c", "d", "e", "f", "g", "h"]
+  },
+  "after": {
+    "lines": ["b", "c", "D", "e", "f", "g", "h", "i"]
+  },
+  "expected": {
+    "list": {
+      "lines": {
+        "drop_head": 1,
+        "append": ["i"],
+        "edit": {"2": "D"}
+      }
+    }
+  }
+}

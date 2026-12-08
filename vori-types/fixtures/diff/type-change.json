@@ -1,0 +1,17 @@
+{
+  "name": "type-change",
+  "note": "a level-1 field that stops being a dict is replaced, never merged",
+  "before": {
+    "speaking": {
+      "id": "x"
+    }
+  },
+  "after": {
+    "speaking": []
+  },
+  "expected": {
+    "replace": {
+      "speaking": []
+    }
+  }
+}

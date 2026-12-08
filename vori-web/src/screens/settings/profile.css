@@ -1,0 +1,73 @@
+.profile-screen { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-2xl); padding-bottom: calc(var(--space-3xl) * 2); overflow-wrap: anywhere; }
+.profile-intro { display: flex; align-items: flex-start; gap: var(--space-lg); }
+/* Fields are a readable list (profile brief P3): label · value · quiet
+   actions, one row of about 44px per fact. The actions fade in on hover or
+   keyboard focus — exit faster than enter, on the shared tokens — and stay
+   visible where there is no hover to reveal them. */
+.profile-fields { border-top: 1px solid var(--line); }
+.profile-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) auto; gap: var(--space-lg); min-height: 44px; padding: var(--space-xs) 0; border-bottom: 1px solid var(--line); align-items: center; }
+.profile-field:has(form) { padding: var(--space-md) 0; align-items: start; }
+.profile-field:has(form) .profile-value { grid-column: 2 / -1; }
+.profile-field-label { margin: 0; }
+.profile-value { min-width: 0; }
+.profile-detail { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3xs) var(--space-md); white-space: pre-wrap; }
+.profile-source { text-transform: lowercase; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.profile-field-actions { gap: var(--space-2xs); opacity: 0; transition: opacity var(--dur-exit) var(--ease-enter); }
+.profile-field:hover .profile-field-actions, .profile-field:focus-within .profile-field-actions, .profile-field[aria-busy='true'] .profile-field-actions { opacity: 1; transition-duration: var(--dur-enter); }
+@media (hover: none) { .profile-field-actions { opacity: 1; } }
+.profile-screen :is(input, button):focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
+.profile-feedback { padding-top: var(--space-md); }
+.profile-account, .profile-avatar { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-lg); padding-top: var(--space-2xl); border-top: 1px solid var(--line); }
+.profile-avatar-grid { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+.profile-avatar-option { display: block; flex-shrink: 0; padding: var(--space-3xs); border: 2px solid transparent; border-radius: var(--radius-pill); background: transparent; transition: border-color var(--dur-micro) var(--ease-enter); }
+.profile-avatar-option[aria-checked="true"] { border-color: var(--accent); background:var(--accent-bg); }
+.profile-avatar-option:disabled { cursor: not-allowed; opacity: var(--disabled-opacity); }
+@media (hover: hover) { .profile-avatar-option:hover:not(:disabled) { border-color: var(--fg-muted); } }
+.profile-doors { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.profile-usage { display: flex; flex-direction: column; gap: var(--space-lg); padding-top: var(--space-sm); }
+.statistics-disclosure, .profile-reset { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-lg); padding-top: var(--space-2xl); border-top: 1px solid var(--line); }
+.statistics-disclosure-control { display: flex; align-items: center; gap: var(--space-md); }
+.profile-chart { height: 180px; display: grid; grid-template-columns: repeat(30, minmax(2px, 1fr)); align-items: end; gap: var(--space-3xs); padding: var(--space-lg) var(--space-md) 0; border: 1px solid var(--edge); border-radius: var(--radius-surface); background: var(--bg-raised); }
+.profile-chart-day { height: 100%; display: flex; align-items: end; }
+.profile-chart-bar { width: 100%; min-height: 2px; border-radius: var(--radius-control) var(--radius-control) 0 0; background: var(--listening); }
+.profile-chart-axis { display: flex; justify-content: space-between; margin-top: calc(var(--space-md) * -1); text-transform: uppercase; }
+.profile-usage-equivalent, .profile-sessions { display: flex; flex-direction: column; gap: var(--space-md); }
+.profile-usage-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3xs) var(--space-2xl); }
+.profile-usage-days > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-md); padding: var(--space-sm) 0; border-bottom: 1px solid var(--line); }
+.profile-usage-days dd { color: var(--fg-muted); text-align: right; }
+/* Sessions page ten at a time (profile brief P1): the heading states the
+   true total, the footer pages through it. Never a nested scroller. */
+.profile-sessions-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2xs) var(--space-lg); }
+.profile-session-table { border-top: 1px solid var(--line); }
+.profile-session-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(6rem, 1fr) minmax(4rem, .5fr); gap: var(--space-lg); padding: var(--space-md) 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.profile-session-header { text-transform: uppercase; }
+.profile-paging { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); }
+.profile-paging-count { margin-left: auto; }
+/* §2.5's ID-4 row: a door that gave no address is marked, never warned about.
+   The chip is quiet on purpose — the border and the raised surface say
+   "worth noticing", the muted text says "nothing is broken", and the fix is
+   the sentences underneath rather than a colour. */
+.profile-door { display: flex; align-items: center; gap: var(--space-xs); }
+.profile-noemail, .profile-add-email-form { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-sm); width: 100%; }
+.profile-add-email { display: flex; flex-direction: column; gap: var(--space-sm); width: 100%; padding-top: var(--space-sm); }
+@container (max-width: 620px) { .profile-field { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2xs) var(--space-md); padding: var(--space-sm) 0; } .profile-field-label { grid-column: 1; } .profile-field-actions { grid-column: 2; grid-row: 1 / span 2; align-self: center; } .profile-value { grid-column: 1; } .profile-field:has(form) .profile-value { grid-column: 1 / -1; } .profile-usage-days { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 440px) { .profile-session-row { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2xs) var(--space-md); } .profile-session-row > :first-child { grid-column: 1 / -1; } .profile-session-header { display: none; } }
+@container (max-width: 320px) { .profile-intro { flex-direction: column; } }
+@media (prefers-reduced-motion: reduce) { .profile-screen * { transition: none !important; animation: none !important; } }
+
+.profile-fields > h2 { margin-bottom:var(--space-lg); }
+.profile-field:last-child { border-bottom:0; }
+.profile-usage { padding-top:0; gap:var(--space-2xl); }
+.profile-usage-summary { display:flex; flex-direction:column; gap:var(--space-lg); }
+.profile-chart { background:var(--bg-sunken); }
+.profile-session-header { background:var(--bg-sunken); }
+.profile-session-row { padding-inline:var(--space-md); }
+.profile-usage-days > div { padding-inline:var(--space-sm); }
+.profile-usage-days > div:nth-child(4n+1),.profile-usage-days > div:nth-child(4n+2) { background:var(--bg-hover); }
+.profile-screen > :is(.profile-account,.profile-avatar) .text-fg-faint { color:var(--fg-muted); }
+@container(max-width:620px) {
+ .profile-account,.profile-avatar,.profile-fields,.profile-usage-summary,.profile-usage-equivalent,.profile-sessions,.profile-screen > .statistics-disclosure,.profile-reset { padding:var(--space-lg); }
+ .profile-usage-days > div:nth-child(n) { background:transparent; }
+ .profile-usage-days > div:nth-child(odd) { background:var(--bg-hover); }
+}

@@ -1,0 +1,77 @@
+{
+  "name": "list-edit-in-place",
+  "note": "conversation.lines: an earlier line gains its seq in the same window a new line lands \u2014 one edited item and one appended, not the whole list",
+  "before": {
+    "lines": [
+      {
+        "kind": "you",
+        "text": "a"
+      },
+      {
+        "kind": "header",
+        "text": "b"
+      },
+      {
+        "kind": "you",
+        "text": "c"
+      },
+      {
+        "kind": "header",
+        "text": "d"
+      },
+      {
+        "kind": "you",
+        "text": "e"
+      }
+    ]
+  },
+  "after": {
+    "lines": [
+      {
+        "kind": "you",
+        "text": "a"
+      },
+      {
+        "kind": "header",
+        "text": "b"
+      },
+      {
+        "kind": "you",
+        "text": "c",
+        "seq": 4
+      },
+      {
+        "kind": "header",
+        "text": "d"
+      },
+      {
+        "kind": "you",
+        "text": "e"
+      },
+      {
+        "kind": "header",
+        "text": "f"
+      }
+    ]
+  },
+  "expected": {
+    "list": {
+      "lines": {
+        "drop_head": 0,
+        "append": [
+          {
+            "kind": "header",
+            "text": "f"
+          }
+        ],
+        "edit": {
+          "2": {
+            "kind": "you",
+            "text": "c",
+            "seq": 4
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "name": "list-append",
+  "note": "conversation.lines while someone is talking \u2014 two lines, not the whole 200",
+  "before": {
+    "lines": [
+      {
+        "i": 1
+      },
+      {
+        "i": 2
+      }
+    ],
+    "partial": ""
+  },
+  "after": {
+    "lines": [
+      {
+        "i": 1
+      },
+      {
+        "i": 2
+      },
+      {
+        "i": 3
+      },
+      {
+        "i": 4
+      }
+    ],
+    "partial": ""
+  },
+  "expected": {
+    "list": {
+      "lines": {
+        "drop_head": 0,
+        "append": [
+          {
+            "i": 3
+          },
+          {
+            "i": 4
+          }
+        ]
+      }
+    }
+  }
+}

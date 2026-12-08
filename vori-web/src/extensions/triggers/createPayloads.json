@@ -1,0 +1,307 @@
+{
+ "_comment": "Shared by createPayload.test.ts (the builder must produce each valid entry's `fields` from its `form`) and scripts/test_trigger_create_payloads.py (the server's validator must accept every valid entry and refuse every invalid one). __FUTURE__ stands for a time still to come; the Python test substitutes one.",
+ "valid": [
+  {
+   "label": "every 30 minutes \u2192 start a workflow",
+   "form": {
+    "name": "Morning digest",
+    "when": {
+     "kind": "every",
+     "amount": 30,
+     "unit": "minutes"
+    },
+    "do": {
+     "kind": "workflow",
+     "workflow": "catalogue-rebuild"
+    }
+   },
+   "fields": {
+    "name": "Morning digest",
+    "enabled": false,
+    "trigger_source": {
+     "kind": "schedule",
+     "interval_s": 1800
+    },
+    "condition": null,
+    "action": {
+     "kind": "workflow",
+     "workflow": "catalogue-rebuild"
+    }
+   }
+  },
+  {
+   "label": "every 2 hours \u2192 file a task",
+   "form": {
+    "name": "Hourly sweep",
+    "when": {
+     "kind": "every",
+     "amount": 2,
+     "unit": "hours"
+    },
+    "do": {
+     "kind": "task",
+     "agent": "analyst",
+     "brief": "Sweep main for new failures.",
+     "project": "ginu"
+    }
+   },
+   "fields": {
+    "name": "Hourly sweep",
+    "enabled": false,
+    "trigger_source": {
+     "kind": "schedule",
+     "interval_s": 7200
+    },
+    "condition": null,
+    "action": {
+     "kind": "task",
+     "agent": "analyst",
+     "brief": "Sweep main for new failures.",
+     "project": "ginu"
+    }
+   }
+  },
+  {
+   "label": "every day \u2192 ask me",
+   "form": {
+    "name": "Weekly digest",
+    "when": {
+     "kind": "every",
+     "amount": 1,
+     "unit": "days"
+    },
+    "do": {
+     "kind": "attention",
+     "action": "Review the weekly digest"
+    }
+   },
+   "fields": {
+    "name": "Weekly digest",
+    "enabled": false,
+    "trigger_source": {
+     "kind": "schedule",
+     "interval_s": 86400
+    },
+    "condition": null,
+    "action": {
+     "kind": "attention",
+     "action": "Review the weekly digest"
+    }
+   }
+  },
+  {
+   "label": "at a time \u2192 ask me",
+   "form": {
+    "name": "Remind me",
+    "when": {
+     "kind": "at",
+     "at": "__FUTURE__"
+    },
+    "do": {
+     "kind": "attention",
+     "action": "Review the release notes"
+    }
+   },
+   "fields": {
+    "name": "Remind me",
+    "enabled": false,
+    "trigger_source": {
+     "kind": "at",
+     "at": "__FUTURE__"
+    },
+    "condition": null,
+    "action": {
+     "kind": "attention",
+     "action": "Review the release notes"
+    }
+   }
+  },
+  {
+   "label": "a task finishes \u2192 start a workflow",
+   "form": {
+    "name": "After a build",
+    "when": {
+     "kind": "task_finished"
+    },
+    "do": {
+     "kind": "workflow",
+     "workflow": "catalogue-rebuild"
+    }
+   },
+   "fields": {
+    "name": "After a build",
+    "enabled": false,
+    "trigger_source": {
+     "kind": "task_finished"
+    },
+    "condition": null,
+    "action": {
+     "kind": "workflow",
+     "workflow": "catalogue-rebuild"
+    }
+   }
+  },
+  {
+   "label": "Ginu starts \u2192 ask me",
+   "form": {
+    "name": "On start",
+    "when": {
+     "kind": "startup"
+    },
+    "do": {
+     "kind": "attention",
+     "action": "Check the overnight runs"
+    }
+   },
+   "fields": {
+    "name": "On start",
+    "enabled": false,
+    "trigger_source": {
+     "kind": "startup"
+    },
+    "condition": null,
+    "action": {
+     "kind": "attention",
+     "action": "Check the overnight runs"
+    }
+   }
+  },
+  {
+   "label": "a file changes \u2192 file a task, polled every 10 minutes",
+   "form": {
+    "name": "Watch the notes",
+    "when": {
+     "kind": "file_change",
+     "target": "notes/*.md",
+     "pollAmount": 10,
+     "pollUnit": "minutes"
+    },
+    "do": {
+     "kind": "task",
+     "agent": "analyst",
+     "brief": "Summarise what changed.",
+     "project": "ginu"
+    }
+   },
+   "fields": {
+    "name": "Watch the notes",
+    "enabled": false,
+    "trigger_source": {
+     "kind": "file_change",
+     "target": "notes/*.md",
+     "poll_s": 600
+    },
+    "condition": null,
+    "action": {
+     "kind": "task",
+     "agent": "analyst",
+     "brief": "Summarise what changed.",
+     "project": "ginu"
+    }
+   }
+  },
+  {
+   "label": "a file changes, default polling \u2192 start a workflow, turned on",
+   "form": {
+    "name": "Watch the repo",
+    "when": {
+     "kind": "file_change",
+     "target": "vori"
+    },
+    "do": {
+     "kind": "workflow",
+     "workflow": "catalogue-rebuild"
+    },
+    "turnOnNow": true,
+    "useWhen": "vori changes"
+   },
+   "fields": {
+    "name": "Watch the repo",
+    "enabled": true,
+    "trigger_source": {
+     "kind": "file_change",
+     "target": "vori"
+    },
+    "condition": null,
+    "action": {
+     "kind": "workflow",
+     "workflow": "catalogue-rebuild"
+    },
+    "use_when": "vori changes"
+   }
+  }
+ ],
+ "invalid": [
+  {
+   "label": "the old blank stub (a schedule with no interval, a task with no agent or brief)",
+   "fields": {
+    "name": "new trigger",
+    "trigger_source": {
+     "kind": "schedule"
+    },
+    "condition": null,
+    "action": {
+     "kind": "task"
+    }
+   },
+   "problems": [
+    "trigger_source.interval_s",
+    "action.brief"
+   ]
+  },
+  {
+   "label": "an interval past seven days",
+   "fields": {
+    "name": "x",
+    "trigger_source": {
+     "kind": "schedule",
+     "interval_s": 700000
+    },
+    "condition": null,
+    "action": {
+     "kind": "workflow",
+     "workflow": "w"
+    }
+   },
+   "problems": [
+    "trigger_source.interval_s"
+   ]
+  },
+  {
+   "label": "a time with no UTC offset",
+   "fields": {
+    "name": "x",
+    "trigger_source": {
+     "kind": "at",
+     "at": "2099-01-01T09:00:00"
+    },
+    "condition": null,
+    "action": {
+     "kind": "workflow",
+     "workflow": "w"
+    }
+   },
+   "problems": [
+    "trigger_source.at"
+   ]
+  },
+  {
+   "label": "a file watch with no target",
+   "fields": {
+    "name": "x",
+    "trigger_source": {
+     "kind": "file_change",
+     "target": ""
+    },
+    "condition": null,
+    "action": {
+     "kind": "workflow",
+     "workflow": "w"
+    }
+   },
+   "problems": [
+    "trigger_source.target"
+   ]
+  }
+ ]
+}

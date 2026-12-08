@@ -1,0 +1,123 @@
+{
+  "_generated": "GENERATED — do not edit. Run `node vori-web/scripts/design-tokens.mjs` after changing the colours, the type roles, the radii, the shadows, the spacing, the motion tokens, the --doc-* document colours or the --font-* faces.",
+  "sources": [
+    "vori-web/tailwind.config.ts",
+    "vori-web/src/index.css"
+  ],
+  "colors": {
+    "transparent": "transparent",
+    "current": "currentColor",
+    "bg": "var(--bg)",
+    "raised": "var(--bg-raised)",
+    "sunken": "var(--bg-sunken)",
+    "fg": "var(--fg)",
+    "fg-muted": "var(--fg-muted)",
+    "fg-faint": "var(--fg-faint)",
+    "accent": "var(--accent)",
+    "beta": "var(--beta)",
+    "beta-bg": "var(--beta-bg)",
+    "accent-fill": "var(--accent-fill)",
+    "on-accent": "var(--on-accent)",
+    "accent-text": "var(--accent-text)",
+    "listening": "var(--listening)",
+    "thinking": "var(--thinking)",
+    "speaking": "var(--speaking)",
+    "muted": "var(--muted)",
+    "ok": "var(--ok)",
+    "error": "var(--error)",
+    "ide": "var(--ide)",
+    "find": "var(--find)",
+    "find-current": "var(--find-current)",
+    "hover": "var(--bg-hover)",
+    "hover-raised": "var(--bg-hover-raised)",
+    "focus": "var(--border-focus)",
+    "bar": "var(--bg-bar)",
+    "sheet": "var(--bg-sheet)",
+    "overlay": "var(--bg-overlay)",
+    "band": "var(--band)",
+    "line": "var(--line)",
+    "edge": "var(--edge)",
+    "control-edge": "var(--control-edge)",
+    "field": "var(--field-fill)",
+    "hover-soft": "var(--hover)"
+  },
+  "typeRoles": {
+    "label": "var(--fs-label)",
+    "body": "var(--fs-body)",
+    "subhead": "var(--fs-subhead)",
+    "heading": "var(--fs-heading)",
+    "title": "var(--fs-title)",
+    "display": "var(--fs-display)"
+  },
+  "radii": {
+    "none": "0",
+    "sm": "var(--radius-control)",
+    "md": "var(--radius-surface)",
+    "sheet": "var(--radius-sheet)",
+    "raised": "var(--radius-raised)",
+    "pill": "var(--radius-pill)"
+  },
+  "shadows": {
+    "elev-bar": "var(--elev-bar)",
+    "elev-sheet": "var(--elev-sheet)",
+    "elev-raised": "var(--elev-raised)",
+    "elev-overlay": "var(--elev-overlay)"
+  },
+  "spacing": [
+    "--space-3xs",
+    "--space-2xs",
+    "--space-xs",
+    "--space-sm",
+    "--space-md",
+    "--space-lg",
+    "--space-xl",
+    "--space-2xl",
+    "--space-3xl",
+    "--space-voice-bar"
+  ],
+  "durations": [
+    "--dur-enter",
+    "--dur-exit",
+    "--dur-swap",
+    "--dur-micro",
+    "--dur-sheet-enter",
+    "--dur-sheet-exit",
+    "--dur-arrive",
+    "--dur-meter-attack",
+    "--dur-meter-release",
+    "--dur-meter-swell"
+  ],
+  "durationValues": {
+    "--dur-enter": "220ms",
+    "--dur-exit": "150ms",
+    "--dur-swap": "140ms",
+    "--dur-micro": "120ms",
+    "--dur-sheet-enter": "240ms",
+    "--dur-sheet-exit": "170ms",
+    "--dur-arrive": "400ms",
+    "--dur-meter-attack": "180ms",
+    "--dur-meter-release": "700ms",
+    "--dur-meter-swell": "3200ms"
+  },
+  "easings": [
+    "--ease-enter",
+    "--ease-move"
+  ],
+  "docColors": [
+    "--doc-card",
+    "--doc-ink",
+    "--doc-ink-muted",
+    "--doc-heading",
+    "--doc-label",
+    "--doc-link",
+    "--doc-rule",
+    "--doc-quote-bar",
+    "--doc-quote-tint",
+    "--doc-code-bg"
+  ],
+  "fonts": [
+    "--font-display",
+    "--font-prose",
+    "--font-label"
+  ]
+}

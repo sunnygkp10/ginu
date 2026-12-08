@@ -1,0 +1,28 @@
+{
+  "name": "list-trim-append",
+  "note": "machine_channel.lines at its 300-line bound: one off the head, one on the tail",
+  "before": {
+    "lines": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  "after": {
+    "lines": [
+      "b",
+      "c",
+      "d"
+    ]
+  },
+  "expected": {
+    "list": {
+      "lines": {
+        "drop_head": 1,
+        "append": [
+          "d"
+        ]
+      }
+    }
+  }
+}

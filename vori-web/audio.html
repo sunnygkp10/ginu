@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ginu — audio</title>
+    <!-- Full duplex (browser-audio design.md, Steps 2-3), self-starting as
+         of Step 4a: no theme, no fonts, no manifest — this page is never
+         installed or bookmarked, it is the thing the hidden Tauri window
+         points at (design.md §3.1, invisible there) or a developer's plain
+         tab (§7.2). The button below is only ever seen in the tab case,
+         where it re-runs the same auto-start path if autoplay blocked it. -->
+  </head>
+  <body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;
+               background:#050505;color:#ddd;font-family:ui-monospace,monospace">
+    <div style="text-align:center">
+      <button id="go" style="font:inherit;padding:8px 16px;cursor:pointer">start listening</button>
+      <div id="status" style="margin-top:12px;opacity:.7"></div>
+    </div>
+    <script type="module" src="/src/audio/main.ts"></script>
+  </body>
+</html>

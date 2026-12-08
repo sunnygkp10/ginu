@@ -1,0 +1,92 @@
+/* VS Code — the chat panel wears the editor's own theme. Not a selectable
+ * theme: the extension's webview sends its `--vscode-*` values (ide/
+ * vscodeTheme.ts) and the page switches to this mapping. Every surface,
+ * line, input, button and font follows the editor in light, dark and
+ * high-contrast; the only colour of Ginu's own is the one accent below.
+ *
+ * It maps every token the two bases define (dark.css :root), so a surface
+ * never falls through to Dark Iris inside the editor. Fallbacks chain to a
+ * neighbouring variable, so a theme that leaves one undefined (most leave
+ * input-border unset) still resolves. */
+[data-theme='vscode'] {
+  color-scheme: dark;
+  /* surfaces */
+  --bg: var(--vscode-sideBar-background, var(--vscode-editor-background, #1e1e1e));
+  --bg-bar: var(--vscode-sideBarSectionHeader-background, var(--bg));
+  --bg-sheet: var(--bg);
+  --bg-raised: var(--vscode-input-background, var(--vscode-editorWidget-background, #2a2a2a));
+  --bg-overlay: var(--vscode-editorWidget-background, var(--vscode-menu-background, #252526));
+  --bg-sunken: var(--vscode-editor-background, var(--bg));
+  /* text, three levels */
+  --fg: var(--vscode-sideBar-foreground, var(--vscode-foreground, #cccccc));
+  --fg-muted: var(--vscode-descriptionForeground, color-mix(in srgb, var(--fg) 75%, var(--bg)));
+  --fg-faint: color-mix(in srgb, var(--fg) 62%, var(--bg));
+  /* divider, edge, hover, input outline */
+  --line: var(--vscode-contrastBorder, var(--vscode-panel-border, var(--vscode-widget-border, color-mix(in srgb, var(--fg) 20%, var(--bg)))));
+  --edge: var(--vscode-contrastBorder, var(--vscode-sideBar-border, color-mix(in srgb, var(--fg) 10%, var(--bg))));
+  --hover: var(--vscode-list-hoverBackground, color-mix(in srgb, var(--fg) 6%, transparent));
+  --control-edge: var(--vscode-contrastBorder, var(--vscode-input-border, var(--vscode-widget-border, color-mix(in srgb, var(--fg) 40%, var(--bg)))));
+  /* modal band and the dim behind it */
+  --band: color-mix(in srgb, var(--fg) 4%, transparent);
+  --scrim: rgba(0, 0, 0, 0.45);
+  /* elevation: the editor draws flat panels; an overlay gets its widget shadow */
+  --elev-bar: none;
+  --elev-sheet: none;
+  --elev-raised: none;
+  --elev-overlay: 0 0 0 1px var(--line), 0 8px 24px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.35));
+  /* no frosted glass inside the editor: overlays are its own widget colour */
+  --glass-fill: var(--bg-overlay);
+  --glass-border: var(--line);
+  --elev-glass: var(--elev-overlay);
+  --glass-card-fill: var(--bg-raised);
+  --glass-card-border: var(--line);
+  --elev-glass-card: none;
+  /* the face sphere, as the dark base draws it */
+  --sphere-top: color-mix(in srgb, var(--fg) 17%, var(--home-glow));
+  --sphere-mid: color-mix(in srgb, var(--fg) 5%, var(--home-glow));
+  --sphere-bottom: color-mix(in srgb, var(--bg) 45%, var(--home-glow));
+
+  /* The Ginu accent: icon, links, the dot. Per mode, so it holds on the ground. */
+  --accent: #eb7a42;
+  --accent-text: #eb7a42;
+  /* Buttons are the editor's. */
+  --btn-bg: var(--vscode-button-background, var(--accent));
+  --btn-fg: var(--vscode-button-foreground, #ffffff);
+  --accent-fill: var(--btn-bg);
+  --on-accent: var(--btn-fg);
+  --accent-bg: color-mix(in srgb, var(--accent) 15%, transparent);
+  --you: var(--vscode-charts-green, #7dd3b1);
+
+  /* state colours: the editor's chart colours, never the accent */
+  --listening: var(--vscode-charts-green, #83c9aa);
+  --thinking: var(--vscode-charts-blue, #8caec9);
+  --speaking: var(--vscode-charts-yellow, #e3c181);
+  --ok: var(--vscode-charts-green, #87ad94);
+  --error: var(--vscode-errorForeground, #e2685f);
+  --muted: var(--vscode-errorForeground, #e2685f);
+  --find: var(--vscode-editor-findMatchHighlightBackground, #4a412d);
+  --find-current: var(--vscode-editor-findMatchBackground, #7a6947);
+}
+[data-theme='vscode'][data-vscode-kind='light'] { color-scheme: light; --accent: #c2531a; --accent-text: #b04401; }
+[data-theme='vscode'][data-vscode-kind='high-contrast'] { --accent: #ffb27a; --accent-text: #ffb27a; }
+[data-theme='vscode'][data-vscode-kind='high-contrast-light'] { color-scheme: light; --accent: #8a3300; --accent-text: #8a3300; }
+
+[data-theme='vscode'] body,
+[data-theme='vscode'] button,
+[data-theme='vscode'] textarea,
+[data-theme='vscode'] input {
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+}
+[data-theme='vscode'] .font-mono,
+[data-theme='vscode'] code {
+  font-family: var(--vscode-editor-font-family, ui-monospace, monospace);
+}
+/* High contrast draws every control with an outline. */
+[data-theme='vscode'][data-vscode-kind^='high-contrast'] textarea,
+[data-theme='vscode'][data-vscode-kind^='high-contrast'] button {
+  outline: 1px solid var(--vscode-contrastBorder, currentColor);
+}
+[data-theme='vscode'] :focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--accent));
+  outline-offset: 1px;
+}

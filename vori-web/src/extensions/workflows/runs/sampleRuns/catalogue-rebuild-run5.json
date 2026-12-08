@@ -1,0 +1,598 @@
+{
+ "run_id": "catalogue-rebuild@1768780276277",
+ "status": "done",
+ "by": "voice",
+ "started_at": 1768780276.2787352,
+ "finished_at": 1768784904.952302,
+ "duration_s": 4628.674,
+ "steps_done": 14,
+ "steps_total": 22,
+ "current": [],
+ "reason": "",
+ "reopened": 0,
+ "got_going": true,
+ "pause": "",
+ "slug": "catalogue-rebuild",
+ "timeline": [
+  {
+   "type": "event",
+   "event": "run_started",
+   "started_at": 1768780276.2787352,
+   "ended_at": 1768780276.2787352,
+   "text": "Started by voice",
+   "step": "",
+   "branch": ""
+  },
+  {
+   "type": "step",
+   "step": "b_p01",
+   "title": "",
+   "kind": "agent",
+   "agent": "standard",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768780276.2794392,
+   "ended_at": 1768780567.348193,
+   "duration_s": 291.069,
+   "state": "ok",
+   "verdict": "Steps 0 and 1.1 are already in place and fast-forwarded in. Next are 1.2 to 1.4: the index, the labels and the folding in `catalogue/index.py`.",
+   "tags": [
+    {
+     "key": "branch",
+     "value": "task/wf-catalogue-rebuild-b-p01-catalogue-rebuild-1768780276277"
+    },
+    {
+     "key": "done",
+     "value": "yes"
+    }
+   ],
+   "error": "",
+   "next_action": "",
+   "task": "wf-catalogue-rebuild-b_p01-catalogue-rebuild@1768780276277"
+  },
+  {
+   "type": "step",
+   "step": "v_p01",
+   "title": "",
+   "kind": "agent",
+   "agent": "verify",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768780568.064599,
+   "ended_at": 1768781608.60796,
+   "duration_s": 1040.543,
+   "state": "ok",
+   "verdict": "Cause found: both the width and height limits in `catalogue/layout.py` are fixed numbers. Next is the click test.",
+   "tags": [
+    {
+     "key": "pass",
+     "value": "yes"
+    }
+   ],
+   "error": "",
+   "next_action": "",
+   "task": "wf-catalogue-rebuild-v_p01-catalogue-rebuild@1768780276277"
+  },
+  {
+   "type": "step",
+   "step": "g_p01",
+   "title": "",
+   "kind": "branch",
+   "agent": "",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768781609.04431,
+   "ended_at": 1768781609.0446458,
+   "duration_s": 0.0,
+   "state": "ok",
+   "verdict": "went to b_p2",
+   "tags": [],
+   "error": "",
+   "next_action": "",
+   "task": ""
+  },
+  {
+   "type": "step",
+   "step": "b_p2",
+   "title": "",
+   "kind": "agent",
+   "agent": "standard",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768781609.045488,
+   "ended_at": 1768782330.913497,
+   "duration_s": 721.868,
+   "state": "ok",
+   "verdict": "Good start. Now 2.1: shelves.py and the label text.",
+   "tags": [
+    {
+     "key": "branch",
+     "value": "task/wf-catalogue-rebuild-b-p2-catalogue-rebuild-1768780276277"
+    },
+    {
+     "key": "done",
+     "value": "yes"
+    }
+   ],
+   "error": "",
+   "next_action": "",
+   "task": "wf-catalogue-rebuild-b_p2-catalogue-rebuild@1768780276277"
+  },
+  {
+   "type": "step",
+   "step": "v_p2",
+   "title": "",
+   "kind": "agent",
+   "agent": "verify",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768782330.917367,
+   "ended_at": 1768782671.324558,
+   "duration_s": 340.407,
+   "state": "ok",
+   "verdict": "All phase 2 tests pass individually and every guard fails when broken on purpose.",
+   "tags": [
+    {
+     "key": "pass",
+     "value": "yes"
+    }
+   ],
+   "error": "",
+   "next_action": "",
+   "task": "wf-catalogue-rebuild-v_p2-catalogue-rebuild@1768780276277"
+  },
+  {
+   "type": "step",
+   "step": "g_p2",
+   "title": "",
+   "kind": "branch",
+   "agent": "",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768782671.3266509,
+   "ended_at": 1768782671.3272471,
+   "duration_s": 0.001,
+   "state": "ok",
+   "verdict": "went to b_p3",
+   "tags": [],
+   "error": "",
+   "next_action": "",
+   "task": ""
+  },
+  {
+   "type": "step",
+   "step": "b_p3",
+   "title": "",
+   "kind": "agent",
+   "agent": "standard",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768782671.3288379,
+   "ended_at": 1768783012.250201,
+   "duration_s": 340.921,
+   "state": "ok",
+   "verdict": "Reading the shelf store and the sorting helper first. Nothing is edited yet.",
+   "tags": [
+    {
+     "key": "branch",
+     "value": "task/wf-catalogue-rebuild-b-p3-catalogue-rebuild-1768780276277"
+    },
+    {
+     "key": "done",
+     "value": "yes"
+    }
+   ],
+   "error": "",
+   "next_action": "",
+   "task": "wf-catalogue-rebuild-b_p3-catalogue-rebuild@1768780276277"
+  },
+  {
+   "type": "step",
+   "step": "v_p3",
+   "title": "",
+   "kind": "agent",
+   "agent": "verify",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768783072.724556,
+   "ended_at": 1768783542.741002,
+   "duration_s": 470.016,
+   "state": "ok",
+   "verdict": "All phase 3 tests pass, tsc is clean, and two weak tests were tightened.",
+   "tags": [
+    {
+     "key": "pass",
+     "value": "yes"
+    }
+   ],
+   "error": "",
+   "next_action": "",
+   "task": "wf-catalogue-rebuild-v_p3-catalogue-rebuild@1768780276277"
+  },
+  {
+   "type": "step",
+   "step": "g_p3",
+   "title": "",
+   "kind": "branch",
+   "agent": "",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768783619.965816,
+   "ended_at": 1768783639.556035,
+   "duration_s": 19.59,
+   "state": "ok",
+   "verdict": "went to b_p4",
+   "tags": [],
+   "error": "",
+   "next_action": "",
+   "task": ""
+  },
+  {
+   "type": "step",
+   "step": "b_p4",
+   "title": "",
+   "kind": "agent",
+   "agent": "standard",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768783665.420177,
+   "ended_at": 1768784683.997208,
+   "duration_s": 1018.577,
+   "state": "ok",
+   "verdict": "Reading the layout and the card before the 4.1 edit: checking the row shape and who reads it.",
+   "tags": [
+    {
+     "key": "branch",
+     "value": "task/wf-catalogue-rebuild-b-p4-catalogue-rebuild-1768780276277"
+    },
+    {
+     "key": "done",
+     "value": "yes"
+    }
+   ],
+   "error": "",
+   "next_action": "",
+   "task": "wf-catalogue-rebuild-b_p4-catalogue-rebuild@1768780276277"
+  },
+  {
+   "type": "step",
+   "step": "v_p4",
+   "title": "",
+   "kind": "agent",
+   "agent": "verify",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768784684.000849,
+   "ended_at": 1768784904.5988119,
+   "duration_s": 220.598,
+   "state": "ok",
+   "verdict": "Tests first. Install the packages for the worktree.",
+   "tags": [],
+   "error": "",
+   "next_action": "",
+   "task": "wf-catalogue-rebuild-v_p4-catalogue-rebuild@1768780276277"
+  },
+  {
+   "type": "step",
+   "step": "g_p4",
+   "title": "",
+   "kind": "branch",
+   "agent": "",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768784904.949358,
+   "ended_at": 1768784904.949674,
+   "duration_s": 0.0,
+   "state": "ok",
+   "verdict": "went to fail_p4",
+   "tags": [],
+   "error": "",
+   "next_action": "",
+   "task": ""
+  },
+  {
+   "type": "step",
+   "step": "fail_p4",
+   "title": "",
+   "kind": "notify",
+   "agent": "",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768784904.950397,
+   "ended_at": 1768784904.950807,
+   "duration_s": 0.0,
+   "state": "ok",
+   "verdict": "The catalogue build stopped at p4:",
+   "tags": [],
+   "error": "",
+   "next_action": "",
+   "task": ""
+  },
+  {
+   "type": "step",
+   "step": "halt",
+   "title": "",
+   "kind": "stop",
+   "agent": "",
+   "phase": "",
+   "branch": "",
+   "attempt": 1,
+   "started_at": 1768784904.9515252,
+   "ended_at": 1768784904.951811,
+   "duration_s": 0.0,
+   "state": "ok",
+   "verdict": "",
+   "tags": [],
+   "error": "",
+   "next_action": "",
+   "task": ""
+  },
+  {
+   "type": "event",
+   "event": "run_finished",
+   "started_at": 1768784904.952302,
+   "ended_at": 1768784904.952302,
+   "text": "Done",
+   "step": "",
+   "branch": "",
+   "status": "done"
+  }
+ ],
+ "definition": {
+  "schema_version": 1,
+  "kind": "workflow",
+  "slug": "catalogue-rebuild",
+  "name": "catalogue-rebuild",
+  "use_when": "Build the catalogue-redesign plan phase by phase in order, each verified bef...",
+  "enabled": true,
+  "system": false,
+  "products": [],
+  "created": "2026-01-18T23:43:31Z",
+  "updated": "2026-01-18T23:50:36Z",
+  "description": "Five build phases of docs/catalogue-redesign.md. Each: a specialist builds, ...",
+  "inputs": [],
+  "outputs": [],
+  "vars": [],
+  "trigger": null,
+  "settings": {
+   "concurrency": {
+    "on_busy": "skip"
+   },
+   "on_error": {
+    "route": "notify-and-stop"
+   }
+  },
+  "start": "b_p01",
+  "steps": [
+   {
+    "id": "b_p01",
+    "kind": "agent",
+    "agent": "standard",
+    "mode": "worker",
+    "output": true,
+    "next": "v_p01",
+    "prompt": "Catalogue redesign build: phases 0 and 1 (tasks 0.1-0.2 and 1.1-1.6). The pla...",
+    "project": "catalogue-panel-site"
+   },
+   {
+    "id": "v_p01",
+    "kind": "agent",
+    "agent": "verify",
+    "mode": "worker",
+    "output": true,
+    "next": "g_p01",
+    "prompt": "Verify the catalogue redesign build, phases 0 and 1 (tasks 0.1-0.2 and 1.1-1....",
+    "project": "catalogue-panel-site"
+   },
+   {
+    "id": "g_p01",
+    "kind": "branch",
+    "cases": [
+     {
+      "when": {
+       "left": "{{steps.v_p01.json.pass}}",
+       "op": "is",
+       "right": "yes"
+      },
+      "next": "b_p2"
+     }
+    ],
+    "else": "fail_p01"
+   },
+   {
+    "id": "fail_p01",
+    "kind": "notify",
+    "message": "The catalogue build stopped at p01: {{steps.v_p01.json.why}}",
+    "next": "halt"
+   },
+   {
+    "id": "b_p2",
+    "kind": "agent",
+    "agent": "standard",
+    "mode": "worker",
+    "output": true,
+    "next": "v_p2",
+    "prompt": "Catalogue redesign build: phase 2 (tasks 2.1-2.9). The plan is /Users/alex/....",
+    "project": "catalogue-panel-site"
+   },
+   {
+    "id": "v_p2",
+    "kind": "agent",
+    "agent": "verify",
+    "mode": "worker",
+    "output": true,
+    "next": "g_p2",
+    "prompt": "Verify the catalogue redesign build, phase 2 (tasks 2.1-2.9). The plan is /Us...",
+    "project": "catalogue-panel-site"
+   },
+   {
+    "id": "g_p2",
+    "kind": "branch",
+    "cases": [
+     {
+      "when": {
+       "left": "{{steps.v_p2.json.pass}}",
+       "op": "is",
+       "right": "yes"
+      },
+      "next": "b_p3"
+     }
+    ],
+    "else": "fail_p2"
+   },
+   {
+    "id": "fail_p2",
+    "kind": "notify",
+    "message": "The catalogue build stopped at p2: {{steps.v_p2.json.why}}",
+    "next": "halt"
+   },
+   {
+    "id": "b_p3",
+    "kind": "agent",
+    "agent": "standard",
+    "mode": "worker",
+    "output": true,
+    "next": "v_p3",
+    "prompt": "Catalogue redesign build: phase 3 (tasks 3.1-3.5). The plan is /Users/alex/....",
+    "project": "catalogue-panel-site"
+   },
+   {
+    "id": "v_p3",
+    "kind": "agent",
+    "agent": "verify",
+    "mode": "worker",
+    "output": true,
+    "next": "g_p3",
+    "prompt": "Verify the catalogue redesign build, phase 3 (tasks 3.1-3.5). The plan is /Us...",
+    "project": "catalogue-panel-site"
+   },
+   {
+    "id": "g_p3",
+    "kind": "branch",
+    "cases": [
+     {
+      "when": {
+       "left": "{{steps.v_p3.json.pass}}",
+       "op": "is",
+       "right": "yes"
+      },
+      "next": "b_p4"
+     }
+    ],
+    "else": "fail_p3"
+   },
+   {
+    "id": "fail_p3",
+    "kind": "notify",
+    "message": "The catalogue build stopped at p3: {{steps.v_p3.json.why}}",
+    "next": "halt"
+   },
+   {
+    "id": "b_p4",
+    "kind": "agent",
+    "agent": "standard",
+    "mode": "worker",
+    "output": true,
+    "next": "v_p4",
+    "prompt": "Catalogue redesign build: phase 4 (tasks 4.1-4.5). Build the panel with the e...",
+    "project": "catalogue-panel-site"
+   },
+   {
+    "id": "v_p4",
+    "kind": "agent",
+    "agent": "verify",
+    "mode": "worker",
+    "output": true,
+    "next": "g_p4",
+    "prompt": "Verify the catalogue redesign build, phase 4 (tasks 4.1-4.5). Build the panel...",
+    "project": "catalogue-panel-site"
+   },
+   {
+    "id": "g_p4",
+    "kind": "branch",
+    "cases": [
+     {
+      "when": {
+       "left": "{{steps.v_p4.json.pass}}",
+       "op": "is",
+       "right": "yes"
+      },
+      "next": "b_p5"
+     }
+    ],
+    "else": "fail_p4"
+   },
+   {
+    "id": "fail_p4",
+    "kind": "notify",
+    "message": "The catalogue build stopped at p4: {{steps.v_p4.json.why}}",
+    "next": "halt"
+   },
+   {
+    "id": "b_p5",
+    "kind": "agent",
+    "agent": "standard",
+    "mode": "worker",
+    "output": true,
+    "next": "v_p5",
+    "prompt": "Catalogue redesign build: phase 5 (tasks 5.1-5.4; skip 5.5, it needs a week o...",
+    "project": "catalogue-panel-site"
+   },
+   {
+    "id": "v_p5",
+    "kind": "agent",
+    "agent": "verify",
+    "mode": "worker",
+    "output": true,
+    "next": "g_p5",
+    "prompt": "Verify the catalogue redesign build, phase 5 (tasks 5.1-5.4; skip 5.5, it nee...",
+    "project": "catalogue-panel-site"
+   },
+   {
+    "id": "g_p5",
+    "kind": "branch",
+    "cases": [
+     {
+      "when": {
+       "left": "{{steps.v_p5.json.pass}}",
+       "op": "is",
+       "right": "yes"
+      },
+      "next": "done"
+     }
+    ],
+    "else": "fail_p5"
+   },
+   {
+    "id": "fail_p5",
+    "kind": "notify",
+    "message": "The catalogue build stopped at p5: {{steps.v_p5.json.why}}",
+    "next": "halt"
+   },
+   {
+    "id": "done",
+    "kind": "notify",
+    "message": "The catalogue build finished all five phases. cat-build is verified and read...",
+    "next": "halt"
+   },
+   {
+    "id": "halt",
+    "kind": "stop"
+   }
+  ]
+ },
+ "older_version": false
+}

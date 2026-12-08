@@ -1,0 +1,20 @@
+/* The shared Table (components/Table.tsx): an ARIA table of divs so it can
+   reflow. Columns come from `--table-cols` (set inline by the component).
+   At 620px of its own width it drops to two columns: the primary cell and the
+   action cell, with every other cell stacked beneath carrying its own label.
+   The header row stays for assistive tech only. Separators are ROW_RULE
+   classes from Divider, not borders. */
+.vori-table { container-type: inline-size; }
+.vori-table-row { display: grid; grid-template-columns: var(--table-cols); align-items: start; gap: var(--space-lg); padding: var(--space-lg) var(--space-md); overflow-wrap: anywhere; }
+.vori-table-head { padding-top: var(--space-sm); padding-bottom: var(--space-sm); align-items: end; }
+.vori-table-cell { min-width: 0; display: flex; flex-direction: column; gap: var(--space-2xs); }
+.vori-table-label { display: none; }
+.vori-table-action { align-items: flex-end; justify-content: flex-start; text-align: right; }
+@container (max-width: 620px) {
+  .vori-table-row { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm) var(--space-md); }
+  .vori-table-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+  .vori-table-primary { grid-column: 1; grid-row: 1; }
+  .vori-table-action { grid-column: 2; grid-row: 1; }
+  .vori-table-cell:not(.vori-table-primary):not(.vori-table-action) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: var(--space-md); }
+  .vori-table-label { display: block; }
+}

@@ -1,0 +1,5 @@
+/* The beta tag beside the wordmark (GinuLockup): brand orange, fixed across
+ * themes rather than the theme accent. Light grounds get the darker orange so
+ * it holds as small text. */
+:root { --beta: #E8590C; --beta-bg: rgba(232, 89, 12, 0.08); }
+[data-theme^='light-'] { --beta: #C2440A; --beta-bg: rgba(194, 68, 10, 0.08); }

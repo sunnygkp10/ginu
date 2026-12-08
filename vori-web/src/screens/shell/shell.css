@@ -1,0 +1,52 @@
+/* Same roles, materials and motion as Engine. The terminal keeps the available height. */
+.shell-screen { display:flex; flex-direction:column; flex:1; width:100%; min-width:0; min-height:0; height:100%; gap:var(--space-lg); padding:var(--space-xl) var(--space-2xl); overflow-y:auto; }
+.shell-screen-heading { display:flex; align-items:center; justify-content:space-between; gap:var(--space-lg); flex-shrink:0; }
+.shell-field-label { display:flex; flex-direction:column; min-width:0; gap:var(--space-xs); }
+.shell-actions { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-sm); }.shell-pane-status button { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-sm); min-height:40px; }
+.shell-drop[data-drop] { outline:1px solid var(--accent); outline-offset:-1px; background:var(--bg-hover); }
+.shell-form { display:flex; flex-direction:column; gap:var(--space-lg); padding:var(--space-xl) var(--space-lg); border-bottom:1px solid var(--line); transition:opacity var(--dur-enter) var(--ease-enter); }.shell-form p,.shell-form h2 { overflow-wrap:anywhere; }
+.shell-error { color:var(--error); }
+.shell-split { min-height:340px; }.shell-pane-count { margin-left:auto; }
+.shell-pane { container-type:inline-size; display:flex; flex-direction:column; min-width:0; min-height:280px; height:100%; overflow:hidden; border:1px solid var(--edge); border-radius: var(--radius-surface); background:var(--bg-sunken); }.shell-pane:focus-within { border-color:var(--border-focus); }
+
+
+.shell-cwd { overflow-wrap:anywhere; }.shell-terminal-slot { flex:1; min-height:120px; min-width:0; overflow:hidden; }.shell-pane-message { padding:var(--space-2xl); line-height:1.6; overflow-wrap:anywhere; }
+.shell-pane-status { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-md); padding:var(--space-md) var(--space-lg); flex-shrink:0; border-top:1px solid var(--line); background:var(--bg-raised); }.shell-pane-status p { flex:1; min-width:100px; }
+
+@starting-style { .shell-form { opacity:0; } }
+@media (max-width:767px) { .shell-screen { padding:var(--space-lg); gap:var(--space-md); }}
+@media (prefers-reduced-motion:reduce) { .shell-screen *, nav[aria-label=Shells] * { animation:none!important; transition:none!important; } }
+.shell-menu { display:flex; flex-direction:column; padding:var(--space-2xs); min-width:200px; }
+.shell-menu-item { display:flex; align-items:center; width:100%; min-height:32px; padding:var(--space-xs) var(--space-sm); text-align:left; border-radius: var(--radius-control); color:var(--fg); transition:background var(--dur-exit) var(--ease-enter); }
+.shell-menu-item:hover:not(:disabled),.shell-menu-item:focus-visible { background:var(--bg-hover-raised); outline:none; transition-duration:var(--dur-enter); }
+.shell-menu-item:disabled { color:var(--fg-faint); cursor:not-allowed; }
+.shell-menu-item[aria-checked=true] { background:var(--accent-bg); }
+.shell-menu-danger { color:var(--error); }
+.shell-menu-form { padding:var(--space-2xs); }.shell-menu-note { padding:var(--space-xs) var(--space-sm); overflow-wrap:anywhere; }
+.shell-rename { display:flex; flex-direction:column; gap:var(--space-2xs); flex:1; min-width:0; }
+.shell-end { display:flex; flex-direction:column; gap:var(--space-sm); flex:1; min-width:0; padding:var(--space-sm) var(--space-lg); overflow-wrap:anywhere; transition:opacity var(--dur-enter) var(--ease-enter); }
+@starting-style { .shell-end { opacity:0; } }
+
+/* the list rows are SubNavRows; what is left here is the glyph and the menu reveal */
+.shell-glyph { display:inline-flex; align-items:center; justify-content:center; width:16px; flex-shrink:0; }
+.shell-menu-trigger { opacity:0; margin-right:var(--space-2xs); transition:opacity var(--dur-exit) var(--ease-enter),color var(--dur-exit) var(--ease-enter),background var(--dur-exit) var(--ease-enter); }
+[data-subnav-frame]:hover .shell-menu-trigger,[data-subnav-frame]:focus-within .shell-menu-trigger,[data-subnav-frame][data-selected] .shell-menu-trigger,.vori-subnav-head:hover .shell-menu-trigger,.vori-subnav-head:focus-within .shell-menu-trigger,.shell-menu-trigger[aria-expanded=true],.vori-pane-header .shell-menu-trigger { opacity:1; transition-duration:var(--dur-enter); }
+.shell-group-tools .shell-icon { opacity:0; transition:opacity var(--dur-exit) var(--ease-enter),color var(--dur-exit) var(--ease-enter),background var(--dur-exit) var(--ease-enter); }
+.vori-subnav-head:hover .shell-group-tools .shell-icon,.vori-subnav-head:focus-within .shell-group-tools .shell-icon { opacity:1; transition-duration:var(--dur-enter); }
+.shell-menu-heading { padding:var(--space-sm) var(--space-sm) var(--space-3xs); }
+.shell-lost { display:flex; flex-direction:column; gap:var(--space-2xs); padding:var(--space-sm) var(--space-lg); border-bottom:1px solid var(--line); }
+@media (pointer:coarse),(max-width:767px) { .shell-menu-trigger,.shell-group-tools .shell-icon { opacity:1; }.shell-menu-item { min-height:44px; }.shell-pane-switch { min-width:44px; min-height:44px; } }
+
+/* the pane: one header line, an accent edge on the focused pane of several */
+.shell-pane { border-top:2px solid transparent; transition:border-color var(--dur-exit) var(--ease-enter); }
+.shell-pane[data-focus=focused] { border-top-color:var(--accent); transition-duration:var(--dur-enter); }
+.shell-pane-header { display:flex; align-items:center; gap:var(--space-sm); min-height:28px; padding:0 var(--space-2xs) 0 var(--space-md); border-bottom:1px solid var(--line); background:var(--bg-raised); flex-shrink:0; }
+.shell-pane[data-focus=other] .shell-pane-header { color:var(--fg-faint); }
+.shell-pane-switch { display:inline-flex; align-items:center; gap:var(--space-2xs); min-width:0; max-width:50%; min-height:28px; border-radius: var(--radius-control); color:var(--fg); }
+.shell-pane[data-focus=other] .shell-pane-switch { color:var(--fg-muted); }
+.shell-pane-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.shell-pane-header .shell-cwd { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.shell-pane-menu { opacity:1; margin-right:0; }
+.shell-menu-rule { margin:var(--space-2xs) 0; border:0; border-top:1px solid var(--line); }
+.shell-capture { margin:0; white-space:pre-wrap; }
+.shell-pane-status button { min-height:28px; }

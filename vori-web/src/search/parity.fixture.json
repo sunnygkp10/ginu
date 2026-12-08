@@ -1,0 +1,147 @@
+[
+ {
+  "text": "billing migration",
+  "texts": [
+   "The billing migration is half done; tokens next."
+  ],
+  "terms": [
+   "billing",
+   "migration"
+  ],
+  "matches": true,
+  "snippet": "The billing migration is half done; tokens next.",
+  "spans": [
+   [
+    4,
+    11
+   ],
+   [
+    12,
+    21
+   ]
+  ]
+ },
+ {
+  "text": "\"near the castle\" lives",
+  "texts": [
+   "The user lives in Valencia, near the castle."
+  ],
+  "terms": [
+   "near the castle",
+   "lives"
+  ],
+  "matches": true,
+  "snippet": "The user lives in Valencia, near the castle.",
+  "spans": [
+   [
+    9,
+    14
+   ],
+   [
+    28,
+    43
+   ]
+  ]
+ },
+ {
+  "text": "needle",
+  "texts": [
+   "padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding padding needle in the middle trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing "
+  ],
+  "terms": [
+   "needle"
+  ],
+  "matches": true,
+  "snippet": "…adding padding padding padding padding needle in the middle trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing trailing…",
+  "spans": [
+   [
+    40,
+    46
+   ]
+  ]
+ },
+ {
+  "text": "tokens",
+  "texts": [
+   "no match here",
+   "Move tokens to the new store"
+  ],
+  "terms": [
+   "tokens"
+  ],
+  "matches": true,
+  "snippet": "Move tokens to the new store",
+  "spans": [
+   [
+    5,
+    11
+   ]
+  ]
+ },
+ {
+  "text": "  spaced   out  ",
+  "texts": [
+   "a   spaced\n out   line"
+  ],
+  "terms": [
+   "spaced",
+   "out"
+  ],
+  "matches": true,
+  "snippet": "a spaced out line",
+  "spans": [
+   [
+    2,
+    8
+   ],
+   [
+    9,
+    12
+   ]
+  ]
+ },
+ {
+  "text": "a",
+  "texts": [
+   "abc"
+  ],
+  "terms": [],
+  "matches": false,
+  "snippet": "",
+  "spans": []
+ },
+ {
+  "text": "\"unterminated phrase",
+  "texts": [
+   "an unterminated phrase appears"
+  ],
+  "terms": [
+   "unterminated phrase"
+  ],
+  "matches": true,
+  "snippet": "an unterminated phrase appears",
+  "spans": [
+   [
+    3,
+    22
+   ]
+  ]
+ },
+ {
+  "text": "Édinburgh",
+  "texts": [
+   "The user lives in édinburgh."
+  ],
+  "terms": [
+   "édinburgh"
+  ],
+  "matches": true,
+  "snippet": "The user lives in édinburgh.",
+  "spans": [
+   [
+    18,
+    27
+   ]
+  ]
+ }
+]

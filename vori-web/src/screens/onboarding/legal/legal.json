@@ -1,0 +1,13 @@
+{
+  "terms": {
+    "version": "2",
+    "status": "effective",
+    "sha256": "5372ad352c990e34ae31de073ea0216bbb4fe409dfecfead631077bb2c8751bd"
+  },
+  "privacy": {
+    "version": "2",
+    "status": "effective",
+    "sha256": "e9cd267fa85e34aefd7210b83d8fd43571ed789672557134fa7c3e97196913b3"
+  },
+  "disclosure_version": "2"
+}

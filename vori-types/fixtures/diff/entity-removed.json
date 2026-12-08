@@ -1,0 +1,28 @@
+{
+  "name": "entity-removed",
+  "note": "the 72h archive moves a finished run out of the registry",
+  "before": {
+    "agents": {
+      "a": {
+        "label": "a"
+      },
+      "b": {
+        "label": "b"
+      }
+    }
+  },
+  "after": {
+    "agents": {
+      "a": {
+        "label": "a"
+      }
+    }
+  },
+  "expected": {
+    "del": {
+      "agents": [
+        "b"
+      ]
+    }
+  }
+}

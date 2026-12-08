@@ -1,0 +1,26 @@
+Ginu identity mark, as rendered by vori-web/src/app/TopBar.tsx:
+
+    <span className="font-mono text-body font-bold text-fg">◉‿◉</span>
+
+Glyph string (3 code points):
+    U+25C9 FISHEYE
+    U+203F UNDERTIE
+    U+25C9 FISHEYE
+
+CSS font stack is "IBM Plex Mono", ui-monospace, monospace at font-weight 700.
+IBM Plex Mono's shipped subsets (vori-web/public/fonts) do not cover either
+code point, so Chromium falls back per-glyph. Confirmed via CDP
+CSS.getPlatformFontsForNode against the live dev server (macOS):
+
+    ◉ (FISHEYE)   -> Menlo-Bold
+    ‿ (UNDERTIE)  -> Courier-Bold
+
+Colour is --fg on --bg from the active theme (vori-web/src/themes/void.css):
+    --fg: #f1efe9
+    --bg: #050505
+
+mark-master.png is that exact glyph string rasterised in Chromium at
+font-size 700px / font-weight 700, using the two fallback fonts above,
+cropped to its ink bounding box, ink colour #f1efe9 on a transparent
+background. gen-app-icons.py composites this master onto --bg to produce
+the app icon exports; it does not redraw the glyph from geometry.

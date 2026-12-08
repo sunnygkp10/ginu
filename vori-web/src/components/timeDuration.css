@@ -1,0 +1,35 @@
+.vori-timeduration { display: inline-flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
+.vori-timeduration-unit { display: inline-flex; align-items: center; gap: var(--space-xs); flex-wrap: nowrap; }
+.vori-timeduration-segment { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.vori-timeduration-sep { padding-right: var(--space-3xs); }
+.vori-timeduration-input {
+  width: 4ch;
+  min-height: 44px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: var(--space-sm) var(--space-2xs);
+  background: var(--bg);
+  color: var(--fg);
+  transition: background-color var(--dur-micro) var(--ease-enter), border-color var(--dur-micro) var(--ease-enter);
+}
+.vori-timeduration-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--fg-muted);
+  transition: background-color var(--dur-micro) var(--ease-enter), border-color var(--dur-micro) var(--ease-enter);
+}
+.vori-timeduration-input:disabled, .vori-timeduration-step:disabled { cursor: not-allowed; opacity: var(--disabled-opacity); }
+.vori-timeduration-input:focus-visible, .vori-timeduration-step:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
+@media (hover: hover) {
+  .vori-timeduration-step:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--fg-muted); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vori-timeduration-input, .vori-timeduration-step { transition: none; }
+}

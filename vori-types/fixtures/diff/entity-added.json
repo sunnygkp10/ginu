@@ -1,0 +1,36 @@
+{
+  "name": "entity-added",
+  "note": "a new task appears in agents.agents \u2014 one record on the wire, not 462",
+  "before": {
+    "agents": {
+      "a": {
+        "label": "a",
+        "status": "queued"
+      }
+    },
+    "scratchpad": {}
+  },
+  "after": {
+    "agents": {
+      "a": {
+        "label": "a",
+        "status": "queued"
+      },
+      "b": {
+        "label": "b",
+        "status": "running"
+      }
+    },
+    "scratchpad": {}
+  },
+  "expected": {
+    "set": {
+      "agents": {
+        "b": {
+          "label": "b",
+          "status": "running"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+/* FROSTED GLASS on overlays (design-system redesign §4.5, decision 10).
+ *
+ * The one place `backdrop-filter` may be written (scripts/lint-glass.mjs).
+ * Solid is the default: a `Sheet level="overlay"` paints --bg-overlay, --line
+ * and --elev-overlay in Sheet.tsx, and this file only ever adds glass on top,
+ * and only when src/app/glass.ts has set `data-glass="on"` on the root. That is
+ * never on a phone, never under Reduce Transparency, more contrast or forced
+ * colours, never over a light scratchpad, never on a low-end or lagging
+ * device, never with the Frosted overlays switch off. Components do not test
+ * the attribute; they render a Sheet and this file does the rest.
+ *
+ * Inside the @supports block, so an engine without backdrop-filter never sees
+ * a see-through panel with no blur. Colours live in the theme files. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-glass='on'] [data-sheet='overlay'] {
+    background: var(--glass-fill);
+    border-color: var(--glass-border);
+    box-shadow: var(--elev-glass);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  /* the cards inside a glass overlay are glass too: a top-lit tint, a
+   * hairline, a lit top edge. A raised Sheet is a card; so is anything that
+   * marks itself `data-glass-card` (the attention cards, which keep their
+   * own accent edge). */
+  :root[data-glass='on'] [data-sheet='overlay'] :is([data-sheet='raised'], [data-glass-card]) {
+    background: var(--glass-card-fill);
+    border-color: var(--glass-card-border);
+    border-radius: var(--radius-glass-card);
+    box-shadow: var(--elev-glass-card);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
+    /* secondary text on a glass card measures 4.3:1 over the app's own
+     * surfaces, a hair under AA: it steps up one level (§4.5, point 1) */
+    --fg-faint: var(--fg-muted);
+  }
+}

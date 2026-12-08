@@ -1,0 +1,39 @@
+{
+  "name": "entity-changed",
+  "note": "a level-2 value is replaced WHOLE \u2014 the diff never reaches inside a record",
+  "before": {
+    "agents": {
+      "a": {
+        "label": "a",
+        "status": "queued",
+        "tail": [
+          "x"
+        ]
+      }
+    }
+  },
+  "after": {
+    "agents": {
+      "a": {
+        "label": "a",
+        "status": "running",
+        "tail": [
+          "x"
+        ]
+      }
+    }
+  },
+  "expected": {
+    "set": {
+      "agents": {
+        "a": {
+          "label": "a",
+          "status": "running",
+          "tail": [
+            "x"
+          ]
+        }
+      }
+    }
+  }
+}

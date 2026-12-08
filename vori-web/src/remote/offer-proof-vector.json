@@ -1,0 +1,11 @@
+{
+  "public_key": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "FNeTXu_t9eBsVIXkmUflMc1NYsvWZUnuJ8VYJgyxSxw",
+    "y": "_yPT-BBuBTWpWVuzXaTWdmnax6lWpQdA8xYDsfG_oUE"
+  },
+  "nonce": "golden-vector-nonce-Qm9vZ2xl",
+  "sdp": "v=0\r\no=- 4611731400430051336 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1\r\n",
+  "proof": "MWMy8M+dpf+Qi2M+BK22k3UDCm0eKDGYEygY4hw7aRFRF0cCg8V5v5nHOMfECVs9u3Pmq3UztMEGrWqgl9ukNQ=="
+}

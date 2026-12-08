@@ -1,0 +1,13 @@
+/* The underline variant of Segmented (memory brief 2, D0): promoted here
+   from engine.css so Engine, Memory and the next screen that needs tabs all
+   draw the same control. No `!important` — the component sets no inline
+   background or colour in this variant, so these rules win on their own. */
+.vori-segmented-underline { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; overflow: visible; gap: var(--space-2xl); }
+.vori-segmented-underline > [role='tab'], .vori-segmented-underline > button {
+  background: transparent; color: var(--fg-muted); padding: var(--space-md) var(--space-2xs); min-height: 44px;
+  border-bottom: 2px solid transparent; margin-bottom: calc(var(--space-3xs) * -1);
+  transition: color var(--dur-micro) var(--ease-enter), border-color var(--dur-micro) var(--ease-enter);
+}
+.vori-segmented-underline > [aria-selected='true'], .vori-segmented-underline > [aria-pressed='true'] { color: var(--accent-text); border-bottom-color: var(--accent); }
+@media (hover: hover) { .vori-segmented-underline > button:hover { color: var(--fg); } }
+@media (prefers-reduced-motion: reduce) { .vori-segmented-underline > button { transition: none; } }

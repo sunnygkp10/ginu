@@ -1,0 +1,1 @@
+["shell.attach", "shell.close", "shell.close_idle", "shell.create", "shell.detach", "shell.dismiss_lost", "shell.group", "shell.group_create", "shell.group_remove", "shell.group_rename", "shell.rename", "shell.resize", "shell.restart"]
