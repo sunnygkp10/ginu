@@ -1,0 +1,41 @@
+<article data-page="code-review" data-title="Review: what this change does">
+  <style>
+    /* optional: refine the kit with document tokens only (see the guide) */
+    .lede { color: var(--doc-ink-muted); }
+  </style>
+
+  <section id="summary" data-label="Summary">
+    <h2>Summary</h2>
+    <p class="lede">What the change is for, in three lines at most.</p>
+    <p>Files touched, lines added and removed.</p>
+  </section>
+
+  <section id="what-changed" data-label="What changed">
+    <h2>What changed</h2>
+    <div id="hunk-1" data-anchor data-label="The first logical change" class="kit-card">
+      <h3>The first logical change</h3>
+      <p>One or two sentences on what it does and why.</p>
+      <pre class="kit-code"><code>the lines that matter, 30 at most</code></pre>
+    </div>
+  </section>
+
+  <section id="risks" data-label="Risks">
+    <h2>Risks</h2>
+    <div id="risk-first" data-anchor data-label="The biggest risk" class="kit-card kit-risk-high">
+      <h3>The biggest risk</h3>
+      <p>What could go wrong, and when.</p>
+    </div>
+  </section>
+
+  <section id="attention" data-label="Needs your call">
+    <h2>Needs your call</h2>
+    <ul>
+      <li id="ask-1" data-anchor data-label="The first decision">A decision or a check only the user can make.</li>
+    </ul>
+  </section>
+
+  <section id="tests" data-label="Tests">
+    <h2>Tests</h2>
+    <p>What was run, what was not, and what is missing.</p>
+  </section>
+</article>
