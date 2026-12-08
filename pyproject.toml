@@ -26,6 +26,11 @@ dependencies = [
     # reinstalled at startup. (Broke the voice warm-up after a
     # sync for aiortc did exactly that prune.)
     "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+    # kokoro/custom_stft.py does `from attr import attr` at import time but
+    # kokoro does not declare attrs. It used to arrive through
+    # phonemizer-fork's dependencies, which the misaki override at the end
+    # of this file removes. Pinned to the version the lock already had.
+    "attrs>=26.1.0",
     # surface fill engine (Extensions §3.6.3)
     "jinja2>=3.1",
     # turn-end detection
@@ -200,4 +205,23 @@ requires-dist = [
     "pytest; extra == 'test'",
     "soundfile; extra == 'test'",
     "torch<2.9; extra == 'test'",
+]
+
+[[tool.uv.dependency-metadata]]
+# misaki's `en` extra declares phonemizer-fork and espeakng-loader, both
+# GPL-3.0-or-later (build/licence-exceptions.toml, [refused.*]). They serve
+# only misaki's espeak-ng fallback for out-of-dictionary words. The release
+# bundles already leave them out; this override leaves them out of a source
+# install too, so `uv sync` never puts GPL code in the same process as Ginu.
+# kokoro still imports, through `tts_kokoro_torch._stub_espeak_if_absent()`.
+# Every other requires-dist line is misaki 0.9.4's real declared set for the
+# base package and the `en` extra, read from its METADATA.
+name = "misaki"
+version = "0.9.4"
+provides-extras = ["en"]
+requires-dist = [
+    "addict", "regex",
+    "num2words; extra == 'en'",
+    "spacy; extra == 'en'",
+    "spacy-curated-transformers; extra == 'en'",
 ]
