@@ -29,11 +29,12 @@ vori-web/dist/
 # (/build/* rather than /build/ so the negation below can still reach in —
 # git does not descend into a wholesale-ignored directory to test negations.)
 /build/*
-# Except licence-exceptions.toml: a hand-authored source file the
-# release gate reads, not a build artefact — it must be tracked.
+# Except the hand-authored files the
+# release gate reads, which must be tracked.
 !/build/licence-exceptions.toml
-# The deliberate exceptions scripts/leak_gate.py reads, also tracked.
 !/build/leak-allow.txt
+!/build/operator-identity.txt
+!/build/operator-identity-allow.txt
 
 # Video and recordings never get committed.
 # (scripts/fixtures/audio is deliberately not covered here.)
@@ -62,7 +63,6 @@ vori/help_seed/help.json
 .DS_Store
 .idea/
 *.swp
-*.log
 .pytest_cache/
 .ruff_cache/
 vori-android/.gradle/
