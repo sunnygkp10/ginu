@@ -1,6 +1,6 @@
 # Third-party notices
 
-Ginu is source-available under FSL-1.1-ALv2 (see `LICENSE`). It bundles a small number of
+Ginu is licensed under the Apache License 2.0 (see `LICENSE` and `NOTICE`). It bundles a small number of
 third-party binaries and libraries inside the Mac app and the Windows ARM64 runtime. This file records
 what those are, under what licence, and how each one was checked — the
 same discipline `build/licence-exceptions.toml` holds Python dependencies
@@ -641,12 +641,13 @@ files:
 
 ## Dependency licence audit
 
-Read on 2026-12-08 from the lockfiles in this repository. The question each
+Read on 2026-12-08 from the lockfiles in this repository, and checked again
+on 2026-12-10 when Ginu moved to the Apache License 2.0. The question each
 row answers is whether anything conflicts with distributing Ginu under
-FSL-1.1-ALv2. FSL is not compatible with the GPL or AGPL, so those are what
-the audit looks for. Weak copyleft (LGPL, MPL) is compatible as long as the
-library stays a separate, replaceable component and its own notices travel
-with it.
+Apache-2.0. Ginu could not ship GPL or AGPL code and stay under Apache-2.0
+terms as a whole, so those are what the audit looks for. Weak copyleft
+(LGPL, MPL) is compatible as long as the library stays a separate,
+replaceable component and its own notices travel with it.
 
 | Part | Source of truth | Packages | Copyleft or non-permissive | Conflict? |
 |---|---|---|---|---|
