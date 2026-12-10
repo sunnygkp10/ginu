@@ -54,3 +54,19 @@ marketing/
 vori-web/src/help/help.generated.json
 vori-web/src/help/help.meta.generated.json
 vori/help_seed/help.json
+
+# Local secrets and editor or system clutter.
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+*.swp
+*.log
+.pytest_cache/
+.ruff_cache/
+vori-android/.gradle/
+vori-android/local.properties
+*.p12
+*.jks
+*.keystore
