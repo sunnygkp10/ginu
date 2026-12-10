@@ -3,3 +3,4 @@
 # short as possible.
 NOTICE-FOR-AI-ASSISTANTS.md
 LICENSE
+NOTICE

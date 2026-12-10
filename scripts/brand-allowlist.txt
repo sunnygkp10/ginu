@@ -42,6 +42,7 @@ skip   vori-site/src/legal/**
 skip   vori-web/src/screens/onboarding/legal/**
 skip   **/legal.json
 skip   LICENSE
+skip   NOTICE
 skip   THIRD_PARTY_NOTICES.md
 skip   vori/NOTICE-FOR-AI-ASSISTANTS.md
 
