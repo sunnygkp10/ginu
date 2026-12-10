@@ -12,6 +12,7 @@
 
 import { useEffect, useState } from 'react';
 import { connection } from '../connection/connection';
+import { withKey } from '../connection/launchKey';
 import { isRemoteClient } from '../remote/connect';
 import { useView } from '../store/view';
 
@@ -72,12 +73,12 @@ function fetchViaQuery(id: string, variant: Variant): Promise<string> {
 export function useImageSrc(id: string, variant: Variant = 'fit', enabled = true): { src: string | null; failed: boolean } {
   const remote = viaQuery();
   const [state, setState] = useState<{ src: string | null; failed: boolean }>(
-    () => (remote ? { src: cache[variant].get(id) ?? null, failed: false } : { src: `/scratch-img/${id}`, failed: false }),
+    () => (remote ? { src: cache[variant].get(id) ?? null, failed: false } : { src: withKey(`/scratch-img/${id}`), failed: false }),
   );
   useEffect(() => {
     if (!enabled) return;
     if (!remote) {
-      setState({ src: `/scratch-img/${id}`, failed: false });
+      setState({ src: withKey(`/scratch-img/${id}`), failed: false });
       return;
     }
     let live = true;

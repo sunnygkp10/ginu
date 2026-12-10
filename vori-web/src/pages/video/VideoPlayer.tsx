@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { ICON } from '../../components/icons';
 import { connection } from '../../connection/connection';
+import { withKey } from '../../connection/launchKey';
 import { useAction } from '../../keys/useAction';
 import { useLive } from '../../store/live';
 import { useCaptionsPref } from '../Captions';
@@ -259,7 +260,7 @@ export function VideoPlayer({ doc, pageId, version, title }: {
           </li>
         ))}
       </ol>
-      <audio ref={audio} src={`/page/${pageId}/${version}/audio`} preload="metadata" data-testid="vp-audio" />
+      <audio ref={audio} src={withKey(`/page/${pageId}/${version}/audio`)} preload="metadata" data-testid="vp-audio" />
     </div>
   );
 }

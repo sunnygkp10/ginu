@@ -13,6 +13,7 @@ import { PendingButton } from './PendingButton';
 import { Paperclip } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { connection } from '../connection/connection';
+import { withKey } from '../connection/launchKey';
 import { useLive } from '../store/live';
 import { useWired } from '../store/wired';
 import { ICON } from './icons';
@@ -44,7 +45,7 @@ export async function sendFiles(files: Iterable<File>): Promise<void> {
   for (const file of files) {
     const name = file.name || pastedName(file.type);
     try {
-      const res = await fetch(`${httpBase()}/attach`, {
+      const res = await fetch(withKey(`${httpBase()}/attach`), {
         method: 'POST',
         headers: { 'X-Vori-Filename': encodeURIComponent(name) },
         body: file,

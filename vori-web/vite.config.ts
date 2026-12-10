@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
-import type { Plugin } from 'vite';
+import type { HttpProxy, Plugin } from 'vite';
 import { defineConfig } from 'vite';
 import { gitCommit } from './src/build/gitCommit';
 import { ensureHelp } from './scripts/ensure-help.mjs';
@@ -149,6 +150,20 @@ function verifyRelocatable(): Plugin {
   };
 }
 
+/** The engine answers only a caller that has its per-launch key
+ *  (vori/state/launch_key.py); a page on the dev server has no way to it, so
+ *  the proxy adds it. */
+function sendLaunchKey(proxy: HttpProxy.Server): void {
+  const add = (req: { setHeader(name: string, value: string): void }) => {
+    try {
+      const home = process.env.VORI_HOME || join(homedir(), '.vori');
+      req.setHeader('X-Vori-Key', readFileSync(join(home, 'run', 'launch-key'), 'utf-8'));
+    } catch { /* no engine running */ }
+  };
+  proxy.on('proxyReq', add);
+  proxy.on('proxyReqWs', add);
+}
+
 export default defineConfig(({ mode }) => {
   // help.generated.json is a gitignored artefact of vori-site's guide.
   ensureHelp();
@@ -168,22 +183,22 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       proxy: {
-        '/ws': { target: 'ws://127.0.0.1:8765', ws: true },
+        '/ws': { target: 'ws://127.0.0.1:8765', ws: true, configure: sendLaunchKey },
         // browser-audio Step 1's second socket (design.md §1.1) — audio.html
         // (Step 2) dials this directly, so the dev server needs to carry it
         // exactly like /ws does.
-        '/audio': { target: 'ws://127.0.0.1:8765', ws: true },
+        '/audio': { target: 'ws://127.0.0.1:8765', ws: true, configure: sendLaunchKey },
         // the pairing API of a locally-run vori-server (remote-web-ui, in that
         // repo) — dev only; in production the same origin serves both the
         // bundle and /api
         '/api': { target: 'http://127.0.0.1:8080' },
         // stored scratchpad images (vori/scratch_images.py) — originals only
-        '/scratch-img': { target: 'http://127.0.0.1:8765' },
+        '/scratch-img': { target: 'http://127.0.0.1:8765', configure: sendLaunchKey },
         // a stored scratchpad page's HTML, as text (vori/pages/serve.py)
-        '/page/': { target: 'http://127.0.0.1:8765' },
-        '/lease-check': { target: 'http://127.0.0.1:8765' },
+        '/page/': { target: 'http://127.0.0.1:8765', configure: sendLaunchKey },
+        '/lease-check': { target: 'http://127.0.0.1:8765', configure: sendLaunchKey },
         // uploads go to the session host, same as the socket
-        '/attach': { target: 'http://127.0.0.1:8765' },
+        '/attach': { target: 'http://127.0.0.1:8765', configure: sendLaunchKey },
       },
     },
     build: {

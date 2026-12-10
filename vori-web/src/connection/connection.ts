@@ -35,6 +35,7 @@ import { drainPeerStates } from '../remote/postmortem';
 // the phone, and `isRemoteClient`/`storedCredential` are already the one
 // place that identity is computed (connect.ts's own comment).
 import { isRemoteClient, storedCredential } from '../remote/connect';
+import { onKey, refreshKey, withKey } from './launchKey';
 import { dispatchShellFrame, encodeShellFrame, ShellFrameKind } from './shellStream';
 import { catchupNoteAck, catchupNoteReady, catchupNoteSent, catchupReset } from '../store/catchup';
 import { WantSender, type WantSet } from './wantSender';
@@ -382,6 +383,7 @@ export class Connection {
    *  life of the object — a re-pair to a different Mac reloads the page. */
   private readonly persistKey: string | null;
   private unsubscribePersist: (() => void) | null = null;
+  private unsubscribeKey: (() => void) | null = null;
   /** Armed on every open, cleared the moment a `hello` actually lands. */
   private helloTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -473,6 +475,7 @@ export class Connection {
 
   start(): void {
     this.stopped = false;
+    this.unsubscribeKey ??= onKey(() => this.useNewKey());
     this.open('connecting');
   }
 
@@ -481,6 +484,8 @@ export class Connection {
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.ws?.close();
     this.unsubscribePersist?.();
+    this.unsubscribeKey?.();
+    this.unsubscribeKey = null;
     useLive.getState().setConn('ended');
   }
 
@@ -495,13 +500,19 @@ export class Connection {
     }
   }
 
+  /** A key arrived: try it now, unless an attempt is already out. */
+  private useNewKey(): void {
+    if (!this.ws && !this.stopped) this.wake();
+  }
+
   private open(state: 'connecting' | 'reconnecting'): void {
     if (this.stopped) return;
     if (this.url === null) { useLive.getState().setConn('unreachable'); return; }
     useLive.getState().setConn(state);
     let ws: WebSocket;
+    let opened = false;
     try {
-      ws = new WebSocket(this.url);
+      ws = new WebSocket(withKey(this.url));
     } catch {
       this.scheduleRetry();
       return;
@@ -509,6 +520,7 @@ export class Connection {
     ws.binaryType = 'arraybuffer';
     this.ws = ws;
     ws.onopen = () => {
+      opened = true;
       useLive.getState().setConn('syncing');
       this.afterHydrate(() => this.ws === ws && ws.readyState === WebSocket.OPEN, () => {
       ws.send(this.haveFrame());
@@ -554,6 +566,9 @@ export class Connection {
       if (this.stopped) return;
       this.ws = null;
       this.scheduleRetry();
+      // Turned away at the door: the engine may have restarted with a new
+      // key. The ordinary retry carries on either way.
+      if (!opened) void refreshKey().then((ok) => { if (ok) this.useNewKey(); });
     };
     ws.onerror = () => {
       ws.close();

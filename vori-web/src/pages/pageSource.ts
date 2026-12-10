@@ -12,6 +12,7 @@
  */
 
 import { connection } from '../connection/connection';
+import { withKey } from '../connection/launchKey';
 import { viaQuery } from '../scratchpad/imageSource';
 
 const CACHE_MAX = 8;
@@ -28,7 +29,7 @@ function remember(key: string, html: string): string {
 }
 
 async function overHttp(id: string, version: number): Promise<string> {
-  const r = await fetch(`/page/${id}/${version}`);
+  const r = await fetch(withKey(`/page/${id}/${version}`));
   if (!r.ok) throw new Error(`page fetch: ${r.status}`);
   return r.text();
 }

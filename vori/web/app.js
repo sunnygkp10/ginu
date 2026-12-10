@@ -79,6 +79,40 @@
   }
   const slice = name => S.state[name] || {};
 
+  // ---------- the engine's key (vori/state/launch_key.py) -------------------
+  let engineKey = '', keyCode = '', keyAsked = false;
+  const keyLink = /^#code=([\w-]+)$/.exec(location.hash);
+  if (keyLink) {
+    keyCode = keyLink[1];
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  async function askKey(verb, body) {
+    const r = await fetch('/key/' + verb, { method: 'POST', body: JSON.stringify(body) });
+    return r.ok ? r.json() : null;
+  }
+  async function renewKey() {
+    let got = null;
+    if (keyCode) {
+      got = await askKey('claim', { code: keyCode });
+      keyCode = '';
+      if (got) localStorage.setItem('vori.enginePass', JSON.stringify({ id: got.id, secret: got.secret }));
+    }
+    const held = JSON.parse(localStorage.getItem('vori.enginePass') || 'null');
+    const asked = got ? null : await askKey('nonce', {});
+    if (asked && held) {
+      const bytes = t => new TextEncoder().encode(t);
+      const k = await crypto.subtle.importKey('raw', bytes(held.secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const sig = new Uint8Array(await crypto.subtle.sign('HMAC', k, bytes(asked.nonce)));
+      const mac = Array.from(sig, b => b.toString(16).padStart(2, '0')).join('');
+      got = await askKey('resume', { id: held.id, nonce: asked.nonce, mac });
+    }
+    if (got) engineKey = got.key;
+    else if (asked && !keyAsked && !document.hidden) {
+      keyAsked = true;
+      await askKey('open', { path: location.pathname + location.search });
+    }
+  }
+
   // ---------- websocket ----------------------------------------------------
   let ws = null, backoff = 500, wsState = FIX ? 'open' : 'closed';
   function connectWS() {
@@ -92,15 +126,20 @@
     } else {
       url = 'ws://127.0.0.1:' + (qs.get('port') || '8765') + '/ws';
     }
-    try { ws = new WebSocket(url); }
+    let opened = false;
+    try { ws = new WebSocket(url + (engineKey ? '?key=' + engineKey : '')); }
     catch (e) { retryWS(); return; }
     ws.onopen = () => {
+      opened = true;
       backoff = 500; wsState = 'open';
       ws.send(JSON.stringify({ type: 'have', versions: S.versions }));
       render('session');
     };
     ws.onmessage = e => { try { handleMsg(JSON.parse(e.data)); } catch (err) { console.error(err); } };
-    ws.onclose = () => { wsState = 'closed'; render('session'); retryWS(); };
+    ws.onclose = () => {
+      wsState = 'closed'; render('session'); retryWS();
+      if (!opened) renewKey().catch(() => {});
+    };
     ws.onerror = () => { try { ws.close(); } catch (e) {} };
   }
   function retryWS() {

@@ -8,6 +8,7 @@
 
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import { withKey } from '../../connection/launchKey';
 import { asSceneDoc } from './sceneDoc';
 import type { SceneDoc } from './sceneDoc';
 import { VideoPlayer } from './VideoPlayer';
@@ -23,7 +24,7 @@ export function VideoPage({ pageId, version, title, fallback }: {
   useEffect(() => {
     let live = true;
     setDoc('loading');
-    fetch(sceneUrl(pageId, version), { credentials: 'same-origin' })
+    fetch(withKey(sceneUrl(pageId, version)), { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : null))
       .then((raw) => { if (live) setDoc(asSceneDoc(raw)); })
       .catch(() => { if (live) setDoc(null); });

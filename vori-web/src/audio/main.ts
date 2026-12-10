@@ -47,6 +47,7 @@
  * `getUserMedia` that never settles and never rejects.
  */
 
+import { refreshKey, withKey } from '../connection/launchKey';
 import { acquireForPosture, EARPHONE_CONSTRAINTS, type Posture } from './acquire';
 
 const AUDIO_FRAME_VERSION = 0x01;
@@ -176,7 +177,7 @@ const BACKOFF_MS = [500, 1000, 2000, 4000, 8000];
 
 function connectOnce(): Promise<WebSocket> {
   return new Promise((resolve, reject) => {
-    const ws = new WebSocket(`ws://${location.host}/audio`);
+    const ws = new WebSocket(withKey(`ws://${location.host}/audio`));
     ws.binaryType = 'arraybuffer';
     ws.addEventListener('open', () => resolve(ws), { once: true });
     ws.addEventListener('error', () => reject(new Error('socket error')), { once: true });
@@ -204,6 +205,7 @@ function keepConnected(setStatus: (s: string) => void, onOpen: (ws: WebSocket) =
       },
       () => {
         report(setStatus, 'no-session', 'socket error');
+        void refreshKey();
         scheduleRetry();
       },
     );
