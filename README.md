@@ -6,8 +6,8 @@ CLI such as Claude Code, and speaks the reply back. Speech recognition, turn
 detection and speech synthesis all run on your own machine. A browser UI shows
 the conversation, the tasks the agent is running and their state.
 
-Ginu is **source-available under the Functional Source License** (FSL-1.1, with
-Apache 2.0 as the future licence). It is not open source. See [Licence](#licence).
+Ginu is **open source** under the [Apache License 2.0](LICENSE). The licence does
+not cover the Ginu name or logo. See [Licence](#licence).
 
 The Python package is called `vori`, and so are most directories. That is the
 codebase's internal name. The product and the command are `ginu`.
@@ -182,11 +182,11 @@ See [configuration](docs/configuration.md#hosted-services).
 
 ## Licence
 
-Ginu is source-available under the [Functional Source License, Version 1.1,
-ALv2 Future License](LICENSE) (FSL-1.1-ALv2). You may use, copy, modify and
-redistribute it for any purpose except a Competing Use, as the licence
-defines it. Two years after each version is released, that version also
-becomes available under the Apache License 2.0.
+Ginu is open source under the [Apache License, Version 2.0](LICENSE)
+(Apache-2.0). Copyright 2026 Sunny Prakash Tiwari; see [NOTICE](NOTICE).
+
+The licence gives no right to use the Ginu name or logo (Apache 2.0, section 6).
+If you distribute a modified version, give it your own name and mark.
 
 Third-party components that ship inside the app are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

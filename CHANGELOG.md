@@ -27,3 +27,8 @@ heading to the version and date and opens a new empty `Unreleased` above it.
 ---
 
 ## [Unreleased]
+
+### Changed
+
+- Ginu's source is now licensed under the Apache License 2.0.
+
