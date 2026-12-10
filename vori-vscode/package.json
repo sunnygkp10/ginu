@@ -4,6 +4,7 @@
   "description": "Talk to the Ginu running on this machine about the folder open in this window.",
   "version": "0.1.0",
   "publisher": "vori-dev",
+  "author": "Sunny Prakash Tiwari",
   "license": "Apache-2.0",
   "private": true,
   "engines": {

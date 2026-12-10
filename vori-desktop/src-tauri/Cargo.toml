@@ -3,6 +3,7 @@ name = "ginu-desktop"
 version = "0.4.0"
 description = "Ginu desktop shell — window, tray, deep link, nothing else"
 license = "Apache-2.0"
+authors = ["Sunny Prakash Tiwari"]
 edition = "2021"
 
 [lib]

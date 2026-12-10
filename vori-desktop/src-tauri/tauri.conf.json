@@ -24,6 +24,7 @@
     }
   },
   "bundle": {
+    "copyright": "Copyright 2026 Sunny Prakash Tiwari",
     "active": true,
     "targets": ["app"],
     "icon": [

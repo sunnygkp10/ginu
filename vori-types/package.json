@@ -8,5 +8,6 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "author": "Sunny Prakash Tiwari",
   "license": "Apache-2.0"
 }
