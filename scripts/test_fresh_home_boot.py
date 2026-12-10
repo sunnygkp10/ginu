@@ -52,11 +52,14 @@ class Client:
 
     def __init__(self, port: int):
         from vori.state import ws
+        from vori.storage import paths
         self.ws = ws
+        secret = paths.launch_key().read_text(encoding="utf-8")
         self.sock = socket.create_connection(("127.0.0.1", port), timeout=10)
         key = base64.b64encode(os.urandom(16)).decode()
         self.sock.sendall(
             (f"GET /ws HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nOrigin: http://127.0.0.1:{port}\r\n"
+             f"X-Vori-Key: {secret}\r\n"
              f"Upgrade: websocket\r\nConnection: Upgrade\r\n"
              f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode())
         self.rfile = self.sock.makefile("rb")
