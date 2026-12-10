@@ -24,6 +24,10 @@ import { Presence } from '../../components/Presence';
  * recorded as `resolutions["*"]` (install.py's own bulk key) instead of
  * just this one item's, and the flow skips straight to installing rather
  * than asking about every other collision.
+ *
+ * A pack that can run shell commands shows every one of them first, and
+ * nothing is installed until that list is accepted. What runs them still
+ * arrives switched off (install.py `_switch_off`).
  */
 import { useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
@@ -43,6 +47,7 @@ type Door = 'file' | 'paste' | 'url';
 type Stage =
   | { kind: 'pick' }
   | { kind: 'planning' }
+  | { kind: 'review'; doc: PackDoc; plan: InstallPlan }
   | { kind: 'asking'; doc: PackDoc; plan: InstallPlan; queue: InstallPlanRow[]; index: number;
       resolutions: Record<string, string>; bulkArmed: boolean }
   | { kind: 'installing' }
@@ -84,13 +89,18 @@ export function InstallFlow({ open, onClose }: { open: boolean; onClose: () => v
         return;
       }
       const plan = data as InstallPlan;
-      const queue = plan.rows.filter((r) => r.asks);
-      if (queue.length === 0) {
-        runInstall(doc, {});
-        return;
-      }
-      setStage({ kind: 'asking', doc, plan, queue, index: 0, resolutions: {}, bulkArmed: false });
+      if (plan.rows.some((r) => r.runs?.length)) setStage({ kind: 'review', doc, plan });
+      else proceed(doc, plan);
     });
+  };
+
+  const proceed = (doc: PackDoc, plan: InstallPlan) => {
+    const queue = plan.rows.filter((r) => r.asks);
+    if (queue.length === 0) {
+      runInstall(doc, {});
+      return;
+    }
+    setStage({ kind: 'asking', doc, plan, queue, index: 0, resolutions: {}, bulkArmed: false });
   };
 
   const handleFile = (e: ChangeEvent<HTMLInputElement>) => {
@@ -220,6 +230,27 @@ export function InstallFlow({ open, onClose }: { open: boolean; onClose: () => v
           {stage.kind === 'planning' ? 'reading the bundle…'
             : stage.kind === 'installing' ? 'installing…' : ''}
         </p>
+
+        {stage.kind === 'review' && (
+          <div className="flex flex-col gap-md">
+            <p className="text-body text-fg">
+              this pack can run commands on your computer. they start switched off; nothing runs until you turn it on.
+            </p>
+            <ul aria-label="commands in this pack" className="flex flex-col gap-sm">
+              {stage.plan.rows.flatMap((row) => (row.runs ?? []).map((cmd, i) => (
+                <li key={`${row.ref}:${i}`} className="flex flex-col gap-xs">
+                  <span className="text-label text-fg-faint">{row.name} ({row.kind})</span>
+                  <code className="whitespace-pre-wrap break-all font-mono text-label text-fg">{cmd}</code>
+                </li>
+              )))}
+            </ul>
+            <div className="flex justify-end">
+              <Button variant="secondary" size="compact" onClick={() => proceed(stage.doc, stage.plan)}>
+                install, switched off
+              </Button>
+            </div>
+          </div>
+        )}
 
         {stage.kind === 'asking' && (() => {
           const row = stage.queue[stage.index];

@@ -34,6 +34,8 @@ export interface InstallPlanRow {
   reason: string;
   diff: string;
   options: Array<{ id: string; label: string; detail: string }>;
+  /** Every shell command the item would run here, word for word. */
+  runs?: string[];
 }
 
 export interface InstallPlan {

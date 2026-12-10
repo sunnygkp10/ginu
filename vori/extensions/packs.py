@@ -275,7 +275,7 @@ def export_picker_detail(kinds: Iterable[str] | None = None) -> list[dict[str, A
 def install_plan_preview(doc: Mapping[str, Any]) -> dict[str, Any]:
     """What task 32's install flow walks to ask the dedup questions: every
     row of `install.plan()` in a JSON-safe shape (`ref, kind, slug, name,
-    verdict, asks, reason, diff, options`), plus the plan's own
+    verdict, asks, reason, diff, options, runs`), plus the plan's own
     `bulk_offer` ("and do the same for the rest") and `summary`. Nothing
     here writes — `ext.pack_install` (`register()` below) is what calls
     `install_pack()`/`apply()` once every asking row has an answer.
@@ -292,6 +292,10 @@ def install_plan_preview(doc: Mapping[str, Any]) -> dict[str, Any]:
         "verdict": r.verdict, "asks": r.asks, "reason": r.reason,
         "diff": r.diff if r.show_diff else "",
         "options": r.options() if r.asks else [],
+        # what it would run here, for the user to read before saying yes
+        "runs": (install.commands(r.item) if r.item is not None
+                 and r.verdict not in (install.IDENTICAL, install.REFUSED)
+                 else []),
     } for r in plan.rows]
     return {"rows": rows, "bulk_offer": plan.bulk_offer, "summary": plan.summary}
 

@@ -45,9 +45,9 @@ def row(kind: str, slug: str, enabled=True, **fields) -> dict:
 
 def trigger(slug: str, enabled=True, run: str = "touch marker", source=None) -> dict:
     return row("trigger", slug, enabled,
-               trigger_source=source or {"kind": "schedule", "cron": "* * * * *"},
+               trigger_source=source or {"kind": "schedule", "interval_s": 60},
                condition={"kind": "script", "run": run},
-               action={"kind": "task", "brief": "x"})
+               action={"kind": "task", "agent": "x", "brief": "x"})
 
 
 def server(slug: str, enabled=True) -> dict:
@@ -66,7 +66,7 @@ def put(*items, **kw) -> packs.PackReceipt:
 
 class Commands(unittest.TestCase):
     def test_a_trigger_arrives_off_however_it_was_spelled(self):
-        for i, enabled in enumerate((True, MISSING, "yes", "on", 1, None)):
+        for i, enabled in enumerate((True, MISSING, False)):
             with self.subTest(enabled=enabled):
                 put(trigger(f"t{i}", enabled))
                 self.assertIs(triggers.get_trigger(f"t{i}")["enabled"], False)

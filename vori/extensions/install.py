@@ -68,6 +68,7 @@ import copy
 import difflib
 import json
 import re
+import shlex
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
@@ -923,6 +924,52 @@ def _clamp_agent(item: Item, base: Mapping[str, Any]) -> list[str]:
     return changes
 
 
+def commands(item: Item) -> list[str]:
+    """Every shell command in a definition, as it would be run: what the
+    install preview shows before anything is written."""
+    out: list[str] = []
+
+    def walk(value: Any) -> None:
+        if isinstance(value, Mapping):
+            for key in ("run", "command"):
+                cmd = value.get(key)
+                if isinstance(cmd, str) and cmd.strip():
+                    args = value.get("args")
+                    out.append(shlex.join([cmd, *map(str, args)])
+                               if key == "command" and isinstance(args, list)
+                               else cmd)
+            for v in value.values():
+                walk(v)
+        elif isinstance(value, list):
+            for v in value:
+                walk(v)
+
+    walk(item.env)
+    return out
+
+
+#: What acts by itself from the moment it is on: a trigger runs a command on
+#: a clock, an integration's command is run at every start or handed to every
+#: task. (A workflow has its own clamp.)
+_STARTS_OFF = frozenset({"trigger", "integration"})
+
+
+def _switch_off(item: Item) -> list[str]:
+    """An installed definition that starts by itself starts switched off:
+    turning it on is the user's own act, after seeing what it runs. Said
+    aloud when it was on."""
+    if item.kind not in _STARTS_OFF:
+        return []
+    was_on = item.common.get("enabled", True) is not False
+    item.common["enabled"] = False
+    if not was_on:
+        return []
+    runs = commands(item)
+    what = f" and runs `{'`, `'.join(runs)}`" if runs else ""
+    return [f"{item.kind}:{item.slug} arrived switched on{what}; it was "
+            f"turned off — turn it on yourself once you have read what it does"]
+
+
 def _clamp_trigger(item: Item, base: Mapping[str, Any]) -> list[str]:
     """The hook rule, and the fourth gate on the `change` verdict (task 44,
     design §3.4.5 rule 2).
@@ -986,6 +1033,7 @@ def clamp(item: Item) -> tuple[Item, list[str]]:
     from every incoming hook regardless of the baseline, because who may
     rewrite a command is not a per-machine setting. The workflow rule is
     the same shape — `enabled` is forced off — for the same reason.
+    Triggers and integrations start off too, in `apply` (`_switch_off`).
     """
     out = item.copy()
     base = baseline()
@@ -1252,7 +1300,7 @@ def apply(plan: Plan, resolutions: Mapping[str, str] | None = None, *,
     staged: list[tuple[PlanRow, Item, str, str, str]] = []   # + origin, rel
     for row, item, outcome in to_write:
         item, changes = clamp(item)
-        receipt.clamps.extend(changes)
+        receipt.clamps.extend(changes + _switch_off(item))
         created = None
         if outcome == REPLACED and row.local is not None and row.local.item is not None:
             created = str(_common(row.kind, row.local.item.env).get("created") or "") or None
