@@ -48,6 +48,7 @@ from ..storage import paths
 from .. import winproc
 from .disk import write_json_atomic
 from . import log as state_log
+from . import launch_key as launch_key_mod
 from . import parts as partsmod
 from . import ws
 
@@ -594,6 +595,10 @@ class StateServer:
         self._engine_marker = engine_marker
         if self._engine_marker:
             self._write_engine_file()
+        # The real engine also asks for its launch key on every private
+        # route (launch_key.py); a bare server in a test has none.
+        self.launch_key = (launch_key_mod.LaunchKey() if engine_marker
+                           else None)
         self._server_info = {"version": __version__,
                              "commit": _git_commit(),
                              "webTree": _git_web_tree(),
@@ -617,6 +622,9 @@ class StateServer:
                 if gated and not outer._origin_host_allowed(self):
                     self.send_error(HTTPStatus.FORBIDDEN)
                     return
+                if gated and not outer._key_ok(self):
+                    self.send_error(HTTPStatus.UNAUTHORIZED)
+                    return
                 if route.startswith(SCRATCH_IMG_PREFIX):
                     outer._serve_scratch_image(self, route)
                 elif route.startswith(PAGE_PREFIX):
@@ -634,10 +642,23 @@ class StateServer:
                 else:
                     outer._serve_static(self)
 
+            def _refuse(self, status):
+                # the body was never read: what follows it on this socket
+                # is not a request
+                self.close_connection = True
+                self.send_error(status)
+
             def do_POST(self):  # noqa: N802 — stdlib naming
                 route = self.path.split("?")[0]
-                if route in ORIGIN_GATED_ROUTES and not outer._origin_host_allowed(self):
-                    self.send_error(HTTPStatus.FORBIDDEN)
+                if not outer._origin_host_allowed(self):
+                    self._refuse(HTTPStatus.FORBIDDEN)
+                    return
+                if (outer.launch_key is not None
+                        and route.startswith(launch_key_mod.ROUTE_PREFIX)):
+                    outer.launch_key.serve(self, route)
+                    return
+                if not outer._key_ok(self):
+                    self._refuse(HTTPStatus.UNAUTHORIZED)
                     return
                 if route == "/attach":
                     outer._serve_attach(self)
@@ -653,6 +674,13 @@ class StateServer:
             (host, CFG.STATE_PORT if port is None else port), Handler)
         self._httpd.daemon_threads = True
         self.port = self._httpd.server_address[1]
+        if self.launch_key is not None:
+            # After the bind: an engine that could not have the port must
+            # not overwrite the key of the one that does.
+            try:
+                self.launch_key.publish()
+            except OSError as e:
+                self._complain(f"[state] could not write run/launch-key: {e}")
         self._thread = threading.Thread(target=self._httpd.serve_forever,
                                         name="state-server", daemon=True)
         self._thread.start()
@@ -743,6 +771,9 @@ class StateServer:
         if host not in self._allowed_hosts():
             return False
         return True
+
+    def _key_ok(self, h) -> bool:
+        return self.launch_key is None or self.launch_key.admits(h)
 
     # -- acts -----------------------------------------------------------------
 
@@ -2173,3 +2204,4 @@ class StateServer:
             pass
         if self._engine_marker:
             self._remove_engine_file()
+            self.launch_key.withdraw()

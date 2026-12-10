@@ -3091,7 +3091,7 @@ class VoiceSession:
             return {}
         try:
             from .state import disk as state_disk
-            from .state import lease_hook
+            from .state import launch_key, lease_hook
             path = str(storage_paths.home() / "run" / "main-settings.json")
             state_disk.write_json_atomic(path, {"hooks": {"PreToolUse": [{
                 "matcher": "Write|Edit|NotebookEdit|Bash",
@@ -3103,7 +3103,7 @@ class VoiceSession:
                      ui.QUIET)
             return {}
         return {"settings_path": path,
-                "env": {"VORI_LEASE_PORT": str(server.port)}}
+                "env": launch_key.hook_env(server)}
 
     def _start_brain_bridge(self) -> bool:
         self._build_brain_bridge()
@@ -17326,7 +17326,7 @@ class VoiceSession:
         from . import review as review_mod
         from . import workers as workers_mod
         from .state import disk as state_disk
-        from .state import finish_hook, lease_hook, subagent_hook
+        from .state import finish_hook, launch_key, lease_hook, subagent_hook
 
         def announce(text: str) -> None:
             self._outbound.push(text, source=outbound.REPORT,
@@ -17420,7 +17420,7 @@ class VoiceSession:
             state_disk.write_json_atomic(settings_path, {"hooks": hooks})
             workers_mod.lease_wiring = {
                 "settings_path": settings_path,
-                "env": {"VORI_LEASE_PORT": str(server.port)},
+                "env": launch_key.hook_env(server),
             }
             # A VS Code tab's own file: the lease hook only, no Stop hook.
             ide_settings_path = str(
@@ -17437,7 +17437,7 @@ class VoiceSession:
             workers_mod.ide_wiring = {
                 "settings_path": ide_settings_path,
                 "settings_path_plain": plain_path,
-                "env": {"VORI_LEASE_PORT": str(server.port)},
+                "env": launch_key.hook_env(server),
             }
         except Exception as e:
             # This used to be a bare `pass`, commented "no hook file means no

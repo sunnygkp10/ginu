@@ -123,6 +123,9 @@ on (the default), `vori/state/server.py` serves on `127.0.0.1:8765`:
 - `/ws`: a WebSocket that sends state snapshots and diffs and takes commands
 - `/audio`: a second WebSocket for browser audio
 
+Every private route also needs the launch key, a secret the engine writes to
+`run/launch-key` for its owner at each start (`vori/state/launch_key.py`). The
+desktop shell and the VS Code extension read it; a browser tab is handed it.
 Browser origins other than the app's own are refused. The Vite dev server on
 `localhost:5173` is allowed only when running from a source checkout.
 

@@ -404,7 +404,10 @@ class CodexBridge(ClaudeBridge):
             return True
         query = urllib.parse.urlencode({"path": path, "lease": self._env_extra.get("VORI_LEASE_ID", "")})
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{int(port)}/lease-check?{query}", timeout=2) as response:
+            request = urllib.request.Request(
+                f"http://127.0.0.1:{int(port)}/lease-check?{query}",
+                headers={"X-Vori-Key": self._env_extra.get("VORI_LEASE_KEY", "")})
+            with urllib.request.urlopen(request, timeout=2) as response:
                 return bool(json.load(response).get("allow", True))
         except Exception:
             return True  # Same cooperative-lock failure policy as lease_hook.py.

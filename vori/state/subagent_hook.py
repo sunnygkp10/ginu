@@ -41,8 +41,10 @@ def main() -> int:
     }
     try:
         q = urllib.parse.urlencode(query)
-        with urllib.request.urlopen(
-                f"http://127.0.0.1:{port}/subagent-check?{q}", timeout=2) as r:
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/subagent-check?{q}",
+            headers={"X-Vori-Key": os.environ.get("VORI_LEASE_KEY", "")})
+        with urllib.request.urlopen(req, timeout=2) as r:
             verdict = json.load(r)
     except Exception:
         return 0        # vori unreachable → fail open, always

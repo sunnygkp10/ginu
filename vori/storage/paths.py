@@ -131,6 +131,16 @@ def engine_json() -> Path:
     return home() / "run" / "engine.json"
 
 
+def launch_key() -> Path:
+    """The state server's key for this launch (`vori/state/launch_key.py`)."""
+    return home() / "run" / "launch-key"
+
+
+def browser_passes() -> Path:
+    """What each browser tab proves to get the next launch's key."""
+    return home() / "run" / "browser-passes.json"
+
+
 def shells_json() -> Path:
     """The Shell registry (side-navigation design.md §4): which tmux
     sessions exist, their names and groups. Machine-local for the same
