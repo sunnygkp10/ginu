@@ -151,8 +151,8 @@ Python schema (`pnpm generate`).
 session with a relay server and exchanges WebRTC signalling through it
 (`vori/remote/client.py`). Media and state then flow over WebRTC (`aiortc`),
 peer to peer where possible and through TURN otherwise. The relay is a
-separate service and is not in this repository. Its URL is
-`VORI_REMOTE_URL`, and `VORI_REMOTE=0` switches the feature off.
+separate service and is not in this repository, and neither is the account
+service that pairing calls. The relay's URL is `VORI_REMOTE_URL`, and `VORI_REMOTE=0` switches the feature off.
 
 ## Packaging
 
