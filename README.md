@@ -52,29 +52,6 @@ have.
 </tr>
 </table>
 
-## How it works
-
-```mermaid
-flowchart LR
-    You([You speak]) --> STT[Speech to text]
-    STT --> Turn{Finished?}
-    Turn -- yes --> Agent[Your agent<br/>Claude · Codex · Gemini]
-    Agent --> TTS[Text to speech]
-    TTS --> Hear([You hear it])
-    Agent --> Tasks[Background tasks]
-    Tasks -. done, or needs you .-> Agent
-    subgraph local [On your computer]
-      STT
-      Turn
-      TTS
-      Tasks
-      Agent
-    end
-    Agent <--> Cloud[(Your agent's provider)]
-```
-
-More in [docs/architecture.md](docs/architecture.md).
-
 ## Read this first
 
 > [!WARNING]
