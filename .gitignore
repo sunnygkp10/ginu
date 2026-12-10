@@ -32,6 +32,8 @@ vori-web/dist/
 # Except licence-exceptions.toml: a hand-authored source file the
 # release gate reads, not a build artefact — it must be tracked.
 !/build/licence-exceptions.toml
+# The deliberate exceptions scripts/leak_gate.py reads, also tracked.
+!/build/leak-allow.txt
 
 # Video and recordings never get committed.
 # (scripts/fixtures/audio is deliberately not covered here.)

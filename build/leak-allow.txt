@@ -1,0 +1,16 @@
+# Deliberate exceptions to the generic rules in scripts/leak_gate.py.
+# One per line: <path glob> <rule>. A private term has no exceptions.
+scripts/fixtures/changelog/* date
+scripts/release_notes.py date
+scripts/test_extensions_trigger_at.py date
+vori-web/src/extensions/triggers/format.ts date
+vori-web/src/extensions/workflows/proposals/ProposalReviewScreen.tsx date
+vori-web/src/extensions/workflows/runModel.ts date
+vori-web/src/screens/backlog/backlogView.ts date
+vori-web/src/screens/tasks/HistoryView.tsx date
+vori-web/src/screens/tasks/nextUp*.ts date
+vori-web/src/screens/work/TasksSection.tsx quote
+vori-web/src/terminal/AgentInput.test.tsx quote
+vori/session_time.py date
+vori/storage/sessions.py date
+vori/ui.py date

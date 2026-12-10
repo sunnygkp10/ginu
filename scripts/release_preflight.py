@@ -95,8 +95,10 @@ class Probes:
 
     # -- source ---------------------------------------------------------
     def operator_identity_hits(self) -> list[tuple[str, int | None, str]]:
+        import leak_gate
         import operator_identity
-        return operator_identity.scan_source(self.repo_root)
+        return (operator_identity.scan_source(self.repo_root)
+                + leak_gate.scan(self.repo_root))
 
     # -- git ------------------------------------------------------------
     def git(self, *args: str) -> tuple[int, str]:
@@ -342,7 +344,8 @@ def check_operator_identity(version: str, p: Probes, *, rehearsal: bool) -> Refu
     return Refusal(
         "operator identity",
         f"{len(hits)} place(s) in shipped source name the operator — first: {where}: {msg}",
-        "remove it (python3 scripts/operator_identity.py --source lists them all); "
+        "remove it (python3 scripts/operator_identity.py --source and "
+        "python3 scripts/leak_gate.py list them all); "
         "a deliberate exception goes in build/operator-identity-allow.txt")
 
 
