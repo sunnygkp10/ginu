@@ -1,35 +1,83 @@
-# Ginu
+<p align="center">
+  <a href="https://ginu.ai"><img src="docs/assets/hero.png" width="100%" alt="Ginu. Talk to the coding agent you already use. Works with Claude Code, Codex CLI and Gemini CLI."></a>
+</p>
 
-Talk to the coding agent you already use, and hear it answer.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-b3561a?style=flat-square" alt="License: Apache 2.0"></a>
+  <a href="#which-computers-it-runs-on"><img src="https://img.shields.io/badge/status-open_beta-3e5f86?style=flat-square" alt="Status: open beta"></a>
+  <a href="#quick-start-on-a-mac"><img src="https://img.shields.io/badge/python-3.12-2f6f58?style=flat-square" alt="Python 3.12"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-5f5c55?style=flat-square" alt="Contributions welcome"></a>
+</p>
 
-Ginu listens through your microphone, works out when you have finished
-speaking, passes your words to Claude Code, Codex CLI or Gemini CLI, and speaks
-the reply. You can interrupt it mid-sentence. The speech models run on your own
-computer.
+<p align="center">
+  <a href="https://ginu.ai/download"><b>Download</b></a> &nbsp;·&nbsp;
+  <a href="#quick-start-on-a-mac"><b>Run from source</b></a> &nbsp;·&nbsp;
+  <a href="https://ginu.ai/guide"><b>Guide</b></a> &nbsp;·&nbsp;
+  <a href="docs/architecture.md"><b>Architecture</b></a> &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md"><b>Contribute</b></a>
+</p>
 
-![Ginu's main window: a conversation on the left, five running tasks on the right](vori-site/src/assets/video/product-desktop.png)
+---
 
-*The real app, showing made-up data.*
+Your coding agent works for minutes, then stops to ask a question. If you've
+walked away, it sits there waiting.
 
-## Why it exists
+**Ginu gives it a voice.** Say what you want, hand off a few jobs, and go make
+lunch. Ginu tells you out loud when something finishes or needs a decision, and
+you can cut in while it's talking.
 
-Coding agents work on their own for minutes at a time, then need an answer.
-Typing ties you to the keyboard for that whole time. With Ginu you can say what
-you want, hand several jobs to background agents, and be told out loud when one
-finishes or needs you.
+It's free, and it runs on the Claude Code, Codex CLI or Gemini CLI you already
+have.
 
-It uses the agent, sign-in and plan you already have. Ginu doesn't call a model
-itself for the conversation. It runs your agent's command-line program.
+<p align="center">
+  <img src="docs/assets/demo.gif" width="100%" alt="Ginu splits a spoken request into five background tasks, then shows an explanation on its scratchpad">
+</p>
+
+<p align="center"><sub>The real app, showing made-up data.</sub></p>
+
+## What you get
+
+| | |
+|---|---|
+| 🎙️&nbsp;**A real conversation** | Ginu works out when you've finished speaking. Interrupt it mid-sentence and it stops to listen. |
+| 🧵&nbsp;**A team, not one chat** | Hand work to background agents. Each gets its own git branch and folder, so they don't trip over each other. |
+| 🔒&nbsp;**Speech stays local** | Your voice is turned into text, and replies into speech, on your own computer. |
+| 🔑&nbsp;**Your agent, your plan** | No new model subscription. Ginu runs the command-line agent you're already signed in to. |
+| 🧠&nbsp;**Memory you can read** | What it remembers is kept as notes on your computer. Open them, fix them or delete them. |
+| 📱&nbsp;**Desk, editor or phone** | Use the desktop app, a browser, VS Code, or your phone. The phone needs a ginu.ai account. |
+
+## How it works
+
+```mermaid
+flowchart LR
+    You([You speak]) --> STT[Speech to text]
+    STT --> Turn{Finished?}
+    Turn -- yes --> Agent[Your agent<br/>Claude · Codex · Gemini]
+    Agent --> TTS[Text to speech]
+    TTS --> Hear([You hear it])
+    Agent --> Tasks[Background tasks]
+    Tasks -. done, or needs you .-> Agent
+    subgraph local [On your computer]
+      STT
+      Turn
+      TTS
+      Tasks
+      Agent
+    end
+    Agent <--> Cloud[(Your agent's provider)]
+```
+
+More in [docs/architecture.md](docs/architecture.md).
 
 ## Read this first
 
-**The agent acts without asking.** Ginu starts in a mode called Full auto: the
-agent edits files and runs commands by itself. It still asks before pushing,
-publishing, using `sudo`, deleting outside the project, rewriting git history
-or changing system settings. Gemini is the exception: it can't ask, so nothing
-stops it.
+> [!WARNING]
+> **The agent acts without asking.** Ginu starts in Full auto: the agent edits
+> files and runs commands by itself, and can reach your whole home folder.
 
-**It can reach your whole home folder**, not just the project.
+It still asks before pushing, publishing, using `sudo`, deleting outside the
+project, rewriting git history or changing system settings. Gemini is the
+exception: it can't ask, so nothing stops it.
 
 For a more careful first run:
 
@@ -48,7 +96,7 @@ or in Settings under Data, or start Ginu with `VORI_STATS=0`.
 
 **What leaves your computer.** Your speech is turned into text locally. The
 text goes to your agent's provider, as if you had typed it. A few optional
-features talk to ginu.ai; see [Online features](#online-features).
+features talk to ginu.ai; see [Online features](docs/help.md#online-features).
 
 ## Which computers it runs on
 
@@ -90,7 +138,7 @@ does.
 The first start downloads speech models. The main one is over 1 GB, so give it a
 few minutes. Later starts are much quicker.
 
-Useful variations:
+More ways to start it:
 
 | Command | What it does |
 |---|---|
@@ -105,92 +153,21 @@ For loudspeakers instead of headphones, build the echo canceller once. See
 For Windows and Linux, follow [docs/windows.md](docs/windows.md) or
 [docs/linux.md](docs/linux.md).
 
-## Stop, update, uninstall
+Stuck? See [docs/help.md](docs/help.md) for troubleshooting, updating and
+uninstalling. Every setting is in [docs/configuration.md](docs/configuration.md).
 
-**Stop:** press Ctrl-D in the terminal.
+## Contributing
 
-**Update:**
+Ginu is built in the open, and help is welcome. Testing on Windows and Linux
+would help most right now.
 
-```sh
-git pull
-uv sync
-pnpm install
-pnpm --filter vori-web build
-```
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setting up, testing and sending a
+change. Please report security problems privately, as described in
+[SECURITY.md](SECURITY.md). Changes are listed in
+[CHANGELOG.md](CHANGELOG.md).
 
-**Uninstall:** delete your copy of the repository, then delete `~/.vori`. That
-folder holds your conversations, notes, settings and some of the models, and
-the installed Ginu app uses the same one, so keep it if you still use the app.
-It can also hold unfinished work by background agents, in `~/.vori/worktrees`.
-Models from Hugging Face are in `~/.cache/huggingface`.
-Saved tokens are in your system keychain, under names that start with `ginu/`.
-If you turned on starting at login, run `uv run ginu autostart disable` first.
-
-## Settings
-
-Most settings are in the app. You can also set them when you start Ginu, for
-example `VORI_STATE_PORT=8766 uv run ginu`.
-
-| Setting | Default | What it does |
-|---|---|---|
-| `VORI_PERMISSION_MODE` | `full_auto` | How much the agent does without asking: `read_only`, `ask`, `edit` or `full_auto` |
-| `VORI_EXTRA_DIRS` | `~` | Folders the agent is given besides the project, separated by commas. Empty means none |
-| `VORI_STATE_PORT` | `8765` | Port for the web page |
-| `VORI_KOKORO_VOICE` | `af_heart` | The voice you hear |
-| `VORI_HOME` | `~/.vori` | Where Ginu keeps its data |
-
-The rest are in [docs/configuration.md](docs/configuration.md).
-
-## Online features
-
-Ginu works without any of these.
-
-| Feature | What it needs | How to avoid it |
-|---|---|---|
-| Phone remote | A ginu.ai account, or your own relay and account service. Neither is in this repository | `VORI_REMOTE=0` |
-| Usage statistics | Nothing; on by default | `VORI_STATS=0` |
-| Update check and service notices | Nothing; on by default, read from ginu.ai | Point `VORI_RELEASES_BASE_URL` at your own host |
-| Bug reports | Nothing; sent only when you press send | Don't send one |
-
-## Troubleshooting
-
-**"state server failed to start: OSError(48…)" and no web page.** Something
-else is using port 8765, often the installed Ginu app. Quit it, or use another
-port: `VORI_STATE_PORT=8766 uv run ginu`, then open
-<http://127.0.0.1:8766>.
-
-**It can't hear you.** On a Mac, open System Settings, Privacy & Security,
-Microphone, and allow your terminal. Then start Ginu again. Say "hey Ginu"
-first: it waits for its name.
-
-**It hears itself.** Use headphones, or
-[build the echo canceller](docs/mac.md#using-loudspeakers).
-
-**It listens but never answers.** Run `claude` (or your agent) on its own and
-check it is signed in.
-
-**The web page never connects.** It works only in your computer's
-default browser. Open it there, and not in a private window.
-
-**It sits on "warming up".** The first start is downloading models.
-
-**The web page looks plain or out of date.** Run
-`pnpm --filter vori-web build`, then reload.
-
-**A word is skipped when spoken.** Ginu leaves out a GPL-licensed pronunciation
-fallback, so words missing from its dictionary are not read out. See
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md#dependency-licence-audit).
-
-## How it works
-
-```
-microphone → speech to text → "have they finished?" → your agent
-speakers   ← text to speech ←        reply          ←
-```
-
-One Python program, the engine, does all of this and serves the web page. The
-desktop app, the VS Code extension and the phone apps are windows onto it.
-[docs/architecture.md](docs/architecture.md) explains the parts.
+<details>
+<summary><b>What's in each folder</b></summary>
 
 | Folder | What's in it |
 |---|---|
@@ -204,12 +181,7 @@ desktop app, the VS Code extension and the phone apps are windows onto it.
 | `native/` | Echo-cancelling audio code |
 | `scripts/` | Tests and build tools |
 
-## Contributing
-
-[CONTRIBUTING.md](CONTRIBUTING.md) covers setting up, testing and sending a
-change. Please report security problems privately, as described in
-[SECURITY.md](SECURITY.md). Changes are listed in
-[CHANGELOG.md](CHANGELOG.md).
+</details>
 
 ## Licence
 
@@ -221,3 +193,5 @@ modified version, give it your own name and mark.
 
 Software by others that ships inside the app is listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+<p align="center"><br><a href="https://ginu.ai"><b>ginu.ai</b></a><br><sub>The work runs. The decisions wait for you.</sub></p>
