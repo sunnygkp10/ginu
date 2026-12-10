@@ -84,9 +84,17 @@ class SessionActivity : ComponentActivity(), SessionHub.Page {
         )
         super.onCreate(savedInstanceState)
 
-        sessionUrl = intent.data?.toString() ?: "https://remote.ginu.ai/r"
-        sessionOrigin = PageBridge.originOf(Uri.parse(sessionUrl))
         val stored = PairingStore.read(this)
+        val target = SessionTarget.of(intent.dataString, stored)
+        if (target == null) {
+            // Another app's address, or a link that isn't a session.
+            Diagnostics.log("session refused: not the paired address")
+            startActivity(Intent(this, MainActivity::class.java))
+            finish()
+            return
+        }
+        sessionUrl = target.sessionUrl
+        sessionOrigin = target.origin
         tokenSpend = TokenSpend(tokenPending = stored?.origin == sessionOrigin && stored.token != null)
         Diagnostics.log("session opening $sessionOrigin (token ${if (tokenSpend.spent) "spent" else "pending"})")
 
@@ -174,7 +182,7 @@ class SessionActivity : ComponentActivity(), SessionHub.Page {
         webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url?.toString() ?: return false
-                if (url.startsWith(sessionOrigin)) {
+                if (SessionTarget.sameOrigin(url, sessionOrigin)) {
                     return false
                 }
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
@@ -210,7 +218,7 @@ class SessionActivity : ComponentActivity(), SessionHub.Page {
 
             override fun onPermissionRequest(request: PermissionRequest?) {
                 if (request == null) return
-                if (request.origin.toString().startsWith(sessionOrigin)) {
+                if (SessionTarget.sameOrigin(request.origin.toString(), sessionOrigin)) {
                     request.grant(request.resources)
                 } else {
                     request.deny()
@@ -404,8 +412,10 @@ class SessionActivity : ComponentActivity(), SessionHub.Page {
         // activity first; stopping the service now would drop the process out
         // of the foreground and the system would kill it before
         // `onTaskRemoved` runs. The service ends the session itself.
-        (webView.parent as? ViewGroup)?.removeView(webView)
-        webView.destroy()
+        if (::webView.isInitialized) {
+            (webView.parent as? ViewGroup)?.removeView(webView)
+            webView.destroy()
+        }
         super.onDestroy()
     }
 
