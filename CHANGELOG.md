@@ -28,7 +28,14 @@ heading to the version and date and opens a new empty `Unreleased` above it.
 
 ## [Unreleased]
 
+### Added
+
+- Guides to running Ginu from source and building an installer on Mac, Windows
+  and Linux.
+
 ### Changed
 
 - Ginu's source is now licensed under the Apache License 2.0.
+- An app built from source no longer updates itself to the official release.
+- A Mac app can be built without a signing certificate.
 
