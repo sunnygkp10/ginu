@@ -19,6 +19,9 @@ once here under a lock, on the first import that asks. A second ONNX
 backend arriving later gets the already-quiet runtime for free, which is
 the whole point; it does not get a second chance to forget.
 
+The call alone does not stop the uploader thread, which starts with the
+import: `vori/__init__.py` sets `ORT_DISABLE_TELEMETRY` for that.
+
 A runtime too old to have the call is not an error — `disable_telemetry_events`
 landed in ORT 1.7 and every wheel this project pins is far past it, but a
 missing method must not be the thing that stops a turn gate loading. The
