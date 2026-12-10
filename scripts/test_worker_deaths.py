@@ -281,8 +281,16 @@ store.save(tasks.TaskRecord(label="split", status=tasks.RUNNING,
 # A record from before pid was recorded at all — 79 of 96 looked like this.
 store.save(tasks.TaskRecord(label="ancient", status=tasks.RUNNING, pid=0))
 # And one whose process really is alive: this interpreter, with CLAUDE_BIN
-# pointed at it so the stranger-check recognises it as ours.
-CFG.CLAUDE_BIN = sys.executable
+# pointed at it so the stranger-check recognises it as ours. The path comes
+# from ps, because that is what the check reads and it is not always
+# sys.executable: a macOS framework build started as `python3` (which is how
+# `uv run` starts it) shows up as `.../Python.app/Contents/MacOS/Python`.
+# Windows has no ps, and there the check has nothing to read either.
+SELF_EXE = sys.executable if os.name == "nt" else subprocess.run(
+    ["ps", "-o", "comm=", "-p", str(os.getpid())],
+    capture_output=True, text=True).stdout.strip()
+check("ps can name this interpreter", bool(SELF_EXE), True)
+CFG.CLAUDE_BIN = SELF_EXE
 store.save(tasks.TaskRecord(label="alive", status=tasks.RUNNING,
                             pid=os.getpid()))
 
@@ -312,7 +320,7 @@ CFG.CLAUDE_BIN = "claude"           # this interpreter is not a claude process
 pool.reconcile()
 check("a recycled pid belonging to a stranger is orphaned, not trusted",
       store.load("recycled").status, tasks.ORPHANED)
-CFG.CLAUDE_BIN = sys.executable
+CFG.CLAUDE_BIN = SELF_EXE
 
 print("\n  reporting: the record already knew why it stopped\n")
 
