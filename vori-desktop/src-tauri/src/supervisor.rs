@@ -301,15 +301,30 @@ pub fn start_local_audio(port: u16) -> Result<String, String> {
     post_local_audio(port, LOCAL_AUDIO_TIMEOUT)
 }
 
+/// The running engine's key for this launch (`vori/state/launch_key.py`),
+/// which every private route wants. `None` when there is no engine, or one
+/// too old to ask for it.
+pub fn launch_key(home: &Path) -> Option<String> {
+    let key = fs::read_to_string(home.join("run").join("launch-key")).ok()?;
+    let key = key.trim();
+    let plain = |c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_';
+    (!key.is_empty() && key.chars().all(plain)).then(|| key.to_string())
+}
+
+fn local_audio_request(port: u16, key: Option<&str>) -> String {
+    let key = key.map(|k| format!("X-Vori-Key: {k}\r\n")).unwrap_or_default();
+    format!(
+        "POST /local-audio HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n{key}Content-Length: 0\r\nConnection: close\r\n\r\n"
+    )
+}
+
 fn post_local_audio(port: u16, timeout: Duration) -> Result<String, String> {
     let no_answer = || "Ginu didn't answer — is it still running?".to_string();
     let addr: SocketAddr = format!("127.0.0.1:{port}").parse().map_err(|_| no_answer())?;
     let mut stream = TcpStream::connect_timeout(&addr, PROBE_TIMEOUT).map_err(|_| no_answer())?;
     let _ = stream.set_read_timeout(Some(timeout));
     let _ = stream.set_write_timeout(Some(PROBE_TIMEOUT));
-    let req = format!(
-        "POST /local-audio HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-    );
+    let req = local_audio_request(port, launch_key(&crate::firstrun::home()).as_deref());
     stream.write_all(req.as_bytes()).map_err(|_| no_answer())?;
     let mut body = Vec::new();
     let _ = stream.read_to_end(&mut body);
@@ -2187,6 +2202,20 @@ mod tests {
         let fake = FakeOther::start(b"<html>404</html>");
         let err = start_local_audio(fake.port).unwrap_err();
         assert!(err.contains("without a restart"), "{err}");
+    }
+
+    #[test]
+    fn the_launch_key_is_read_from_the_engines_file_and_sent() {
+        let home = scratch("launch-key");
+        assert_eq!(launch_key(&home), None);
+        fs::create_dir_all(home.join("run")).unwrap();
+        fs::write(home.join("run").join("launch-key"), "Ab-9_z\n").unwrap();
+        assert_eq!(launch_key(&home).as_deref(), Some("Ab-9_z"));
+        assert!(local_audio_request(1, Some("Ab-9_z")).contains("\r\nX-Vori-Key: Ab-9_z\r\n"));
+        assert!(!local_audio_request(1, None).contains("X-Vori-Key"));
+        // A file that isn't a key never becomes part of a request.
+        fs::write(home.join("run").join("launch-key"), "a\r\nX: y").unwrap();
+        assert_eq!(launch_key(&home), None);
     }
 
     #[test]

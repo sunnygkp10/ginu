@@ -1249,6 +1249,14 @@ fn engine_health(sup: tauri::State<'_, supervisor::Supervisor>) -> supervisor::E
     supervisor::engine_health(sup.port())
 }
 
+/// The engine's key for this launch, for the page to open its socket with
+/// (`vori-web/src/connection/launchKey.ts`). Empty when there is none yet.
+#[cfg(desktop)]
+#[tauri::command]
+fn launch_key() -> String {
+    supervisor::launch_key(&firstrun::home()).unwrap_or_default()
+}
+
 /// The global mute shortcut's modifiers, chosen per platform.
 ///
 /// macOS keeps Cmd+Shift+M. On Windows and Linux SUPER is the Windows/Super
@@ -1288,6 +1296,7 @@ pub fn run() {
             restart_session,
             turn_on_voice,
             engine_health,
+            launch_key,
             open_editor_uri,
             open_external_url,
         ])
