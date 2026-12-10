@@ -636,7 +636,10 @@ def step_app(ctx: Ctx) -> None:
 
     src_tauri = ctx.repo_root / "vori-desktop" / "src-tauri"
     overlay = rt.tauri_resources_overlay(rt.TARGETS["darwin"], ctx.runtime_dir, src_tauri)
-    ctx.runner.run(["pnpm", "tauri", "build", "--config", json.dumps(overlay)],
+    ctx.runner.run(["pnpm", "tauri", "build", "--config", json.dumps(overlay),
+                    # The update feed and key are only ever in a release;
+                    # tauri.conf.json leaves them empty.
+                    "--config", "src-tauri/tauri.updater.conf.json"],
                    cwd=ctx.repo_root / "vori-desktop", stream=True,
                    env=rust_path_remap_env(ctx.repo_root),
                    why="the .app, with the runtime tree inside it")
@@ -957,7 +960,7 @@ def sign_update(ctx, artefact: Path) -> Path:
 
 
 def _updater_pubkey(ctx: Ctx) -> str | None:
-    """The decoded contents of the `.pub` file `tauri.conf.json` embeds
+    """The decoded contents of the `.pub` file `tauri.updater.conf.json` embeds
     (task 6.2) — one source of truth, read here and nowhere else.
 
     `None` only in a rehearsal: a missing or still-placeholder key says so
@@ -966,13 +969,13 @@ def _updater_pubkey(ctx: Ctx) -> str | None:
     is never published claiming to be signed when nothing real backs it.
     """
     conf = json.loads((ctx.repo_root / "vori-desktop" / "src-tauri"
-                       / "tauri.conf.json").read_text(encoding="utf-8"))
+                       / "tauri.updater.conf.json").read_text(encoding="utf-8"))
     pubkey = conf.get("plugins", {}).get("updater", {}).get("pubkey")
     if not pubkey or pubkey == preflight.UPDATER_PUBKEY_PLACEHOLDER:
         reason = ("has no plugins.updater.pubkey" if not pubkey else
                   "still carries the placeholder in plugins.updater.pubkey")
         message = (
-            f"tauri.conf.json {reason}, so the shipped app has nothing real "
+            f"tauri.updater.conf.json {reason}, so the shipped app has nothing real "
             f"to verify an update against. Generate the keypair (task 6.1) "
             f"and embed the public half (task 6.2) before releasing.")
         if not ctx.rehearsal:

@@ -83,7 +83,10 @@ jobs:
         run: |
           export APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=1
           overlay=$(cat build/runtime/linux-x64/tauri.runtime.json)
-          pnpm --filter vori-desktop exec tauri build -vv --bundles deb,appimage --config "$overlay"
+          # Official builds update themselves; a fork's must not pull in ours.
+          updater=()
+          if [ "${{ vars.GINU_OFFICIAL_BUILD }}" = 1 ]; then updater=(--config src-tauri/tauri.updater.conf.json); fi
+          pnpm --filter vori-desktop exec tauri build -vv --bundles deb,appimage --config "$overlay" "${updater[@]}"
 
       - name: deb layout checks
         run: |

@@ -323,7 +323,7 @@ def test_entitlements():
 
 
 def test_updater_pubkey():
-    print("6.2 — the published public key tracks tauri.conf.json, and a "
+    print("6.2 — the published public key tracks tauri.updater.conf.json, and a "
           "placeholder or missing key refuses instead of shipping unverifiable")
     import base64
 
@@ -333,7 +333,7 @@ def test_updater_pubkey():
         conf = {"plugins": {}}
         if pubkey is not None:
             conf["plugins"]["updater"] = {"pubkey": pubkey}
-        (conf_dir / "tauri.conf.json").write_text(json.dumps(conf), encoding="utf-8")
+        (conf_dir / "tauri.updater.conf.json").write_text(json.dumps(conf), encoding="utf-8")
         return root
 
     def make_ctx(root: Path, rehearsal: bool) -> release.Ctx:
@@ -390,8 +390,8 @@ def test_updater_pubkey():
         except release.ReleaseError as exc:
             check("a real release refuses on the placeholder", True)
 
-        print("  the real tauri.conf.json carries a real key (task 6.2)")
-        conf = json.loads((REPO_ROOT / "vori-desktop" / "src-tauri" / "tauri.conf.json")
+        print("  the real tauri.updater.conf.json carries a real key (task 6.2)")
+        conf = json.loads((REPO_ROOT / "vori-desktop" / "src-tauri" / "tauri.updater.conf.json")
                           .read_text())
         real_pubkey = conf["plugins"]["updater"]["pubkey"]
         check("...and it is no longer the placeholder",
@@ -493,6 +493,13 @@ def test_full_rehearsal():
         check("...with the runtime tree as a bundle resource, passed as an "
               "overlay so a developer build is not broken by it",
               '"resources"' in log and '"runtime/"' in log, log[:0])
+
+        check("...and with the update feed, which only a release carries",
+              "src-tauri/tauri.updater.conf.json" in log)
+        dev = json.loads((REPO_ROOT / "vori-desktop" / "src-tauri" / "tauri.conf.json")
+                         .read_text())["plugins"]["updater"]
+        check("...a plain build has no feed and no key",
+              dev == {"pubkey": "", "endpoints": []}, str(dev))
 
         print("  8.7 — signing, inside-out")
         # Only the bundle's own signing. The DMG is signed later and

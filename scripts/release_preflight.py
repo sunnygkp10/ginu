@@ -56,7 +56,7 @@ SIGNING_KEY_PASSWORD_SERVICE = "vori-update-signing-password"
 PUBLISH_ROLE_ENV = "VORI_PUBLISH_ROLE_ARN"
 
 #: task 6.1/6.2. Sits in `plugins.updater.pubkey` in
-#: `vori-desktop/src-tauri/tauri.conf.json` until the user generates the real
+#: `vori-desktop/src-tauri/tauri.updater.conf.json` until the user generates the real
 #: keypair (an operator action, never done by an agent) and drops the
 #: public half in as one line. Unmistakable on sight — no valid minisign
 #: public key contains a space or a colon — and checked for verbatim so a
@@ -200,7 +200,7 @@ class Probes:
 
     def updater_pubkey(self) -> str | None:
         conf_path = (self.repo_root / "vori-desktop" / "src-tauri"
-                    / "tauri.conf.json")
+                    / "tauri.updater.conf.json")
         if not conf_path.exists():
             return None
         conf = json.loads(conf_path.read_text(encoding="utf-8"))
@@ -208,7 +208,7 @@ class Probes:
 
     def updater_endpoints(self) -> list[str] | None:
         conf_path = (self.repo_root / "vori-desktop" / "src-tauri"
-                    / "tauri.conf.json")
+                    / "tauri.updater.conf.json")
         if not conf_path.exists():
             return None
         conf = json.loads(conf_path.read_text(encoding="utf-8"))
@@ -399,7 +399,7 @@ def check_updater_pubkey(version: str, p: Probes, *, rehearsal: bool) -> Refusal
     if not pubkey:
         return Refusal(
             "updater public key",
-            "vori-desktop/src-tauri/tauri.conf.json has no "
+            "vori-desktop/src-tauri/tauri.updater.conf.json has no "
             "plugins.updater.pubkey",
             "generate the keypair (task 6.1: `pnpm tauri signer generate`) "
             "and embed the public half (task 6.2) — without it the shipped "
@@ -425,7 +425,7 @@ def check_updater_endpoints(version: str, p: Probes, *, rehearsal: bool) -> Refu
     if not endpoints:
         return Refusal(
             "updater endpoints",
-            "vori-desktop/src-tauri/tauri.conf.json has no "
+            "vori-desktop/src-tauri/tauri.updater.conf.json has no "
             "plugins.updater.endpoints",
             'add plugins.updater.endpoints, e.g. '
             '["https://ginu.ai/releases/latest/tauri.json"] — without it '

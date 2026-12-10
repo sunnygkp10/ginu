@@ -1,0 +1,11 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg0QzZDNDFCMUJBODQ0OTMKUldTVFJLZ2JHOFRHaE5LbURyU3lJNXJaN3RTdE1TZURiV2R2WWtpVkJGWVZXR01GUXA4SW1qTXoK",
+      "endpoints": [
+        "https://ginu.ai/releases/latest/tauri.json"
+      ]
+    }
+  }
+}

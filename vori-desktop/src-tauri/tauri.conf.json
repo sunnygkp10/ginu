@@ -35,7 +35,7 @@
     ],
     "macOS": {
       "entitlements": "vori.entitlements",
-      "signingIdentity": "vori-local-dev",
+      "signingIdentity": "-",
       "minimumSystemVersion": "14.0"
     }
   },
@@ -46,8 +46,8 @@
       }
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg0QzZDNDFCMUJBODQ0OTMKUldTVFJLZ2JHOFRHaE5LbURyU3lJNXJaN3RTdE1TZURiV2R2WWtpVkJGWVZXR01GUXA4SW1qTXoK",
-      "endpoints": ["https://ginu.ai/releases/latest/tauri.json"]
+      "pubkey": "",
+      "endpoints": []
     }
   }
 }

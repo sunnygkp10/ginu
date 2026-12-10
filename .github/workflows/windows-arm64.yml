@@ -234,7 +234,10 @@ jobs:
           $ErrorActionPreference = "Stop"
           $overlay = (Resolve-Path build\runtime\windows-arm64\tauri.runtime.json).Path
           Push-Location vori-desktop
-          pnpm tauri build --target aarch64-pc-windows-msvc --bundles nsis --config $overlay
+          # Official builds update themselves; a fork's must not pull in ours.
+          $updater = @()
+          if ("${{ vars.GINU_OFFICIAL_BUILD }}" -eq "1") { $updater = @("--config", "src-tauri/tauri.updater.conf.json") }
+          pnpm tauri build --target aarch64-pc-windows-msvc --bundles nsis --config $overlay @updater
           $rc = $LASTEXITCODE
           Pop-Location
           if ($rc -ne 0) { throw "tauri build failed ($rc)" }
