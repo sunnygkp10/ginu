@@ -37,14 +37,20 @@ have.
 
 ## What you get
 
-| | |
-|---|---|
-| 🎙️&nbsp;**A real conversation** | Ginu works out when you've finished speaking. Interrupt it mid-sentence and it stops to listen. |
-| 🧵&nbsp;**A team, not one chat** | Hand work to background agents. Each gets its own git branch and folder, so they don't trip over each other. |
-| 🔒&nbsp;**Speech stays local** | Your voice is turned into text, and replies into speech, on your own computer. |
-| 🔑&nbsp;**Your agent, your plan** | No new model subscription. Ginu runs the command-line agent you're already signed in to. |
-| 🧠&nbsp;**Memory you can read** | What it remembers is kept as notes on your computer. Open them, fix them or delete them. |
-| 📱&nbsp;**Desk, editor or phone** | Use the desktop app, a browser, VS Code, or your phone. The phone needs a ginu.ai account. |
+<table>
+<tr>
+<td width="50%" valign="top"><h3>🎙️ A real conversation</h3>Ginu works out when you've finished speaking. Interrupt it mid-sentence and it stops to listen.</td>
+<td width="50%" valign="top"><h3>🧵 A team, not one chat</h3>Hand work to background agents. Each gets its own git branch and folder, so they don't trip over each other.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><h3>🔒 Speech stays local</h3>Your voice is turned into text, and replies into speech, on your own computer.</td>
+<td width="50%" valign="top"><h3>🔑 Your agent, your plan</h3>No new model subscription. Ginu runs the command-line agent you're already signed in to.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><h3>🧠 Memory you can read</h3>What it remembers is kept as notes on your computer. Open them, fix them or delete them.</td>
+<td width="50%" valign="top"><h3>📱 Desk, editor or phone</h3>Use the desktop app, a browser, VS Code, or your phone. The phone needs a ginu.ai account.</td>
+</tr>
+</table>
 
 ## How it works
 
