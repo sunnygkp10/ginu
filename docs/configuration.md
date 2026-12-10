@@ -2,6 +2,9 @@
 
 ## Setup
 
+For a fuller walk-through, see the guide for [Mac](mac.md),
+[Windows](windows.md) or [Linux](linux.md).
+
 1. Install Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js and pnpm 11.
 2. Install and sign in to at least one agent CLI: Claude Code (`claude`),
    Codex CLI (`codex`) or Gemini CLI (`gemini`, or `agy`).
@@ -15,9 +18,9 @@
    ```
 
 4. Open <http://127.0.0.1:8765>. On first run the UI asks you to accept the
-   user agreement, asks whether you accept anonymous usage statistics,
-   checks prerequisites, and lets you pick
-   an engine and import existing CLI settings.
+   user agreement and shows the switch for anonymous usage statistics, which
+   starts on. It then checks prerequisites and lets you pick an engine and
+   import existing CLI settings.
 
 On macOS, grant the terminal (or the desktop app) microphone access when
 asked. The first start downloads speech models and takes a while.
@@ -63,6 +66,7 @@ turn-taking tuning. These are the ones you are likely to want:
 | `VORI_CODEX_BIN` | `codex` | Codex CLI executable |
 | `VORI_GEMINI_BIN` | `gemini`, or `agy` if only that is installed | Gemini CLI executable |
 | `VORI_PERMISSION_MODE` | `full_auto` | How much the main agent may do without asking: `read_only`, `ask`, `edit` or `full_auto`. Also settable in the UI |
+| `VORI_EXTRA_DIRS` | `~` | Folders the agent is given besides the project, separated by commas. The default is your whole home folder; empty means none |
 | `VORI_WORKER_PERMISSIONS` | on | Background workers always go through Ginu's permission gate |
 
 **Speech**
@@ -112,12 +116,31 @@ defaults point at the Ginu project's own hosts (`vori/brand.py`):
 |---|---|---|---|
 | Phone remote: signalling relay | `VORI_REMOTE_URL`, `VORI_REMOTE_PUBLIC_URL` | `https://remote.ginu.ai` | `VORI_REMOTE=0` |
 | Account sign-in | `VORI_API_BASE_URL` | `https://ginu.ai` | Don't sign in |
-| Anonymous usage statistics | `VORI_API_BASE_URL` (`/api/stats`) | `https://ginu.ai` | `VORI_STATS=0`. Nothing is sent unless the user opted in during first run |
+| Anonymous usage statistics | `VORI_API_BASE_URL` (`/api/stats`) | `https://ginu.ai` | On by default. Switch it off on the first-run screen, in Settings under Data, or with `VORI_STATS=0`. Nothing is sent before you accept the first-run screen |
 | Update check, once a day | `VORI_RELEASES_BASE_URL` (`/releases/manifest.json`) | `https://ginu.ai` | Point it at your own host |
 | Service notices | `VORI_RELEASES_BASE_URL` (`/releases/notice.json`) | `https://ginu.ai` | Point it at your own host |
 
-The relay server is not part of this repository. To run the remote feature
-against your own relay, set both remote URLs to it.
+The phone remote needs a ginu.ai account, or a relay and an account service of
+your own. Neither is in this repository. Changing the two remote URLs isn't
+enough, because pairing also calls the account service at
+`VORI_API_BASE_URL`.
+
+## Permissions
+
+The default mode is `full_auto`, and the default `VORI_EXTRA_DIRS` is your home
+folder. Together they let the agent change files and run commands across your
+home folder without asking. It still asks before pushing, publishing,
+using `sudo`, deleting outside the project, rewriting git history or changing
+system settings, except on Gemini, which can't ask.
+
+For a more careful start:
+
+```sh
+VORI_PERMISSION_MODE=ask VORI_EXTRA_DIRS= uv run ginu
+```
+
+This asks before every change. Reading files never asks, in any mode, and this
+is not a sandbox. Gemini supports only `read_only` and `full_auto`.
 
 ## Desktop app
 
