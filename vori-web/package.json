@@ -53,5 +53,5 @@
     "vite": "^6.1.0",
     "vitest": "^5.0.0"
   },
-  "license": "FSL-1.1-ALv2"
+  "license": "Apache-2.0"
 }

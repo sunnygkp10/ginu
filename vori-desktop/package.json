@@ -11,5 +11,5 @@
   "devDependencies": {
     "@tauri-apps/cli": "^2.2.0"
   },
-  "license": "FSL-1.1-ALv2"
+  "license": "Apache-2.0"
 }

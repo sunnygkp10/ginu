@@ -4,7 +4,7 @@
   "description": "Talk to the Ginu running on this machine about the folder open in this window.",
   "version": "0.1.0",
   "publisher": "vori-dev",
-  "license": "FSL-1.1-ALv2",
+  "license": "Apache-2.0",
   "private": true,
   "engines": {
     "vscode": "^1.90.0"

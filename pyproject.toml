@@ -5,7 +5,8 @@ name = "vori"
 dynamic = ["version"]
 description = "Ears and a mouth bolted onto the Claude CLI. Converse with it, don't dictate to it."
 requires-python = ">=3.12"
-license = { file = "LICENSE" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 dependencies = [
     # ears — Apple-Silicon-optimised Whisper, kept resident in-process.
     # Mac-only by design (FR-17): T4.1's ct2 backend is the non-Mac stt.
