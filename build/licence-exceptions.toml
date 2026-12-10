@@ -101,10 +101,7 @@ revision = "73e3e38d981303bc594367cd910ea6eb48349da8"  # mlx-community/Qwen3-0.6
 [refused."espeakng-loader"]
 spdx = ["GPL-3.0-or-later"]
 date = "2026-09-21"
-# NOTE, 2026-12-10: Ginu's own licence is now Apache-2.0, not the FSL the
-# reason below names. The refusal stands: bundling GPL-3.0 code would still put
-# the combined work under GPL-3.0.
-reason = "espeak-ng's own licence (GPL-3.0-or-later), reached via espeakng-loader as misaki's out-of-dictionary fallback (Pronouncer: misaki_espeak). Bundling it into vori's installer would pull the combined work into GPL-3.0, which Ginu's own licence (FSL-1.1-ALv2) is not compatible with (design.md §8, R§6 item 5). Decided 2026-09-21: it is never bundled. misaki_dict is the default Pronouncer on every installer; the installer instead offers espeak-ng as a separate, user-installed component fetched at install time, so it is never distributed inside the vori bundle. If the user declines it, Linux TTS degrades honestly and says so."
+reason = "espeak-ng's own licence (GPL-3.0-or-later), reached via espeakng-loader as misaki's out-of-dictionary fallback (Pronouncer: misaki_espeak). Bundling it into vori's installer would pull the combined work into GPL-3.0, while Ginu itself is Apache-2.0 (design.md §8, R§6 item 5). Decided 2026-09-21: it is never bundled. misaki_dict is the default Pronouncer on every installer; the installer instead offers espeak-ng as a separate, user-installed component fetched at install time, so it is never distributed inside the vori bundle. If the user declines it, Linux TTS degrades honestly and says so."
 verification = "no-exception"
 note = "DELIBERATE ABSENCE, not an oversight. The gate refusing this package inside a bundle is the mechanism enforcing the 2026-09-21 decision, not an obstacle to route around. Do not add a [package.\"espeakng-loader\"] table above without re-reading design.md §8 and re-deciding the install-time-fetch approach with the user first."
 

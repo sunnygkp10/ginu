@@ -93,6 +93,18 @@ with tempfile.TemporaryDirectory() as tmp:
     check("...and in a commit message", "commit " in shown, shown)
     check("the term itself is never printed", "quilp" not in shown.lower(), shown)
 
+    (root / "NOTICE").write_text("Copyright 2031 Ada Quilp\n")
+    (root / "LICENSE").write_text("Copyright 2031 Ada Quilp\n")
+    (root / "package.json").write_text('{"author": "Ada Quilp"}\n')
+    (root / "ok.py").write_text("x = 1  # Ada Quilp\n")
+    (root / "README.md").write_text("by Quilp\n")
+    git("add", ".")
+    found = {p for p, _, _ in lg.scan(root)}
+    check("the copyright name may stand in the files that state it",
+          not found & {"NOTICE", "LICENSE", "package.json"}, found)
+    check("...but not elsewhere, nor any other form of it",
+          {"ok.py", "README.md"} <= found, found)
+
     (root / "quilp.txt").write_text("x\n")
     git("add", ".")
     check("a file name counts",

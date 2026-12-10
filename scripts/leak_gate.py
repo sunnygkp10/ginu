@@ -15,7 +15,8 @@ Two layers over every tracked text file:
     python3 scripts/leak_gate.py --range main..x    # commit messages as well
 
 Run the second form before publishing. A deliberate exception to a generic rule
-goes in build/leak-allow.txt; there is no exception to a private term.
+goes in build/leak-allow.txt. The one exception to a private term is the
+copyright holder's name as NOTICE prints it, in the files that must state it.
 """
 from __future__ import annotations
 
@@ -40,6 +41,11 @@ TERMS_DEFAULT = Path("~/.config/ginu/private-terms.txt")
 GENERIC_SKIP = re.compile(
     r"(^|/)(LICENSE|NOTICE|CHANGELOG|THIRD_PARTY|uv\.lock$|pnpm-lock|Cargo\.lock"
     r"|runtime\.lock$)|(^|/)legal/|(^|/)licen[cs]es/|licence-exceptions|\.svg$")
+
+# Where the copyright holder's name belongs.
+COPYRIGHT_FILES = re.compile(
+    r"^(?:LICENSE|NOTICE|README\.md|pyproject\.toml|(?:[\w-]+/)*"
+    r"(?:package\.json|Cargo\.toml|tauri\.conf\.json))$")
 
 _MON = (r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|"
         r"Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)")
@@ -160,15 +166,30 @@ def private_terms() -> list[re.Pattern] | None:
     return pats
 
 
+def copyright_name(repo: Path) -> str:
+    """The holder's full name from NOTICE's copyright line, or ''."""
+    try:
+        notice = (repo / "NOTICE").read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    m = re.search(r"^Copyright \d{4} (\S.*)$", notice, re.M)
+    return m.group(1).strip() if m else ""
+
+
+def without(text: str, name: str) -> str:
+    return text.replace(name, "") if name else text
+
+
 def scan_text(path: str, text: str, *, allow: list[tuple[str, str]] = (),
-              terms: list[re.Pattern] | None = None
+              terms: list[re.Pattern] | None = None, holder: str = ""
               ) -> list[tuple[str, int | None, str]]:
     hits: list[tuple[str, int | None, str]] = []
     ok = {rule for glob, rule in allow if fnmatch.fnmatch(path, glob)}
+    shown = without(text, holder) if COPYRIGHT_FILES.search(path) else text
     for n, pat in enumerate(terms or (), 1):
         if pat.search(path):
             hits.append((path, None, f"private term #{n} in the file name"))
-        for i, line in enumerate(text.split("\n"), 1):
+        for i, line in enumerate(shown.split("\n"), 1):
             if pat.search(line):
                 hits.append((path, i, f"private term #{n}"))
     if "*" in ok or GENERIC_SKIP.search(path):
@@ -187,6 +208,7 @@ def scan_text(path: str, text: str, *, allow: list[tuple[str, str]] = (),
 def scan(repo: Path) -> list[tuple[str, int | None, str]]:
     """Both layers over every tracked text file; empty means clean."""
     allow, terms, hits = allowed(repo), private_terms(), []
+    holder = copyright_name(repo)
     for rel in tracked(repo):
         try:
             data = (repo / rel).read_bytes()
@@ -199,7 +221,7 @@ def scan(repo: Path) -> list[tuple[str, int | None, str]]:
                     hits.append((rel, None, f"private term #{n}"))
             continue
         hits += scan_text(rel, data.decode("utf-8", "replace"),
-                          allow=allow, terms=terms)
+                          allow=allow, terms=terms, holder=holder)
     return hits
 
 
@@ -208,9 +230,10 @@ def scan_messages(repo: Path, rev: str) -> list[tuple[str, int | None, str]]:
     log = subprocess.run(["git", "log", "--format=%h%x00%an%x00%ae%x00%B%x01", rev],
                          cwd=repo, capture_output=True, text=True, check=True).stdout
     terms, hits = private_terms() or [], []
+    holder = copyright_name(repo)
     for entry in filter(None, (e.strip() for e in log.split("\x01"))):
         sha, author, mail, body = entry.split("\0", 3)
-        blob = "\n".join((author, mail, body))
+        blob = "\n".join((author, mail, without(body, holder)))
         hits += [(f"commit {sha}", None, f"private term #{n}")
                  for n, p in enumerate(terms, 1) if p.search(blob)]
         hits += [(f"commit {sha}", None, f"private history ({name})")
