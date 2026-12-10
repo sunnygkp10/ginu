@@ -169,7 +169,7 @@ first: it waits for its name.
 **It listens but never answers.** Run `claude` (or your agent) on its own and
 check it is signed in.
 
-**The web page stays on "starting Ginu".** It only connects in your computer's
+**The web page never connects.** It works only in your computer's
 default browser. Open it there, and not in a private window.
 
 **It sits on "warming up".** The first start is downloading models.
