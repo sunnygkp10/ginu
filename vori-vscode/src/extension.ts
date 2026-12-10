@@ -16,6 +16,7 @@ import {
   CONNECTED_POLL_MS, DEFAULT_PORT, DOWNLOAD_URL, LAUNCHER_VIEW_ID, REQUIRED_ACT, STOPPED_AFTER_MS, VIEW_ID,
 } from "./constants";
 import { probeHealth, readHelloActs } from "./probe";
+import { readLaunchKey } from "./launchKey";
 import { LaunchLock, voriHome } from "./lock";
 import { OPEN_LINK, parseAppJson, startVori, type AppJson, type LauncherDeps, type StartedBy } from "./launcher";
 import { renderHtml, UI_COMMANDS, type PanelView, type UiCommand } from "./html";
@@ -227,14 +228,16 @@ class Controller implements vscode.WebviewViewProvider, vscode.UriHandler {
       return this.setView(!cmd && !this.readAppJson() ? { kind: "setup" } : { kind: "notRunning" });
     }
     if (this.view.kind === "connected") return; // already showing it
-    const acts = await readHelloActs(this.port);
+    const acts = await readHelloActs(this.port, undefined, readLaunchKey());
     if (seq !== this.refreshSeq || this.disposed) return;
     if (acts && !acts.includes(REQUIRED_ACT)) {
       return this.setView({ kind: "tooOld", version: p.health.version });
     }
     if (acts === null) this.log.warn("couldn't read hello.acts; trying the page anyway");
     this.lastHealthyAt = Date.now();
-    this.setView({ kind: "connected", src: this.ideUrl() });
+    const key = readLaunchKey();
+    // In the fragment, which is never sent anywhere; the page takes it out.
+    this.setView({ kind: "connected", src: this.ideUrl() + (key ? `#key=${key}` : "") });
   }
 
   async start(): Promise<void> {
@@ -496,7 +499,7 @@ class Controller implements vscode.WebviewViewProvider, vscode.UriHandler {
   /** Deactivate: end this window's lease at once instead of making the
    *  engine wait out the heartbeat. */
   detach(): Promise<boolean> {
-    return detachWindow(this.port, vscode.env.sessionId);
+    return detachWindow(this.port, vscode.env.sessionId, undefined, readLaunchKey());
   }
 
   dispose(): void {

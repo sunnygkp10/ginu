@@ -6,6 +6,7 @@
 import * as http from "http";
 import * as crypto from "crypto";
 import { HEALTH_TIMEOUT_MS, HELLO_TIMEOUT_MS } from "./constants";
+import { keyHeader } from "./launchKey";
 
 export interface Health {
   app: "vori";
@@ -71,7 +72,8 @@ export function probeHealth(port: number, timeoutMs = HEALTH_TIMEOUT_MS): Promis
 
 /** `acts` from the engine's hello, or null if it couldn't be read in time
  *  (the caller then degrades to trying the page, rather than refusing). */
-export function readHelloActs(port: number, timeoutMs = HELLO_TIMEOUT_MS): Promise<string[] | null> {
+export function readHelloActs(port: number, timeoutMs = HELLO_TIMEOUT_MS,
+                              launchKey: string | null = null): Promise<string[] | null> {
   return new Promise((resolve) => {
     let settled = false;
     let sock: import("net").Socket | null = null;
@@ -91,7 +93,7 @@ export function readHelloActs(port: number, timeoutMs = HELLO_TIMEOUT_MS): Promi
     const req = http.request({
       host: "127.0.0.1", port, path: "/ws",
       headers: { Connection: "Upgrade", Upgrade: "websocket",
-                 "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": key },
+                 "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": key, ...keyHeader(launchKey) },
     });
     req.on("error", () => finish(null));
     req.on("response", () => finish(null)); // no upgrade: refused, or not a vori

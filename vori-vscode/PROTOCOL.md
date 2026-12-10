@@ -28,6 +28,8 @@ extension host (src/extension.ts)
 
 `/ide/<tab id or "new">?host=vscode&scheme=<uriScheme>&folder=<abs path>&win=<window id>`
 
+The address also ends in `#key=<launch key>`, read from `run/launch-key`. The engine's socket wants it; the page takes it out of its address as it loads.
+
 `win` is the window's id (`vscode.env.sessionId`). The page sends `ide_alive {win, folder}` every ~15 s and `ide_detach {win}` when it unloads; the extension also `POST /ide-detach?win=` from `deactivate`. A folder with no live window for 45 s (+15 s grace) has its open chats closed by the engine, so a closed or crashed window leaves nothing listed. A reload re-attaches inside the grace and keeps them.
 
 `<tab id>` is the tab last in front in this folder, from the page's own
