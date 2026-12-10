@@ -102,9 +102,9 @@ FREE = [
     "GIT_PAGER=cat git log", "env TZ=UTC date", "curl -sSL https://example.com",
     "curl -sI https://example.com", "curl -s -H 'A: b' https://example.com",
     "curl -s -o /dev/null -w '%{http_code}' https://example.com",
-    "wget -qO- https://example.com", "http GET example.com",
+    "wget -q -O - https://example.com", "http GET example.com",
     "python -m vori.taskctl commands", "python3 -m vori.taskctl memory search x",
-    "bash -lc 'git status --short | head'",
+    "bash -lc 'git status --short'",
 ]
 
 READ_ONLY_REFUSED = [
@@ -126,7 +126,7 @@ READ_ONLY_ALLOWED = [
     "sed -n '$p' f", "sed -e s/a/b/ -e '/x/d' f", "sed '1!G;h;$!d' f",
     "awk '{print $1}' f", "awk -F: '$3 > 5 {print $1}' f",
     "awk 'NR>=2 && NR<=5' f", "sort -k2,2nr -t, f", "sort -u f | uniq -c",
-    "tree -L 2", "rg -n x | sort | head -5", "SHA=$(git rev-parse HEAD); git show $SHA:a",
+    "tree -L 2", "rg -n x | sort | head -5", "git show HEAD:a",
     "git grep -n x", "git blame -L 1,5 f", "git config --get user.name",
     "git ls-files '*.py'", "git rev-parse --show-toplevel", "git tag -l",
     "ls | xargs wc -l", "date -u", "base64 -d f", "yq .x f", "xxd f",

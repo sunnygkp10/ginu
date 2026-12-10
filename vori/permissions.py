@@ -88,6 +88,7 @@ _NOTICE_FOR_AI_ASSISTANTS = (
 from .config import CFG
 from . import hooks as hook_dispatcher
 from . import shell_lex
+from . import shell_reads
 from .state import runtime as state_runtime
 
 FREE, NOTIFY, ASK = "free", "notify", "ask"
@@ -118,8 +119,6 @@ class Decision:
 _READ_ONLY = frozenset("""
 ls cat head tail less grep rg find fd wc file stat du df which whereis
 pwd echo printf env date whoami uname hostname ps top otool nm strings
-git-status git-diff git-log git-show git-branch git-remote git-stash-list
-uv-tree pip-list npm-ls brew-list
 """.split())
 
 # Package installs: NOTIFY (the table's "installing a dev dependency").
@@ -484,7 +483,7 @@ def _classify_segment(tokens: list[str], workspace: str,
     # else that got this far is NOTIFY — the CLI would have prompted a human,
     # so silence is wrong, but it is reversible work inside a worktree and
     # forgiveness beats permission.
-    if head.replace("_", "-") in _READ_ONLY:
+    if head in _READ_ONLY:
         return Decision(FREE, "shell", "")
     paths = [p for t in tokens[1:] if (p := _resolve(t))]
     outs = [p for p in paths if _outside(p, workspace)]
@@ -620,7 +619,7 @@ _CURL_SEND_LONG = frozenset({
     "--data", "--data-raw", "--data-binary", "--data-urlencode", "--data-ascii",
     "--json", "--form", "--form-string", "--upload-file", "--config",
     "--quote", "--mail-from", "--mail-rcpt", "--post301", "--post302",
-    "--post303"})
+    "--post303", "--url-query", "--etag-compare"})
 _CURL_SEND_SHORT = "dFTKQ"
 _CURL_WRITE_LONG = frozenset({"--output", "--dump-header", "--cookie-jar",
                               "--trace", "--trace-ascii", "--stderr",
@@ -636,31 +635,31 @@ _CURL_ARG_LONG = frozenset({
     "--aws-sigv4", "--proto", "--proto-redir", "--connect-to", "--ciphers",
     "--expect100-timeout", "--keepalive-time", "--max-filesize",
     "--speed-limit", "--speed-time", "--noproxy", "--proxy-user",
-    "--request-target", "--etag-compare", "--happy-eyeballs-timeout-ms",
-    "--url-query", "--variable", "--output-dir", "--retry-connrefused"})
+    "--request-target", "--happy-eyeballs-timeout-ms",
+    "--retry-connrefused"})
 _CURL_FLAG_LONG = frozenset({
     "--silent", "--show-error", "--location", "--location-trusted", "--fail",
     "--fail-with-body", "--fail-early", "--head", "--include", "--compressed",
     "--insecure", "--verbose", "--globoff", "--http1.0", "--http1.1",
     "--http2", "--http2-prior-knowledge", "--http3", "--ipv4", "--ipv6",
     "--no-buffer", "--progress-bar", "--raw", "--no-progress-meter", "--get",
-    "--tcp-nodelay", "--path-as-is", "--no-keepalive", "--remote-name",
-    "--remote-name-all", "--remote-header-name", "--create-dirs",
+    "--tcp-nodelay", "--path-as-is", "--no-keepalive", "--create-dirs",
     "--remote-time", "--list-only", "--netrc", "--anyauth", "--basic",
     "--digest", "--negotiate", "--ntlm", "--ssl-reqd", "--tlsv1.2",
     "--tlsv1.3", "--styled-output", "--no-styled-output", "--parallel",
     "--disable", "--compressed-ssh", "--tr-encoding", "--no-sessionid",
     "--retry-all-errors", "--show-headers"})
 _CURL_ARG_SHORT = "HAmwuebrxYyCzEtU"
-_CURL_FLAG_SHORT = "sSLfIikvg46N#GnRJOlqZ0123p"
+_CURL_SAVES = frozenset({"--remote-name", "--remote-name-all",
+                         "--remote-header-name"})
+_CURL_FLAG_SHORT = "sSLfIikvg46N#GnROJlqZ0123p"
 _WGET_SEND_LONG = frozenset({"--post-data", "--post-file", "--body-data",
                              "--body-file"})
 _WGET_WRITE = frozenset({"-O", "--output-document", "-o", "--output-file",
                          "-a", "--append-output", "-P", "--directory-prefix"})
 _WGET_ARG = frozenset({"-t", "--tries", "-T", "--timeout", "-U",
                        "--user-agent", "--header", "-l", "--level", "-w",
-                       "--wait", "--max-redirect", "--user", "--password",
-                       "-e", "--execute"})
+                       "--wait", "--max-redirect", "--user", "--password"})
 _WGET_FLAG = frozenset({"-q", "--quiet", "-nv", "--no-verbose", "-S",
                         "--server-response", "--spider", "-c", "--continue",
                         "--no-check-certificate", "-r", "--recursive", "-np",
@@ -678,6 +677,16 @@ def _send(joined: str) -> Decision:
                     True)
 
 
+def _curl_value_acts(name: str, value: str) -> bool:
+    """An option whose value can send a file's contents or write one."""
+    return (name in ("-H", "--header") and value.startswith("@")) or \
+        (name in ("-w", "--write-out") and "output{" in value)
+
+
+_HTTP_READS = frozenset("""-h --headers -b --body -v --verbose --pretty -s
+--style -F --follow --timeout --check-status --ignore-stdin -p --print""".split())
+
+
 def _classify_fetch(head: str, tokens: list[str], workspace: str,
                     base: str) -> Decision:
     """curl/wget/httpie by what their options do (H4 step 2). The old check
@@ -689,10 +698,13 @@ def _classify_fetch(head: str, tokens: list[str], workspace: str,
     if head in ("http", "https", "xh"):
         ops = _operands(tokens[1:])
         if any(t in ("POST", "PUT", "PATCH", "DELETE") for t in ops) or \
-                any("=" in t or t.startswith("@") for t in ops[1:]):
+                any("=" in t or "@" in t for t in ops[1:]) or \
+                any(t.startswith("-") and t.partition("=")[0] not in _HTTP_READS
+                    for t in tokens[1:]):
             return _send(joined)
         return Decision(FREE, "shell", "")
     writes: list[str] = []
+    spider = False
     i = 1
     while i < len(tokens):
         t = tokens[i]
@@ -702,6 +714,7 @@ def _classify_fetch(head: str, tokens: list[str], workspace: str,
             continue
         if head == "wget":
             name, eq, val = t.partition("=")
+            spider = spider or name in ("--spider", "-O", "--output-document")
             if name in _WGET_SEND_LONG:
                 return _send(joined)
             if name == "--method":
@@ -728,7 +741,14 @@ def _classify_fetch(head: str, tokens: list[str], workspace: str,
             elif name in _CURL_WRITE_LONG:
                 writes.append(val if eq else nxt)
                 i += 0 if eq else 1
+            elif name == "--output-dir":
+                writes.append(os.path.join(val if eq else nxt, "download"))
+                i += 0 if eq else 1
+            elif name in _CURL_SAVES:
+                writes.append("download")
             elif name in _CURL_ARG_LONG:
+                if _curl_value_acts(name, val if eq else nxt):
+                    return _send(joined)
                 i += 0 if eq else 1
             elif name not in _CURL_FLAG_LONG:
                 return _send(joined)
@@ -748,10 +768,16 @@ def _classify_fetch(head: str, tokens: list[str], workspace: str,
                 i += 0 if rest else 1
                 break
             if ch in _CURL_ARG_SHORT:
+                if _curl_value_acts(f"-{ch}", rest or nxt):
+                    return _send(joined)
                 i += 0 if rest else 1
                 break
             if ch not in _CURL_FLAG_SHORT:
                 return _send(joined)
+            if ch in "OJ":
+                writes.append("download")
+    if head == "wget" and not spider:
+        writes.append("download")           # into the current directory
     best = Decision(FREE, "shell", "")
     for w in writes:
         best = _stronger(best, _write_decision(w, ">", workspace, base))
@@ -901,6 +927,9 @@ class _Simple:
     writes: list  # (operator, target path text or None if run-time only)
     cwd: str
     text: str = ""
+    loose: str = ""      # something around it that changes what it runs
+    fed: bool = False    # its last arguments come from another command
+    names: tuple = ()    # bare `NAME=value` words (kind assign only)
 
 
 def _walk(cmd: str, cwd: str, depth: int = 0,
@@ -938,16 +967,24 @@ def _walk(cmd: str, cwd: str, depth: int = 0,
                 cwd = _resolve_in(ops[0], last.cwd)
 
 
+def _marked(simples, loose: str):
+    """What a wrapper runs, carrying what was around the wrapper."""
+    for s in simples:
+        s.loose = s.loose or loose
+        yield s
+
+
 def _unwrap(words: list, writes: list, cwd: str, depth: int,
             env: dict[str, str]):
     """One lexed simple command with its wrappers taken off."""
-    assigned = False
+    assigned: list[str] = []
+    loose, fed = "", False
     while True:
         # `do X=1 cmd`, `{ time X=$H cmd`: keywords and assignments mix.
         while words:
             if _ASSIGNMENT.match(words[0].text):
+                assigned.append(words[0].text)
                 _remember(words.pop(0), env)
-                assigned = True
             elif not words[0].quoted and words[0].text in _KEYWORDS:
                 words.pop(0)
                 if words and words[0].text == "-p":   # `time -p`
@@ -963,6 +1000,11 @@ def _unwrap(words: list, writes: list, cwd: str, depth: int,
             return
         words[0] = first
         head = os.path.basename(first.text)
+        loose = loose or next((a for a in assigned
+                               if not shell_reads.plain_env(a)), "")
+        if shell_reads.elsewhere(first.text) and (
+                head in _WRAPPERS or head in _SHELLS or head == "env"):
+            loose = loose or first.text
         if head in _HEADERS and not first.quoted:
             yield _Simple("header", [], writes, cwd, joined)
             return
@@ -977,17 +1019,23 @@ def _unwrap(words: list, writes: list, cwd: str, depth: int,
                 t = words[i].text
                 if t in ("-u", "-C", "-S", "-P", "--unset", "--chdir",
                          "--split-string") and i + 1 < len(words):
+                    if t == "-P":
+                        loose = loose or "env -P"
                     if t in ("-C", "--chdir"):
                         cwd = _resolve_in(words[i + 1].text, cwd)
                     if t in ("-S", "--split-string"):
                         rest = " ".join([words[i + 1].text]
                                         + [w.text for w in words[i + 2:]])
                         yield _Simple("none", [], writes, cwd)
-                        yield from _walk(rest, cwd, depth + 1, env)
+                        yield from _marked(_walk(rest, cwd, depth + 1, env),
+                                           loose)
                         return
                     i += 2
                 elif t.startswith("-") and t != "-" or \
                         _ASSIGNMENT.match(t) or t == "-":
+                    if not (t in ("-", "-i", "-0")
+                            or shell_reads.plain_env(t)):
+                        loose = loose or t
                     i += 1
                 else:
                     break
@@ -1000,6 +1048,7 @@ def _unwrap(words: list, writes: list, cwd: str, depth: int,
             yield _Simple("none", [], writes, cwd)   # a lookup, not a run
             return
         if head in _WRAPPERS:
+            fed = fed or head == "xargs"
             i = _skip_options(words, 1, _WRAPPERS[head])
             if head in ("timeout", "gtimeout"):
                 i += 1                               # the duration
@@ -1016,19 +1065,35 @@ def _unwrap(words: list, writes: list, cwd: str, depth: int,
                 i += 2 if t in ("-o", "+o", "-O", "+O") else 1
             if has_c and i < len(words):
                 yield _Simple("none", [], writes, cwd)
-                yield from _walk(words[i].text, cwd, depth + 1, dict(env))
+                yield from _marked(
+                    _walk(words[i].text, cwd, depth + 1, dict(env)), loose)
                 return
             break
         if head == "eval":
             yield _Simple("none", [], writes, cwd)
-            yield from _walk(" ".join(w.text for w in words[1:]), cwd,
-                             depth + 1, env)
+            yield from _marked(_walk(" ".join(w.text for w in words[1:]), cwd,
+                                     depth + 1, env), loose)
             return
         break
     if not words:
-        yield _Simple("assign" if assigned else "none", [], writes, cwd)
+        yield _Simple("assign" if assigned else "none", [], writes, cwd,
+                      names=tuple(assigned))
         return
-    yield _Simple("run", words, writes, cwd)
+    yield _Simple("run", words, writes, cwd, loose=loose, fed=fed)
+
+
+def _read_or_not(s: _Simple, d: Decision) -> Decision:
+    """A FREE verdict, kept only if everything on the command is known to be
+    a read (`shell_reads`)."""
+    why = shell_reads.unproven(s.words, s.cwd, s.loose, s.fed)
+    if why is None:
+        return d
+    joined = " ".join(w.text for w in s.words)
+    if why[0] == shell_reads.NOTIFY:
+        return Decision(NOTIFY, "shell", f"run: {joined[:60]}")
+    return Decision(ASK, "shell",
+                    f"run a command that may do more than read: {joined[:60]}",
+                    False)
 
 
 def _classify_line(cmd: str, workspace: str, cwd: str,
@@ -1050,6 +1115,8 @@ def _classify_line(cmd: str, workspace: str, cwd: str,
             d = Decision(NOTIFY, "shell", "run: an assignment")
         elif s.kind == "run":
             d = _classify_segment([w.text for w in s.words], workspace, s.cwd)
+            if d.tier == FREE:
+                d = _read_or_not(s, d)
         else:
             d = Decision(FREE, "shell", "")
         for op, target in s.writes:
@@ -1358,11 +1425,44 @@ count-objects whatchanged rev-list cherry version help
 """.split())
 _RO_AWS_OPS = ("describe-", "get-", "list-", "filter-", "lookup-", "head-",
                "batch-get-")
-# A sed command that writes a file or runs one: `w file`, `W`, `e`, or an
-# `s///` with the w/e flag — each at the start of a command, after any
-# address.
-_SED_WRITE = re.compile(r"(?:^|[;{}\n])\s*(?:[\d,$!~+]+|/[^/]*/)*\s*"
-                        r"(?:[wWe](?:\s|$)|s(.).*?\1.*?\1[gpIiMm0-9]*[we])")
+
+
+def _sed_refuses(args: list[str]) -> str | None:
+    """Why this sed is not a read: an option or a script not known to be."""
+    scripts, ops, take = [], [], False
+    for t in args:
+        if take:
+            scripts.append(t)
+            take = False
+        elif re.fullmatch(r"-[nErsu]*e", t) or t == "--expression":
+            take = True
+        elif t.startswith("-e"):
+            scripts.append(t[2:])
+        elif t.startswith("--expression="):
+            scripts.append(t.partition("=")[2])
+        elif t.startswith("-") and t != "-":
+            if not re.fullmatch(r"-[nErsu]+|--quiet|--silent|--sandbox|"
+                                r"--regexp-extended|--posix", t):
+                return f"sed {t}"
+        else:
+            ops.append(t)
+    if not all(shell_reads.sed_reads(t) for t in scripts or ops[:1]):
+        return "a sed script that may write or run something"
+    return None
+
+
+def _awk_refuses(args: list[str]) -> str | None:
+    """Why this awk is not a read, likewise."""
+    i = 0
+    while i < len(args) and args[i].startswith("-"):
+        if args[i] in ("-F", "-v"):
+            i += 1
+        elif args[i][:2] not in ("-F", "-v"):
+            return f"awk {args[i]}"
+        i += 1
+    if not shell_reads.awk_reads(args[i] if i < len(args) else ""):
+        return "an awk program that may write or run something"
+    return None
 
 
 def _ro_refuses(tokens: list[str], workspace: str, cwd: str) -> str | None:
@@ -1378,6 +1478,8 @@ def _ro_refuses(tokens: list[str], workspace: str, cwd: str) -> str | None:
         return "uniq with an output file"
     if head in ("yq", "base64") and any(t in ("-i", "-o") for t in args):
         return f"{head} {'-i' if '-i' in args else '-o'}"
+    if head == "xxd" and len(ops) > 1:
+        return "xxd with an output file"
     if head == "hostname" and ops:
         return "hostname <name>"
     if head == "sysctl" and (any("w" in f for f in flags) or
@@ -1395,21 +1497,9 @@ def _ro_refuses(tokens: list[str], workspace: str, cwd: str) -> str | None:
                                              "--exec-batch")), None)
         return f"fd {bad}" if bad else None
     if head in ("sed", "gsed"):
-        if any(t == "--in-place" or t.startswith("--in-place=") or
-               (t.startswith("-") and not t.startswith("--") and "i" in t)
-               for t in args):
-            return "sed -i"
-        scripts = [args[i + 1] for i, t in enumerate(args[:-1])
-                   if t in ("-e", "--expression")] or ops[:1]
-        if any(_SED_WRITE.search(t) for t in scripts):
-            return "a sed script that writes or runs"
-        return None
+        return _sed_refuses(args)
     if head in ("awk", "gawk", "nawk", "mawk"):
-        prog = " ".join(ops)
-        if "-i" in flags or "system" in prog or "getline" in prog or \
-                re.search(r"print[f]?[^;}]*[>|]", prog):
-            return "an awk program that writes or runs"
-        return None
+        return _awk_refuses(args)
     if head == "mkdir":
         # A notes directory for the write-up. Anything else is a write.
         for o in ops:
@@ -1641,11 +1731,25 @@ def read_only_shell_refusal(command: str, workspace: str,
             return f"`{s.text[:40]}` (only known at run time)"
         if s.kind == "unparseable":
             return "a command this gate cannot read"
+        names = list(s.names)
+        if s.kind == "run" and s.words[0].text in (
+                "export", "declare", "typeset", "local", "readonly"):
+            names += [w.text for w in s.words[1:]]
+        bad = next((n for n in names if shell_reads.steers(n)), None)
+        if bad:
+            return f"`{bad[:40]}`"
         if s.kind != "run":
             continue
         why = _ro_refuses([w.text for w in s.words], workspace, s.cwd)
         if why:
             return f"`{why}`"
+        unproven = shell_reads.unproven(s.words, s.cwd, s.loose, s.fed)
+        if unproven:
+            return f"`{unproven[1][:60]}`"
+        if os.path.basename(s.words[0].text) in (
+                "sed", "gsed", "awk", "gawk", "nawk", "mawk") and any(
+                w.expands for w in s.words[1:]):
+            return f"`{s.words[0].text}` with words only known at run time"
     return None
 
 

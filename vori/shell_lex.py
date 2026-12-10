@@ -57,6 +57,7 @@ class Word:
     expands: bool = False      # something in it is only known at run time
     quoted: bool = False       # any part of it was quoted or escaped
     substituted: bool = False  # a known variable was filled in
+    globs: bool = False        # the shell may expand it into other words
 
 
 @dataclass
@@ -74,10 +75,11 @@ class _Builder:
         self.expands = False
         self.quoted = False
         self.substituted = False
+        self.globs = False
 
     def word(self) -> Word:
         return Word("".join(self.parts), self.expands, self.quoted,
-                    self.substituted)
+                    self.substituted, self.globs)
 
 
 _HEREDOC_START = re.compile(r"<<(-?)\s*(['\"]?)([A-Za-z0-9_.-]+)\2")
@@ -229,8 +231,8 @@ def _dollar(src: str, i: int, b: _Builder, cmd: Command,
                     pass
         return j + 1
     if nxt == "'" and not in_dquote:
-        # $'…' — ANSI-C quoting. Escapes are kept as written; close enough to
-        # classify, and it is never an expansion.
+        # $'…' — ANSI-C quoting. Escapes are kept as written, so a word that
+        # has one is not the word the shell will see.
         j = i + 2
         while j < n and src[j] != "'":
             j += 2 if src[j] == "\\" else 1
@@ -238,6 +240,7 @@ def _dollar(src: str, i: int, b: _Builder, cmd: Command,
             raise Unparseable("unclosed $'")
         b.parts.append(src[i + 2:j])
         b.quoted = True
+        b.expands = b.expands or "\\" in src[i + 2:j]
         return j + 1
     m = _NAME.match(src, i + 1)
     if m:
@@ -463,6 +466,7 @@ def lex(src: str) -> list[Command]:
             continue
         b = b or _Builder()
         b.parts.append(c)
+        b.globs = b.globs or c in "*?[{"
         i += 1
     end()
     return cmds

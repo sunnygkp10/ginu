@@ -252,7 +252,9 @@ def _unread(word) -> bool:
     """Could the shell turn this word into an option? Only its first
     character decides that, so `src/*.py` and `--glob=$X` are readable."""
     first = word.text[:1]
-    return first in ("$", "`") or (word.globs and first in ("*", "?", "[", "{"))
+    return first in ("$", "`") or (word.expands and first == "\\") or \
+        (word.globs and (first in ("*", "?", "[") or (
+            first == "{" and ("," in word.text or ".." in word.text))))
 
 
 def _unlisted(words, opts: _Opts) -> tuple[str, str] | None:
@@ -371,7 +373,8 @@ def _taskctl(words) -> bool:
     """`python -m vori.taskctl …`, and nothing that only mentions it."""
     texts = [w.text for w in words[:3]]
     return len(texts) == 3 and texts[1:] == ["-m", "vori.taskctl"] and (
-        bool(_PYTHON.fullmatch(texts[0])) or texts[0] == sys.executable
+        (not elsewhere(texts[0])
+         and bool(_PYTHON.fullmatch(os.path.basename(texts[0])))) or texts[0] == sys.executable
         or bool(re.fullmatch(r"(\.?venv/)?bin/python3?", texts[0]))
         or (os.path.isabs(texts[0]) and texts[0].endswith(
             ("/.venv/bin/python", "/.venv/bin/python3"))))
@@ -387,8 +390,6 @@ def unproven(words: list, cwd: str, loose: str = "",
     arguments come from somewhere else (xargs)."""
     head = words[0].text
     name = os.path.basename(head)
-    if elsewhere(head):
-        loose = loose or head
     known = name in _ANY or name in _ELSEWHERE or name in _SPECS or \
         name in ("git", "find")
     if not known:
@@ -397,9 +398,9 @@ def unproven(words: list, cwd: str, loose: str = "",
         # Its arguments are read by name, so one only the shell knows is not.
         if fed or any(_unread(w) for w in words[3:5]):
             return NOTIFY, name
-        loose = "" if head in (sys.executable,) or elsewhere(head) and \
-            loose == head else loose
         return (NOTIFY, loose) if loose else None
+    if elsewhere(head):
+        loose = loose or head
     if loose:
         return ASK, loose
     if name in _ANY:
@@ -437,11 +438,11 @@ def unproven(words: list, cwd: str, loose: str = "",
 
 _SED_ADDR = r"(?:\d+|\$|/(?:[^/\\\n]|\\.)*/I?)"
 _SED_CMD = (r"(?:[pPdDhHgGxnNlqQ=]\d*|[{}]"
-            r"|[sy](?P<{0}>[/|\#,@:!])(?:(?!(?P={0}))[^\\\n]|\\.)*(?P={0})"
-            r"(?:(?!(?P={0}))[^\\\n]|\\.)*(?P={0})[gpIiMm0-9]*)")
+            r"|[sy](?P<d>[/|\#,@:!])(?:(?!(?P=d))[^\\\n]|\\.)*(?P=d)"
+            r"(?:(?!(?P=d))[^\\\n]|\\.)*(?P=d)[gpIiMm0-9]*)")
 _SED_READS = re.compile(
     r"(?:[;\s]*(?:" + _SED_ADDR + r"(?:,[+~]?" + _SED_ADDR + r")?\s*!?\s*)?"
-    + _SED_CMD.format("d") + r"(?=[;\s{}]|$|(?<=[{}])|(?<=!)))*[;\s]*")
+    + _SED_CMD + r"(?=[;\s{}]|$|(?<=[{}])))*[;\s]*")
 
 
 def sed_reads(script: str) -> bool:
