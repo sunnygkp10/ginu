@@ -1,192 +1,218 @@
 # Ginu
 
-Ginu is a voice layer for coding-agent CLIs. You talk; it transcribes you
-locally, decides when you have finished your turn, hands the words to an agent
-CLI such as Claude Code, and speaks the reply back. Speech recognition, turn
-detection and speech synthesis all run on your own machine. A browser UI shows
-the conversation, the tasks the agent is running and their state.
+Talk to the coding agent you already use, and hear it answer.
 
-Ginu is **open source** under the [Apache License 2.0](LICENSE). The licence does
-not cover the Ginu name or logo. See [Licence](#licence).
+Ginu listens through your microphone, works out when you have finished
+speaking, passes your words to Claude Code, Codex CLI or Gemini CLI, and speaks
+the reply. You can interrupt it mid-sentence. The speech models run on your own
+computer.
 
-The Python package is called `vori`, and so are most directories. That is the
-codebase's internal name. The product and the command are `ginu`.
+![Ginu's main window: a conversation on the left, five running tasks on the right](vori-site/src/assets/video/product-desktop.png)
 
-## What is in this repository
+*The real app, showing made-up data.*
 
-| Path | What it is |
-|---|---|
-| `vori/` | The engine (Python 3.12): audio in and out, turn-taking, the agent bridges, tasks, memory, extensions, the local state server |
-| `vori-web/` | The main UI (React, Vite, TypeScript), served by the engine on `127.0.0.1:8765` |
-| `vori-types/` | Protocol types shared by the engine and the UI, generated from Python by `vori-types/generate.py` |
-| `vori-desktop/` | Desktop shell (Tauri, Rust). It starts the engine as a child process and shows the UI in a window and a tray |
-| `vori-site/` | The website and user guide (Astro). The in-app help is generated from its guide |
-| `vori-vscode/` | VS Code extension that starts Ginu and connects the editor to it |
-| `vori-ios/`, `vori-android/` | Phone apps for the remote session |
-| `native/` | Native audio helpers: `aec_io.swift` (macOS voice processing) and `aec3/` (WebRTC AEC3, built with Meson) |
-| `scripts/` | Tests (`test_*.py`), evals and benchmarks, build and release tooling |
-| `build/` | Inputs to the release checks (licence exceptions, operator-identity patterns) |
-| `docs/` | [Architecture](docs/architecture.md), [configuration](docs/configuration.md), [files Ginu keeps on your machine](docs/machine-local-state.md), and the info-panel copy the UI lint checks against |
+## Why it exists
 
-## Requirements
+Coding agents work on their own for minutes at a time, then need an answer.
+Typing ties you to the keyboard for that whole time. With Ginu you can say what
+you want, hand several jobs to background agents, and be told out loud when one
+finishes or needs you.
 
-- macOS on Apple Silicon is the primary platform. Linux and Windows run the
-  same engine with different speech and audio backends (see
-  [architecture](docs/architecture.md#audio)).
-- Python 3.12 and [uv](https://docs.astral.sh/uv/).
-- Node.js and pnpm 11 (the version is pinned in `package.json`).
-- At least one supported agent CLI, installed and signed in: Claude Code
-  (`claude`), Codex CLI (`codex`) or Gemini CLI (`gemini`). Claude Code is the
-  default. DeepSeek models run through Claude Code.
-- A microphone and speakers. Headphones work best. On a laptop speaker Ginu
-  relies on echo cancellation.
-- Optional: `tmux` for the Shell area, and Rust for the desktop shell.
+It uses the agent, sign-in and plan you already have. Ginu doesn't call a model
+itself for the conversation. It runs your agent's command-line program.
 
-Speech models download on first use into `~/.vori/models/`, or into the
-Hugging Face cache for the models fetched from Hugging Face. The default
-speech model alone is over 1 GB.
+## Read this first
 
-`uv sync` leaves out the espeak-ng fallback that Kokoro's text-to-phoneme
-step can use, because it is GPL-licensed (see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md#dependency-licence-audit)).
-Without it, a word that is not in Kokoro's dictionary is skipped when spoken.
-The released app behaves the same way.
+**The agent acts without asking.** Ginu starts in a mode called Full auto: the
+agent edits files and runs commands by itself. It still asks before pushing,
+publishing, using `sudo`, deleting outside the project, rewriting git history
+or changing system settings. Gemini is the exception: it can't ask, so nothing
+stops it.
 
-## Run it from source
+**It can reach your whole home folder**, not just the project.
+
+For a more careful first run:
 
 ```sh
-uv sync                       # Python dependencies into .venv
-pnpm install                  # JavaScript dependencies for the workspace
-pnpm --filter vori-web build  # build the UI into vori-web/dist
-
-uv run ginu                   # talk about the current directory
-uv run ginu -C ~/code/app     # talk about another project
-uv run ginu --text            # start in text mode: type instead of speaking
+VORI_PERMISSION_MODE=ask VORI_EXTRA_DIRS= uv run ginu -C path/to/project
 ```
 
-Open <http://127.0.0.1:8765> for the UI. If `vori-web/dist` has not been
-built, the engine serves a smaller fallback page from `vori/web/`.
+This asks before every change, and doesn't hand over your home folder. It isn't
+a sandbox. The agent can still read files anywhere without asking, and
+anything your Claude Code settings already allow won't prompt. Use Claude Code
+or Codex for this, since Gemini has no Ask mode.
 
-`./vm` is a zsh launcher that does the same with the checkout's `.venv`, from
-any directory: `./vm`, `./vm ~/code/app`, `./vm --text`. It exits if a session
-already answers on 8765, and first stops any stale `python -m vori` process
-(set `VORI_KEEP_STALE=1` to skip that). `./vm --restart` asks a running
-session to restart, and `./vm --log` follows the session log.
+**Anonymous usage statistics are on by default.** The switch on the first screen
+starts on, and nothing is sent until you accept that screen. Turn it off there,
+or in Settings under Data, or start Ginu with `VORI_STATS=0`.
 
-`uv run ginu --help` lists every flag. The ones you are most likely to need:
+**What leaves your computer.** Your speech is turned into text locally. The
+text goes to your agent's provider, as if you had typed it. A few optional
+features talk to ginu.ai; see [Online features](#online-features).
 
-| Flag | Effect |
-|---|---|
-| `-C, --workdir DIR` | The project the agent CLI works in (default: the current directory) |
-| `--model ALIAS` | Model alias passed to the agent CLI, for example `opus` or `sonnet` |
-| `--voice NAME` | Kokoro voice (default `af_heart`) |
-| `--input-device`, `--output-device` | Microphone and speaker, by index or by part of the name |
-| `--text` | Start in text mode: you type, and speech does not start turns. `/voice` or Ctrl-T switches back |
-| `--no-mic` | Run without opening the microphone |
-| `--mute` | Same as `--text`: start in text mode with the speaker off |
-| `--debug` | Verbose logging |
+## Which computers it runs on
 
-Configuration is mostly environment variables. See
-[docs/configuration.md](docs/configuration.md).
+| Computer | From source | Building an installer |
+|---|---|---|
+| Mac with Apple silicon | Works | Works, unsigned ([guide](docs/mac.md)) |
+| Windows | Not tested from this repository | Not tested ([guide](docs/windows.md)) |
+| Linux | Not tested from this repository | Not tested ([guide](docs/linux.md)) |
 
-## Develop
+If you only want to use Ginu, get the ready-made app from
+[ginu.ai/download](https://ginu.ai/download). The rest of this page is about
+running it from source.
 
-**UI.** Run the engine, then the Vite dev server:
+## Quick start on a Mac
+
+You need:
+
+- Python 3.12 (`uv` can fetch it), [uv](https://docs.astral.sh/uv/),
+  Node.js 22 or newer and [pnpm](https://pnpm.io/installation) 11
+- one agent, installed and signed in: Claude Code (`claude`), Codex CLI
+  (`codex`) or Gemini CLI (`gemini`)
+- a microphone, and ideally headphones
+
+Open a terminal in your copy of this repository, then:
 
 ```sh
-uv run ginu                   # engine on 8765
-pnpm --filter vori-web dev    # UI on http://localhost:5173, proxying /ws and /audio to 8765
+uv sync                          # Python packages, about 1.3 GB
+pnpm install                     # JavaScript packages
+pnpm --filter vori-web build     # the web page Ginu shows
+uv run ginu -C path/to/project   # start, working in that project
 ```
 
-Use 5173 while working on the UI. Port 8765 serves whatever was last built
-into `vori-web/dist`, so it can show you a stale UI.
+Open <http://127.0.0.1:8765>, accept the agreement, and choose your agent. Allow
+the microphone when macOS asks. Then say "hey Ginu", and ask what the project
+does.
 
-**Protocol types.** After changing the state schema in Python, regenerate the
-TypeScript types with `pnpm generate`. `pnpm generate:check` fails if they are
-out of date.
+The first start downloads speech models. The main one is over 1 GB, so give it a
+few minutes. Later starts are much quicker.
 
-**Help text.** `vori-web/src/help/help.generated.json` and
-`vori/help_seed/help.json` are generated from `vori-site/src/content/` by
-`node vori-web/scripts/sync-help-source.mjs`. Vite, vitest, `pnpm build`,
-`pnpm lint` and `taskctl help` all run it for you. The output is gitignored.
+Useful variations:
 
-**UI rules the lint enforces.** `pnpm lint` checks the UI against its design
-system:
+| Command | What it does |
+|---|---|
+| `uv run ginu --text` | Type instead of talking. `/voice` switches back |
+| `uv run ginu --text --no-mic` | Also leave the microphone closed. It still opens the speaker |
+| `uv run ginu --model sonnet` | Use another model |
+| `uv run ginu --help` | List every option |
 
-- text sizes come only from the role classes (`text-label`, `text-body`,
-  `text-subhead`, `text-heading`, `text-title`, `text-display`)
-- colours, spacing, dividers and surfaces come from the tokens in
-  `vori-web/src/index.css`
-- every info panel's copy in `vori-web/src/infopanel/content.ts` must match
-  `docs/info-panel-copy.md` word for word, within 60 words per entry
+For loudspeakers instead of headphones, build the echo canceller once. See
+[docs/mac.md](docs/mac.md#using-loudspeakers).
 
-**Desktop shell.** `pnpm --filter vori-desktop dev` builds and runs the
-Tauri app. A dev build has no bundled Python runtime, so run
-`uv run ginu dev link` once first: it records this checkout's Python in
-`~/.vori/runtime.json`, which the shell uses when it has no bundle. An
-installed app always uses its own bundled runtime.
+For Windows and Linux, follow [docs/windows.md](docs/windows.md) or
+[docs/linux.md](docs/linux.md).
 
-## Test
+## Stop, update, uninstall
+
+**Stop:** press Ctrl-D in the terminal.
+
+**Update:**
 
 ```sh
-uv run python scripts/run_offline_tests.py          # every scripts/test_*.py, offline
-uv run python scripts/test_turnstate.py             # one test file on its own
-pnpm --filter vori-web test                         # UI unit tests (vitest)
-pnpm --filter vori-web typecheck                    # vitest does not typecheck
-pnpm lint                                           # UI and site lint
-pnpm --filter vori-site test                        # website tests
-(cd vori-vscode && pnpm install && pnpm test)        # VS Code extension tests (its own pnpm project)
-cargo test --manifest-path vori-desktop/src-tauri/Cargo.toml
+git pull
+uv sync
+pnpm install
+pnpm --filter vori-web build
 ```
 
-Each Python test is a standalone script that exits non-zero on failure.
-`run_offline_tests.py` runs them all, each in its own scratch `VORI_HOME`,
-and prints one pass, fail or skip line per file. Tests that need a live
-microphone, a signed-in CLI or a real machine's logs are listed in its `SKIP`
-table with the reason. Tests that need a `tmux` binary are skipped when there
-is none. Six speech tests need real model weights. They use whatever
-`VORI_OFFLINE_WEIGHTS` points at (`scripts/ci_stt_weights.py` prepares one).
+**Uninstall:** delete your copy of the repository, then delete `~/.vori`. That
+folder holds your conversations, notes, settings and some of the models, and
+the installed Ginu app uses the same one, so keep it if you still use the app.
+It can also hold unfinished work by background agents, in `~/.vori/worktrees`.
+Models from Hugging Face are in `~/.cache/huggingface`.
+Saved tokens are in your system keychain, under names that start with `ginu/`.
+If you turned on starting at login, run `uv run ginu autostart disable` first.
 
-## Evals and benchmarks
+## Settings
 
-These need real hardware or real models and are run by hand:
+Most settings are in the app. You can also set them when you start Ginu, for
+example `VORI_STATE_PORT=8766 uv run ginu`.
 
-| Script | Measures |
+| Setting | Default | What it does |
+|---|---|---|
+| `VORI_PERMISSION_MODE` | `full_auto` | How much the agent does without asking: `read_only`, `ask`, `edit` or `full_auto` |
+| `VORI_EXTRA_DIRS` | `~` | Folders the agent is given besides the project, separated by commas. Empty means none |
+| `VORI_STATE_PORT` | `8765` | Port for the web page |
+| `VORI_KOKORO_VOICE` | `af_heart` | The voice you hear |
+| `VORI_HOME` | `~/.vori` | Where Ginu keeps its data |
+
+The rest are in [docs/configuration.md](docs/configuration.md).
+
+## Online features
+
+Ginu works without any of these.
+
+| Feature | What it needs | How to avoid it |
+|---|---|---|
+| Phone remote | A ginu.ai account, or your own relay and account service. Neither is in this repository | `VORI_REMOTE=0` |
+| Usage statistics | Nothing; on by default | `VORI_STATS=0` |
+| Update check and service notices | Nothing; on by default, read from ginu.ai | Point `VORI_RELEASES_BASE_URL` at your own host |
+| Bug reports | Nothing; sent only when you press send | Don't send one |
+
+## Troubleshooting
+
+**"state server failed to start: OSError(48…)" and no web page.** Something
+else is using port 8765, often the installed Ginu app. Quit it, or use another
+port: `VORI_STATE_PORT=8766 uv run ginu`, then open
+<http://127.0.0.1:8766>.
+
+**It can't hear you.** On a Mac, open System Settings, Privacy & Security,
+Microphone, and allow your terminal. Then start Ginu again. Say "hey Ginu"
+first: it waits for its name.
+
+**It hears itself.** Use headphones, or
+[build the echo canceller](docs/mac.md#using-loudspeakers).
+
+**It listens but never answers.** Run `claude` (or your agent) on its own and
+check it is signed in.
+
+**It sits on "warming up".** The first start is downloading models.
+
+**The web page looks plain or out of date.** Run
+`pnpm --filter vori-web build`, then reload.
+
+**A word is skipped when spoken.** Ginu leaves out a GPL-licensed pronunciation
+fallback, so words missing from its dictionary are not read out. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md#dependency-licence-audit).
+
+## How it works
+
+```
+microphone → speech to text → "have they finished?" → your agent
+speakers   ← text to speech ←        reply          ←
+```
+
+One Python program, the engine, does all of this and serves the web page. The
+desktop app, the VS Code extension and the phone apps are windows onto it.
+[docs/architecture.md](docs/architecture.md) explains the parts.
+
+| Folder | What's in it |
 |---|---|
-| `scripts/eval_ears.py` | Records you reading a line, then compares Whisper model sizes for accuracy and latency |
-| `scripts/eval_mouth.py` | Plays the same paragraph through several Kokoro voices and reports speed against real time |
-| `scripts/eval_addressing.py` | Accuracy of the addressing classifier (is this speech meant for Ginu?) on text you supply |
-| `scripts/bench_stt_role.py --clips DIR` | The speech backend this machine selects, its latency and its word error rate on a folder of clips with a `corpus.json` |
-| `scripts/compactbench.py` | Context-swap behaviour against two real `claude` processes |
-| `scripts/check_voice_id.py` | Records 8 s from the mic (or reads `--wav`) and prints whether your pitch separates from the Kokoro voice's, which the echo check relies on |
+| `vori/` | The engine (Python). `vori` is the project's internal name |
+| `vori-web/` | The web page (React) |
+| `vori-desktop/` | The desktop app (Tauri, Rust) |
+| `vori-vscode/` | The VS Code extension |
+| `vori-ios/`, `vori-android/` | The phone apps |
+| `vori-site/` | The ginu.ai website and user guide |
+| `vori-types/` | Message formats shared by the engine and the web page |
+| `native/` | Echo-cancelling audio code |
+| `scripts/` | Tests and build tools |
 
-## Package
+## Contributing
 
-`scripts/runtime_tree.py` builds a self-contained Python runtime for a
-target from that target's `requirements-<target>.txt`.
-`scripts/release.py` builds, signs and checks the macOS app, and
-`scripts/release_gate.py` runs the artefact checks: licences, secrets,
-operator identity and the shipped help. Publishing needs your own signing
-identity and hosting, which these scripts read from the environment.
-`.github/workflows/` holds the Linux and Windows CI jobs.
-
-## Hosted services
-
-The engine runs locally. A few features talk to a server, and the defaults
-point at the Ginu project's own: the phone remote relay, account sign-in,
-update checks, service notices, bug reports you choose to send, and
-anonymous usage statistics (only sent if the user opts in during first run).
-Each of the engine's URLs can be overridden or the feature switched off. The
-desktop app's own update feed is set in `vori-desktop/src-tauri/tauri.conf.json`.
-See [configuration](docs/configuration.md#hosted-services).
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setting up, testing and sending a
+change. Please report security problems privately, as described in
+[SECURITY.md](SECURITY.md). Changes are listed in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 
-Ginu is open source under the [Apache License, Version 2.0](LICENSE)
-(Apache-2.0). Copyright 2026 Sunny Prakash Tiwari; see [NOTICE](NOTICE).
+Ginu is open source under the [Apache License, Version 2.0](LICENSE).
+Copyright 2026 Sunny Prakash Tiwari; see [NOTICE](NOTICE).
 
-The licence gives no right to use the Ginu name or logo (Apache 2.0, section 6).
-If you distribute a modified version, give it your own name and mark.
+The licence gives no right to use the Ginu name or logo. If you distribute a
+modified version, give it your own name and mark.
 
-Third-party components that ship inside the app are listed in
+Software by others that ships inside the app is listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
