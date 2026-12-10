@@ -115,8 +115,8 @@ async function hmac(secret: string, text: string): Promise<string> {
   return Array.from(sig, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-window.addEventListener('storage', (ev) => {
-  if (ev.key !== PASS || !ev.newValue) return;
+window.addEventListener('storage', ({ key: item, newValue }) => {
+  if (item !== PASS || !newValue) return;
   void refreshKey().then((ok) => { if (ok) listeners.forEach((cb) => cb()); });
 });
 readFragment();
