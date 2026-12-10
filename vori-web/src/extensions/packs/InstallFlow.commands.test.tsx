@@ -18,7 +18,7 @@ const row = (over: object) => ({
 function open(rows: object[]) {
   mockCommand.mockImplementation((name, _params, cb) => {
     if (name === 'ext.pack_install_plan') cb(true, '', { rows, bulk_offer: false, summary: '' });
-    else cb(true, '', { pack: { summary: 'installed', items: [] } });
+    if (name === 'ext.pack_install') cb(true, '', { pack: { summary: 'installed', items: [] } });
   });
   render(<InstallFlow open onClose={() => {}} />);
   fireEvent.change(screen.getByLabelText('choose a pack file'), {

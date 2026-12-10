@@ -239,8 +239,8 @@ export function InstallFlow({ open, onClose }: { open: boolean; onClose: () => v
             <ul aria-label="commands in this pack" className="flex flex-col gap-sm">
               {stage.plan.rows.flatMap((row) => (row.runs ?? []).map((cmd, i) => (
                 <li key={`${row.ref}:${i}`} className="flex flex-col gap-xs">
-                  <span className="text-label text-fg-faint">{row.name} ({row.kind})</span>
-                  <code className="whitespace-pre-wrap break-all font-mono text-label text-fg">{cmd}</code>
+                  <span className="text-body text-fg-faint">{row.name} ({row.kind})</span>
+                  <code className="whitespace-pre-wrap break-all font-mono text-body text-fg">{cmd}</code>
                 </li>
               )))}
             </ul>
