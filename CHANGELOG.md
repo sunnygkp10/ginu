@@ -38,4 +38,15 @@ heading to the version and date and opens a new empty `Unreleased` above it.
 - Ginu's source is now licensed under the Apache License 2.0.
 - An app built from source no longer updates itself to the official release.
 - A Mac app can be built without a signing certificate.
+- A browser tab now connects only after Ginu has opened the page itself, once,
+  in your default browser.
+- An installed extension pack's triggers and integrations start switched off,
+  and the install screen lists every command it contains.
 
+### Security
+
+- Other programs and other users on your computer can no longer control Ginu
+  through its local port.
+- A read command with options that could run a program or write a file no
+  longer counts as a read.
+- Android: the session screen opens only the paired address or Ginu's own.

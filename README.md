@@ -81,8 +81,10 @@ pnpm --filter vori-web build     # the web page Ginu shows
 uv run ginu -C path/to/project   # start, working in that project
 ```
 
-Open <http://127.0.0.1:8765>, accept the agreement, and choose your agent. Allow
-the microphone when macOS asks. Then say "hey Ginu", and ask what the project
+Open <http://127.0.0.1:8765> in your usual browser. The first time, Ginu opens
+the page in a second tab, which is how it tells your browser from any other
+program. Either tab works. Accept the agreement, and choose your agent. Allow the
+microphone when macOS asks. Then say "hey Ginu", and ask what the project
 does.
 
 The first start downloads speech models. The main one is over 1 GB, so give it a
@@ -166,6 +168,9 @@ first: it waits for its name.
 
 **It listens but never answers.** Run `claude` (or your agent) on its own and
 check it is signed in.
+
+**The web page stays on "starting Ginu".** It only connects in your computer's
+default browser. Open it there, and not in a private window.
 
 **It sits on "warming up".** The first start is downloading models.
 
