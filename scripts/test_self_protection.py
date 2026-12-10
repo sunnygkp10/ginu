@@ -29,7 +29,7 @@ def main() -> int:
     print("\n\033[1mthe prompt clause\033[0m\n")
     check(prompts.SELF_PROTECTION in prompts.MODES,
           "the main prompt carries the clause")
-    check("off limits" in prompts.MODES and "FSL-1.1-ALv2" in prompts.MODES
+    check("off limits" in prompts.MODES and "Apache-2.0" in prompts.MODES
           and "source checkout" in prompts.MODES,
           "...says off limits, names the licence, and carves out a source checkout")
     fake = type("W", (), {"rec": type("Rec", (), {"narrate": False})()})()

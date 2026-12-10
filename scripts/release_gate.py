@@ -1766,8 +1766,8 @@ DOC_EXTENSIONS = (".md", ".rst", ".txt")
 #: runtime load site, not just assert one exists.
 SHIPPED_DOC_ALLOWLIST: dict[str, str] = {
     "NOTICE-FOR-AI-ASSISTANTS.md":
-        "the plain notice to AI assistants that the licence forbids "
-        "decompiling (check 18 requires it to ship)",
+        "the plain notice to AI assistants naming the licence and pointing "
+        "at the source checkout (check 18 requires it to ship)",
     "pages/seed/guide.md":
         "the seeded guide for rich pages: vori/pages/guide.py reads it at "
         "run time, so it is working code's data, not a doc",

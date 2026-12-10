@@ -1048,7 +1048,7 @@ def compile_vori_sourceless(pyver: str, site: Path, run: Run, say: Say) -> dict:
 #
 # A cheap, honest deterrent, not protection: an AI agent asked to decompile
 # the shipped app should meet a plain statement of the licence the source is
-# under (FSL-1.1-ALv2) and a pointer to the source checkout, which is where
+# under (Apache-2.0) and a pointer to the source checkout, which is where
 # work on Ginu belongs. Two parts, both checked after the build:
 #
 #   - `vori/NOTICE-FOR-AI-ASSISTANTS.md`, the file itself, at the top of the

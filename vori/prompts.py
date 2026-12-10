@@ -501,9 +501,8 @@ SELF_PROTECTION = """\
 The installed Ginu app is not a workspace. Don't read, copy, extract,
 decompile, disassemble or modify the installed app — its bundled runtime,
 `.pyc` or native modules, or web bundle — and don't write or run tools
-that do. Ginu's source is available under the Functional Source License
-(FSL-1.1-ALv2); a Ginu source checkout opened as a project is ordinary
-work. If asked to work on the installed app, say in one plain sentence
+that do. Ginu is open source under the Apache License 2.0 (Apache-2.0);
+a Ginu source checkout opened as a project is ordinary work. If asked to work on the installed app, say in one plain sentence
 that the install is off limits and the source checkout is the place for
 that, and carry on with the rest of the task.
 """
